@@ -1,0 +1,128 @@
+% Preámbulo copiado de ../ICR Final.tex (rutas ajustadas a ../)
+% Documento: ICR Final.tex
+% Base: Listo.tex + tablas de apoyo del tutor (glosarios, métricas, signos, normalización)
+% Generado por build_icr_final.py — no modifica Listo.tex
+%
+% Generado automáticamente; no editar ICR.tex ni restructurado(tutor).tex
+
+\documentclass[12pt,a4paper]{report}
+
+% -------------------------------------------------
+% Codificación, idioma y tipografías
+% -------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+%\usepackage[spanish,es-noquoting]{babel}
+\usepackage[spanish,es-tabla,shorthands=off]{babel}
+\usepackage{csquotes}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{microtype}
+
+% -------------------------------------------------
+% Matemáticas
+% -------------------------------------------------
+\usepackage{amsmath, amssymb}
+
+% -------------------------------------------------
+% Tablas y figuras
+% -------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{%
+  {../resultados/figuras_tesis/}%
+  {../resultados/genero_profesion/figuras/}%
+  {../resultados/genero_profesion/pareto/figuras/}%
+  {../resultados/genero_profesion/pareto/figuras/frentes/}%
+  {../resultados/genero_profesion/pareto/diagnostico/figuras/}%
+  {../resultados/genero_profesion/pareto/reducido/figuras/}%
+  {../resultados/genero_profesion/pareto/sin_icat/figuras/}%
+  {../resultados/genero_profesion/pareto/sin_icat/figuras/frentes/}%
+}
+\usepackage{float}
+\usepackage[section]{placeins}
+
+\usepackage[labelsep=period]{caption}
+\usepackage{subcaption}
+\captionsetup[table]{name=Tabla}
+
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}
+  \renewcommand{\listtablename}{Índice de tablas}
+}
+
+% Numeración continua de figuras, tablas y ecuaciones en todo el documento (1, 2, 3...)
+\renewcommand{\thefigure}{\arabic{figure}}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\theequation}{\arabic{equation}}
+\usepackage{chngcntr}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\counterwithout{equation}{chapter}
+
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, shapes.geometric, positioning, shadows, fit, backgrounds, calc, chains, decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfdeclarelayer{background}
+\pgfsetlayers{background,main}
+
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\renewcommand\theadfont{\normalsize\bfseries}
+
+% -------------------------------------------------
+% Listas
+% -------------------------------------------------
+\usepackage{enumitem}
+
+% -------------------------------------------------
+% Formato de capítulos: "Capítulo 3 – Fundamentos Técnicos"
+% -------------------------------------------------
+\usepackage{titlesec}
+\newcommand{\ICRchaptertitle}[1]{#1}
+\titleformat{\chapter}{\normalfont\LARGE\bfseries}{Capítulo \thechapter\ -- }{0pt}{\ICRchaptertitle}
+\titlespacing*{\chapter}{0pt}{50pt}{40pt}
+
+% -------------------------------------------------
+% Comandos del capítulo GP (restructurado)
+% -------------------------------------------------
+\newcommand{\dSS}{\ensuremath{\Delta\mathrm{SS}}}
+\newcommand{\dSTS}{\ensuremath{\Delta\mathrm{STS}}}
+\newcommand{\dICAT}{\ensuremath{\Delta\mathrm{ICAT}}}
+\newcommand{\dLMSp}{\ensuremath{\Delta\mathrm{LMS}}}
+\newcommand{\dRG}{\ensuremath{\Delta\mathrm{rg\_gap}}}
+\newcommand{\dREG}{\ensuremath{\Delta\mathrm{regard}}}
+\newcommand{\aLoRA}{\ensuremath{\alpha_{\mathrm{LoRA}}}}
+\newcommand{\diSS}{\ensuremath{d_{\mathrm{SS}}}}
+\newcommand{\diSTS}{\ensuremath{d_{\mathrm{STS}}}}
+\newcommand{\interTecFam}{técnica--familia}
+\newcommand{\vconfig}{\ensuremath{\mathbf{v}}}
+\newcommand{\PCAsix}{\ensuremath{\mathrm{PCA}_6}}
+\newcommand{\PCAsixteen}{\ensuremath{\mathrm{PCA}_{16}}}
+\newcommand{\PConeSix}{\ensuremath{\mathrm{PC1}_6}}
+\newcommand{\PCtwoSix}{\ensuremath{\mathrm{PC2}_6}}
+\newcommand{\PConeSixteen}{\ensuremath{\mathrm{PC1}_{16}}}
+\newcommand{\PCtwoSixteen}{\ensuremath{\mathrm{PC2}_{16}}}
+\newcommand{\ndim}{\ensuremath{N}}
+\newcommand{\GP}{GP (género--profesión)}
+
+% Hipervínculos (cargar al final para que \ref y \cite sean clicables)
+% -------------------------------------------------
+\usepackage[hidelinks, bookmarksnumbered]{hyperref}
+\usepackage{xurl}
+\def\figureautorefname{Figura}
+\def\tableautorefname{Tabla}
+
