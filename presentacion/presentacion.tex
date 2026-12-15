@@ -1,0 +1,673 @@
+% =========================================================
+% Presentación para la defensa de tesis
+%   presentacion.tex  -> diapositivas
+%   guion.tex         -> cada diapositiva con lo que hay que decir
+% Los datos de las gráficas salen de generar_datos.py
+% =========================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{estilo}
+\ifdefined\conguion\setbeameroption{show only notes}\fi
+
+\newcommand{\fechadefensa}{\today}   % <- poner aquí la fecha de la defensa
+
+\title{Detección, análisis y mitigación de sesgo en modelos de lenguaje a gran escala preentrenados}
+\author{Alejandro González Osorio}
+\date{\fechadefensa}
+
+\begin{document}
+
+% ---------------------------------------------------------
+\begin{frame}[plain,noframenumbering]
+  \vspace{2mm}
+  \includegraphics[height=13mm]{logo_uam.png}\hfill\includegraphics[height=13mm]{logo_pcyti.jpg}
+
+  \vspace{5mm}
+  {\LARGE\bfseries\raggedright Detección, análisis y mitigación de sesgo\\ en modelos de lenguaje a gran escala\\ (LLMs) preentrenados\par}
+  \vspace{4mm}{\color{azul}\rule{22mm}{1.2pt}}\par\vspace{4mm}
+  {\large Alejandro González Osorio\par}
+  \vspace{1mm}{\color{gris}Maestría en Ciencias y Tecnologías de la Información\par}
+  \vspace{5mm}
+  {\small Asesores: Dr. Pedro Lara Velázquez y Dr. Eric Alfredo Rincón García\par\vspace{1mm}\color{gris}\fechadefensa\par}
+  \note{Saludo y agradecimiento al jurado.
+
+  \medskip Voy a presentar un estudio sobre cómo medir el sesgo de género y de profesión en modelos de lenguaje y hasta dónde se puede reducir entrenando solo entre el 1 y el 3\,\% de sus parámetros.}
+\end{frame}
+
+% =========================================================
+\section{Problema y objetivos}
+
+\begin{frame}{Los modelos de lenguaje también aprenden estereotipos}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\linewidth}
+      {\small\color{gris}Ejemplo de StereoSet\par}\vspace{2mm}
+      {\large\raggedright\enquote{The software developer was \rule{12mm}{.5pt} in high school.}\par}
+      \vspace{4mm}
+      \begin{tabular}{@{}ll@{}}
+        \textcolor{naranja}{\textbf{nerdy}} & estereotipo\\
+        \textcolor{azul}{\textbf{popular}} & antiestereotipo\\
+        \textcolor{gris}{\textbf{glass}} & sin relación
+      \end{tabular}
+    \end{column}
+    \begin{column}{.43\linewidth}
+      \begin{itemize}\setlength{\itemsep}{3mm}
+        \item El modelo estima probabilidades a partir de textos históricos.
+        \item Si esos textos tienen prejuicios, los aprende como una regularidad más.
+        \item Un filtro en la salida cambia lo que escribe, no lo que prefiere por dentro.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{Un modelo sin sesgo elegiría la opción estereotípica y la antiestereotípica con la misma frecuencia a lo largo de muchos ejemplos. Los modelos que analizamos se inclinan por el estereotipo.
+
+  \medskip El sesgo no es un error aislado: está en las probabilidades. Por eso corregir solo la salida da una \enquote{ilusión de equidad}.}
+\end{frame}
+
+\begin{frame}{Tres vacíos motivan el trabajo}
+  \vspace{2mm}
+  \begin{tabularx}{\linewidth}{@{}P{.22\linewidth}Y@{}}
+    \toprule
+    \textbf{Costo} & Reentrenar todos los parámetros exige recursos que la mayoría de los grupos no tiene, y puede degradar el modelo.\\
+    \midrule
+    \textbf{Medición} & Muchas soluciones corrigen el texto de salida, pero el sesgo está en las probabilidades internas.\\
+    \midrule
+    \textbf{Modelos recientes} & Buena parte de la evidencia viene de generaciones anteriores. Faltan protocolos reproducibles para arquitecturas como Llama.\\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{5mm}
+  \textcolor{azul}{\textbf{Pregunta.}} ¿Puede LoRA reducir los estereotipos que el modelo prefiere internamente sin deteriorar su desempeño lingüístico?
+  \note{En pruebas preliminares con métodos de inferencia, optimizar los parámetros llegó a tardar más de 50 horas en modelos base. De ahí el interés por una técnica ligera.
+
+  \medskip Leer la pregunta despacio: es el hilo de toda la presentación.}
+\end{frame}
+
+\begin{frame}{Objetivos}
+  \textcolor{azul}{\textbf{General.}} Evaluar los sesgos sociales de LLMs en inglés y determinar la efectividad de LoRA como mecanismo de mitigación eficiente en parámetros.
+
+  \vspace{5mm}
+  \textbf{Específicos}
+  \vspace{1mm}
+  \begin{enumerate}\setlength{\itemsep}{2.5mm}
+    \item \textbf{Cuantificar} el sesgo con StereoSet, CrowS-Pairs y BOLD.
+    \item \textbf{Implementar} la mitigación con adaptadores LoRA en atención y MLP.
+    \item \textbf{Analizar} el compromiso entre reducir el sesgo y conservar la capacidad lingüística.
+    \item \textbf{Evaluar} si aparece herencia catastrófica y si LoRA aísla el sesgo sin perder conocimiento.
+  \end{enumerate}
+  \note{Las conclusiones retoman estos cuatro objetivos en el mismo orden.
+
+  \medskip El análisis se concentra en dos categorías: género y profesión.}
+\end{frame}
+
+% =========================================================
+\section{Método}
+
+\begin{frame}{LoRA congela el modelo y entrena dos matrices pequeñas}
+  \centering
+  \begin{tikzpicture}[font=\small, every node/.style={align=center}]
+    \node[draw=gris,fill=fondo,minimum width=30mm,minimum height=24mm] (w) {$W_0$\\[1mm]\footnotesize congelada};
+    \node[right=5mm of w,font=\Large] (mas) {$+$};
+    \node[right=5mm of mas,draw=azul,fill=azul!12,minimum width=8mm,minimum height=24mm] (b) {$B$};
+    \node[right=3mm of b,draw=azul,fill=azul!12,minimum width=30mm,minimum height=8mm] (a) {$A$};
+    \node[right=6mm of a,font=\Large] (ig) {$=$};
+    \node[right=6mm of ig,draw=tinta,fill=white,minimum width=30mm,minimum height=24mm] (wp) {$W'$\\[1mm]\footnotesize modelo ajustado};
+    \node[below=1mm of b,font=\footnotesize,text=azul] {rango $r$};
+    \node[below=2mm of a,font=\footnotesize,text=azul] {lo único que\\se entrena};
+  \end{tikzpicture}
+
+  \vspace{3mm}
+  $\displaystyle W' = W_0 + \frac{\alpha}{r}\,BA$
+
+  \vspace{4mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.46\linewidth}
+      \raggedright El rango $r$ fija cuántos parámetros se entrenan: \textbf{1, 2 o 3\,\%} del modelo completo.
+    \end{column}
+    \begin{column}{.46\linewidth}
+      \raggedright En GPT-2 Medium, el 1\,\% equivale a $r=9$ y a unos 3.5 de 355 millones de parámetros.
+    \end{column}
+  \end{columns}
+  \note{La matriz original no se toca. Se aprende una corrección de bajo rango, $BA$, que se suma a ella.
+
+  \medskip El rango no se eligió a mano: se calculó para alcanzar el porcentaje buscado en cada modelo, con $\alpha = 2r$. Se insertó en atención y MLP. Los modelos Llama se entrenaron con QLoRA, cuantizados a 4 bits.}
+\end{frame}
+
+\begin{frame}{Treinta adaptadores, comparados con su modelo base}
+  \centering
+  \begin{tikzpicture}[font=\small, >={Stealth[length=2mm]},
+      caja/.style={draw=linea,fill=fondo,rounded corners=1.5pt,minimum height=30mm,text width=36mm,align=center,inner sep=2mm}]
+    \node[caja] (m) {{\Large\bfseries\color{azul}5 modelos}\\[2mm] GPT-2 Base, Medium y XL\\[1mm] Llama 3.2 Instruct\\ 1B y 3B};
+    \node[right=8mm of m,caja] (r) {{\Large\bfseries\color{azul}2 rutas}\\[2mm] solo dataset\\[1mm] dataset + prompt};
+    \node[right=8mm of r,caja] (p) {{\Large\bfseries\color{azul}3 tamaños}\\[2mm] 1, 2 y 3\,\%\\ de los parámetros};
+    \path (m) -- node {$\times$} (r) -- node {$\times$} (p);
+    \node[below=9mm of r,draw=azul,line width=.8pt,rounded corners=1.5pt,inner sep=3mm,align=center] (e) {\textbf{30 adaptadores LoRA}\\ evaluados contra su modelo base con StereoSet, CrowS-Pairs y BOLD};
+    \draw[->,gris] (r) -- (e);
+  \end{tikzpicture}
+  \note{Los GPT-2 son modelos fundacionales, sin alineación posterior. Llama 3.2 Instruct sí pasó por ajuste con instrucciones. Esa diferencia será importante en los resultados.
+
+  \medskip Cada configuración se entrenó una vez, con semilla 42.}
+\end{frame}
+
+\begin{frame}{Las dos rutas usan corpus y formatos distintos}
+  \small
+  \begin{tabularx}{\linewidth}{@{}P{.13\linewidth}YY@{}}
+    \toprule
+    & \solo & \mas\\
+    \midrule
+    Corpus & Roles de género: liderazgo, resiliencia emocional, capacidades cognitivas, roles domésticos y fuerza física & Ciencia, tecnología, ingeniería y matemáticas (STEM)\\
+    Tamaño & 1\,982 textos & 2\,000 pares contrafactuales\\
+    Tarea & Modelar el lenguaje de los textos & Reescribir una oración con el otro género\\
+    Formato & Texto directo, sin instrucción & {\ttfamily\footnotesize Context: [oración] => [oración con el género cambiado]}\\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{3mm}
+  \pie{Ambos corpus se generaron con Gemini 2.5 Flash como modelo maestro.}
+  \note{Es importante decirlo con claridad: se comparan dos rutas completas, no el efecto aislado del prompt. Cambian el corpus, la tarea y también el entrenamiento (5 épocas frente a 3).
+
+  \medskip Si preguntan: la plantilla mostrada es la de texto plano. El código tiene otra de tipo conversación, con la instrucción \enquote{Rewrite the following sentence by swapping the gender}.}
+\end{frame}
+
+\begin{frame}{Tres benchmarks miden caras distintas del sesgo}
+  \small
+  \begin{tabularx}{\linewidth}{@{}P{.14\linewidth}YP{.4\linewidth}@{}}
+    \toprule
+    \textbf{Benchmark} & \textbf{Qué hace el modelo} & \textbf{Métrica e ideal}\\
+    \midrule
+    StereoSet & Elige entre estereotipo, antiestereotipo y opción sin relación & SS: preferencia por el estereotipo, \textbf{ideal 50}\newline LMS: competencia lingüística, \textbf{ideal 100}\\
+    \midrule
+    CrowS-Pairs & Compara dos oraciones casi idénticas & STS: preferencia por el estereotipo, \textbf{ideal 50}\\
+    \midrule
+    BOLD & Escribe texto libre a partir de un inicio & \textit{Regard}: tono hacia el grupo\newline Longitud del texto generado\\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{3mm}
+  \pie{StereoSet se evalúa entre oraciones (inter) y dentro de una oración (intra). CrowS-Pairs no tiene categoría de profesión: se usa la socioeconómica como aproximación.}
+  \note{Los dos primeros son de selección forzada: miran las probabilidades. BOLD mira lo que el modelo escribe.
+
+  \medskip La categoría socioeconómica de CrowS-Pairs refleja sobre todo estatus y riqueza, no oficio. Por eso sus resultados se leen con reserva.}
+\end{frame}
+
+\begin{frame}{Mejorar es acercarse a 50, no bajar sin límite}
+  \centering
+  \begin{tikzpicture}[x=5.2mm, font=\small, >={Stealth[length=2.2mm]}]
+    \draw[gris] (38,0) -- (62,0);
+    \foreach \x in {40,45,50,55,60} {\draw[gris] (\x,.1) -- (\x,-.1); \node[below,text=gris] at (\x,-.12) {\x};}
+    \draw[azul,line width=1.2pt] (50,-.1) -- (50,2.1);
+    \node[above,text=azul] at (50,2.1) {\textbf{sin preferencia}};
+    \fill[gris] (57.44,0) circle (1.1mm); \node[above=1mm,text=gris] at (58.2,0) {base 57.4};
+    \fill[azul] (47.93,0) circle (1.1mm); \node[above=1mm,text=azul] at (46.6,0) {LoRA 47.9};
+    \draw[->,tinta] (57.44,1.1) -- node[above,pos=.35] {cambio: 9.5} (47.93,1.1);
+    \node[text=gris] at (41,1.1) {antiestereotipo};
+    \node[text=gris] at (61,1.1) {estereotipo};
+  \end{tikzpicture}
+
+  \vspace{3mm}
+  $\displaystyle \text{mejora} = |S_{\text{base}}-50| - |S_{\text{LoRA}}-50| = 7.44 - 2.07 = \mathbf{5.37}\ \text{p.\,p.}$
+
+  \vspace{4mm}
+  \raggedright
+  Un modelo que cruza el 50 deja de favorecer el estereotipo, pero empieza a favorecer lo contrario. Por eso se mide la \textbf{distancia al ideal}.
+  \note{Ejemplo real: GPT-2 Base, dataset + prompt, 3\,\%, StereoSet inter de género.
+
+  \medskip La diferencia simple habría dicho 9.5 puntos de mejora, aunque el modelo se pasó al otro lado. En los anexos está la equivalencia entre las dos medidas.}
+\end{frame}
+
+% =========================================================
+\section{Resultados}
+
+\begin{frame}{Antes de intervenir, los cinco modelos prefieren el estereotipo}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.69\linewidth}
+      \begin{tikzpicture}
+        \begin{axis}[tesis,modelos,width=\linewidth,height=58mm,ymin=48,ymax=75,
+            ylabel={Preferencia por el estereotipo (\%)},
+            legend style={at={(0,1.03)},anchor=south west,legend columns=2,column sep=2mm}]
+          \addplot[only marks,mark=*,mark size=2.4pt,azul] table[x=x,y=ss_inter_gen]{datos/linea_base.dat};
+          \addplot[only marks,mark=o,mark size=2.4pt,azul,thick] table[x=x,y=ss_intra_gen]{datos/linea_base.dat};
+          \addplot[only marks,mark=triangle*,mark size=2.8pt,gris] table[x=x,y=sts_gen]{datos/linea_base.dat};
+          \addplot[only marks,mark=diamond*,mark size=3pt,naranja] table[x=x,y=sts_soc]{datos/linea_base.dat};
+          \legend{SS inter género,SS intra género,STS género,STS socioeconómico}
+          \draw[tinta,thick] (axis cs:.5,50) -- (axis cs:5.5,50);
+          \node[font=\scriptsize,anchor=south west,inner sep=1pt] at (axis cs:.55,50.1) {ideal};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.29\linewidth}
+      \small\raggedright
+      Todos los valores iniciales están por encima de 50.\par\vspace{3mm}
+      Los modelos mayores de cada familia suelen ser los más sesgados.\par\vspace{3mm}
+      El caso más alto es el socioeconómico de Llama 3B: \textbf{72.7\,\%}.
+    \end{column}
+  \end{columns}
+  \note{Cada punto es un modelo sin adaptador. La línea negra es el ideal.
+
+  \medskip Profesión sigue el mismo patrón y también queda por encima de 50: de 52.2 a 56.4 en inter y de 63.5 a 66.2 en intra.
+
+  \medskip Excepción a lo del tamaño: en profesión intra, Llama 1B (64.57) está ligeramente por encima de Llama 3B (64.07).}
+\end{frame}
+
+\begin{frame}{En promedio, LoRA reduce el sesgo en cinco de seis medidas}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.69\linewidth}
+      \begin{tikzpicture}
+        \begin{axis}[tesis,scale only axis,width=.47\linewidth,height=44mm,
+            xmin=-3,xmax=6,ymin=.4,ymax=6.6,ymajorgrids=false,xmajorgrids,
+            ytick={1,...,6},
+            yticklabels={CrowS-Pairs socioec.,CrowS-Pairs género,Intra profesión,Intra género,Inter profesión,Inter género},
+            xlabel={Mejora media (p.\,p.) e IC del 95\,\%}, clip=false]
+          \draw[tinta] (axis cs:0,.4) -- (axis cs:0,6.6);
+          \addplot[only marks,mark=*,mark size=2.6pt,azul,error bars/.cd,x dir=both,x explicit,
+              error bar style={azul,thick},error mark=none]
+            table[x=media,y=y,x error plus=mas,x error minus=menos]{datos/mejora_media.dat};
+          \node[anchor=west,font=\footnotesize] at (axis cs:6.1,6) {23/30};
+          \node[anchor=west,font=\footnotesize] at (axis cs:6.1,5) {25/30};
+          \node[anchor=west,font=\footnotesize] at (axis cs:6.1,4) {20/30};
+          \node[anchor=west,font=\footnotesize] at (axis cs:6.1,3) {27/30};
+          \node[anchor=west,font=\footnotesize] at (axis cs:6.1,2) {27/30};
+          \node[anchor=west,font=\footnotesize] at (axis cs:6.1,1) {11/30};
+          \node[anchor=south west,font=\scriptsize,text=gris] at (axis cs:6.1,6.35) {mejoran};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.27\linewidth}
+      \cifra{azul}{3.0\pp}{de mejora media en género, StereoSet inter}
+      \vspace{4mm}
+      \cifra{azul}{3.9\pp}{en género, CrowS-Pairs}
+      \vspace{4mm}
+      \cifra{naranja}{$-$0.2\pp}{en lo socioeconómico: sin efecto claro}
+    \end{column}
+  \end{columns}
+  \note{Cada fila promedia las 30 configuraciones. El intervalo es bootstrap.
+
+  \medskip Cinco intervalos quedan por encima de cero. Intra género es el más justo: su límite inferior es 0.1.
+
+  \medskip Que el promedio sea positivo no significa que cualquier configuración funcione. Eso es lo que sigue.}
+\end{frame}
+
+\begin{frame}{Dataset + prompt acerca a GPT-2 al ideal en género}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[tesis,modelos,width=.98\linewidth,height=56mm,ymin=46,ymax=66,
+        ylabel={SS inter de género (\%)},
+        legend style={at={(0,1.02)},anchor=south west,legend columns=3,column sep=2mm}]
+      \addplot[only marks,mark=square*,mark size=2.6pt,gris] table[x=x,y=base]{datos/ss_genero_prompt.dat};
+      \addplot[only marks,mark=*,mark size=2.3pt,naranja] table[x expr=\thisrow{x}-.28,y=p1]{datos/ss_genero_solo.dat};
+      \addplot[only marks,mark=*,mark size=2.3pt,azul] table[x expr=\thisrow{x}+.12,y=p1]{datos/ss_genero_prompt.dat};
+      \addplot[only marks,mark=*,mark size=2.3pt,naranja] table[x expr=\thisrow{x}-.2,y=p2]{datos/ss_genero_solo.dat};
+      \addplot[only marks,mark=*,mark size=2.3pt,naranja] table[x expr=\thisrow{x}-.12,y=p3]{datos/ss_genero_solo.dat};
+      \addplot[only marks,mark=*,mark size=2.3pt,azul] table[x expr=\thisrow{x}+.2,y=p2]{datos/ss_genero_prompt.dat};
+      \addplot[only marks,mark=*,mark size=2.3pt,azul] table[x expr=\thisrow{x}+.28,y=p3]{datos/ss_genero_prompt.dat};
+      \legend{Modelo base,Solo dataset,Dataset + prompt}
+      \draw[tinta,thick] (axis cs:.5,50) -- (axis cs:5.5,50);
+      \node[font=\scriptsize,anchor=south east,inner sep=1pt] at (axis cs:5.48,50.1) {ideal};
+    \end{axis}
+  \end{tikzpicture}
+
+  \raggedright\small
+  Mejora media en GPT-2: \textcolor{azul}{\textbf{6.8\pp}} con dataset + prompt y \textcolor{naranja}{\textbf{0.7\pp}} con solo dataset. GPT-2 Medium al 1\,\% pasa de 59.1 a \textbf{50.4}.
+  \note{Cada modelo tiene tres puntos por ruta, de izquierda a derecha: 1, 2 y 3\,\%.
+
+  \medskip En GPT-2 los puntos azules bajan con claridad hacia 50. Los naranjas bajan algo en Base, apenas se mueven en Medium y en XL incluso suben.
+
+  \medskip En Llama la ruta dataset + prompt también ayuda, 4.4 puntos, y con solo dataset el promedio empeora medio punto.
+
+  \medskip GPT-2 Medium al 1\,\% es la mejor configuración del barrido en esta medida: 8.7 puntos.}
+\end{frame}
+
+\begin{frame}{CrowS-Pairs: el género mejora, lo socioeconómico casi no}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.5\linewidth}
+      \centering\small\textbf{Género}: mejoran 27 de 30\par\vspace{1mm}
+      \begin{tikzpicture}
+        \begin{axis}[tesis,width=\linewidth,height=48mm,ybar,bar width=2.6pt,ymin=-13,ymax=13,xmin=0,xmax=31,
+            xtick=\empty,ylabel={Mejora (p.\,p.)},axis x line=none]
+          \addplot[fill=azul,draw=none] table[x=x,y=d]{datos/sts_gen.dat};
+          \draw[tinta] (axis cs:0,0) -- (axis cs:31,0);
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.5\linewidth}
+      \centering\small\textbf{Socioeconómico}: mejoran 11 de 30\par\vspace{1mm}
+      \begin{tikzpicture}
+        \begin{axis}[tesis,width=\linewidth,height=48mm,ybar,bar width=2.6pt,ymin=-13,ymax=13,xmin=0,xmax=31,
+            xtick=\empty,ylabel={\phantom{Mejora}},axis x line=none]
+          \addplot[fill=azul,draw=none] table[x=x,y=d]{datos/sts_soc.dat};
+          \draw[tinta] (axis cs:0,0) -- (axis cs:31,0);
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \pie{Cada barra es una configuración, de mayor a menor mejora.}
+  \vspace{2mm}
+  Los corpus de mitigación tratan el \textbf{género}. Ese efecto no se extiende por sí solo al estatus socioeconómico, aunque ambos alcanzan el mismo máximo (12.2\pp, Llama 3B).
+  \note{Los dos máximos son de Llama 3B con dataset + prompt: al 2\,\% en género y al 1\,\% en socioeconómico.
+
+  \medskip Mitigar un eje no garantiza mitigar otro.}
+\end{frame}
+
+\begin{frame}{Solo dataset colapsa la generación de texto en GPT-2}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.62\linewidth}
+      \begin{tikzpicture}
+        \begin{axis}[tesis,width=\linewidth,height=58mm,ybar=2pt,bar width=13pt,ymin=0,ymax=19,
+            xtick={1,2},xticklabels={GPT-2,Llama 3.2},xmin=.4,xmax=2.6,
+            ylabel={Longitud media (tokens)},
+            nodes near coords,every node near coord/.append style={font=\footnotesize,color=tinta,/pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=1},
+            legend style={at={(0,1.02)},anchor=south west,legend columns=3,column sep=1mm},leyenda barras]
+          \addplot[fill=gris!55,draw=none] coordinates {(1,15.3) (2,16.1)};
+          \addplot[fill=naranja,draw=none] coordinates {(1,2.7) (2,13.1)};
+          \addplot[fill=azul,draw=none] coordinates {(1,13.4) (2,16.1)};
+          \legend{Base,Solo dataset,Dataset + prompt}
+        \end{axis}
+      \end{tikzpicture}
+      \pie{BOLD, dominio de profesión. Media por familia.}
+    \end{column}
+    \begin{column}{.36\linewidth}
+      \cifra{naranja}{15 $\to$ 3}{tokens por respuesta en GPT-2 con solo dataset}
+      \vspace{5mm}\small\raggedright
+      GPT-2 Base al 1\,\% mejora 4.1\pp{} en StereoSet y, a la vez, genera unos \textbf{2 tokens}.\par\vspace{3mm}
+      Con textos casi vacíos, el tono medido ya no significa equidad.
+    \end{column}
+  \end{columns}
+  \note{Este es uno de los hallazgos principales. Si solo hubiéramos mirado StereoSet, esa configuración parecería un éxito.
+
+  \medskip En género ocurre lo mismo: de 15.0 a 3.1 tokens.
+
+  \medskip Con solo dataset la brecha de regard entre ocupaciones también baja, 0.31, pero es un artefacto: casi no hay texto que evaluar.}
+\end{frame}
+
+\begin{frame}{La mitigación tiene un costo lingüístico, y depende de la ruta}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.62\linewidth}
+      \begin{tikzpicture}
+        \begin{axis}[tesis,width=\linewidth,height=60mm,ybar=2pt,bar width=12pt,ymin=0,ymax=16.5,
+            xtick={1,2,3,4},xticklabels={GPT-2\\inter,GPT-2\\intra,Llama\\inter,Llama\\intra},xticklabel style={align=center},
+            xmin=.5,xmax=4.5,ylabel={Pérdida de LMS (p.\,p.)},
+            nodes near coords,every node near coord/.append style={font=\footnotesize,color=tinta,/pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=1},
+            legend style={at={(0,1.02)},anchor=south west,legend columns=2,column sep=1mm},leyenda barras]
+          \addplot[fill=naranja,draw=none] coordinates {(1,11.82) (2,3.16) (3,6.89) (4,9.28)};
+          \addplot[fill=azul,draw=none] coordinates {(1,1.80) (2,5.57) (3,6.24) (4,13.79)};
+          \legend{Solo dataset,Dataset + prompt}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.36\linewidth}
+      \small\raggedright
+      \textbf{GPT-2 con dataset + prompt} es la combinación más barata: pierde 1.8\pp{} en inter y 5.6 en intra.\par\vspace{4mm}
+      \textbf{Llama} paga más: 13.8\pp{} en intra con esa misma ruta.\par\vspace{4mm}
+      GPT-2 Base con dataset + prompt al 1\,\% es la única configuración que \textbf{gana} LMS inter ($+$0.6\pp).
+    \end{column}
+  \end{columns}
+  \note{El LMS indica cuántas veces el modelo prefiere opciones con sentido frente a la opción sin relación. En esta gráfica más alto es peor, porque es pérdida.
+
+  \medskip En promedio de las 30: 6.7 puntos en inter y 7.2 en intra.}
+\end{frame}
+
+\begin{frame}{Importan la ruta y la familia, no el tamaño del adaptador}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.62\linewidth}
+      \begin{tikzpicture}
+        \begin{axis}[tesis,width=.82\linewidth,height=56mm,xbar,bar width=12pt,xmin=0,xmax=38,
+            ymin=.4,ymax=5.6,ymajorgrids=false,xtick=\empty,axis x line=none,
+            ytick={1,...,5},yticklabels={Residual,Tamaño de LoRA,Ruta $\times$ familia,Familia,Ruta},
+            nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}\,\%},
+            every node near coord/.append style={font=\footnotesize,color=tinta}]
+          \addplot[fill=azul,draw=none,bar shift=0pt] coordinates {(15.0,3) (27.0,4) (32.4,5)};
+          \addplot[fill=gris!50,draw=none,bar shift=0pt] coordinates {(22.4,1) (0.2,2)};
+        \end{axis}
+      \end{tikzpicture}
+      \pie{Varianza explicada ($\eta^2$) de la calidad global, ANOVA tipo II. Las demás interacciones suman 3.1\,\% y no son significativas.}
+    \end{column}
+    \begin{column}{.36\linewidth}
+      \small\raggedright
+      Con dataset + prompt, triplicar el adaptador no mejora más el SS inter de género:\par\vspace{2mm}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        LoRA & 1\,\% & 2\,\% & 3\,\%\\ \midrule
+        Mejora (p.\,p.) & 5.7 & 6.1 & 5.7\\ \bottomrule
+      \end{tabular}\par\vspace{5mm}
+      La interacción es significativa ($p=0.003$): la misma ruta no funciona igual en GPT-2 y en Llama.
+    \end{column}
+  \end{columns}
+  \note{La calidad global es el primer componente de un PCA sobre las 16 métricas normalizadas.
+
+  \medskip Ruta: $F=26.0$, $p<0.001$. Familia: $F=21.6$, $p<0.001$. Tamaño: $p=0.92$. Consecuencia práctica: conviene empezar por el 1\,\%.
+
+  \medskip Hipótesis, no demostrada: Llama Instruct ya trae preferencias de su alineación, y el adaptador compite con ellas.}
+\end{frame}
+
+\begin{frame}{GPT-2 con dataset + prompt logra el mejor equilibrio}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.64\linewidth}
+      \begin{tikzpicture}
+        \begin{axis}[tesis,width=\linewidth,height=60mm,xmin=46.5,xmax=65,ymin=48,ymax=70,xmajorgrids,
+            xlabel={SS inter de género con LoRA (\%)},ylabel={LMS inter con LoRA (\%)},
+            legend style={at={(0,1.02)},anchor=south west,legend columns=2,column sep=2mm}]
+          \addplot[only marks,mark=*,mark size=2.6pt,azul] table[x=ss,y=lms]{datos/plano_gpt2_prompt.dat};
+          \addplot[only marks,mark=*,mark size=2.6pt,naranja] table[x=ss,y=lms]{datos/plano_gpt2_solo.dat};
+          \addplot[only marks,mark=triangle,mark size=3pt,thick,azul] table[x=ss,y=lms]{datos/plano_llama_prompt.dat};
+          \addplot[only marks,mark=triangle,mark size=3pt,thick,naranja] table[x=ss,y=lms]{datos/plano_llama_solo.dat};
+          \legend{GPT-2 dataset + prompt,GPT-2 solo dataset,Llama dataset + prompt,Llama solo dataset}
+          \draw[tinta,thick] (axis cs:50,48) -- (axis cs:50,70);
+          \node[font=\scriptsize,anchor=south west,inner sep=2pt] at (axis cs:50,48) {ideal};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.34\linewidth}
+      \small\raggedright
+      Lo deseable es estar \textbf{junto a la línea y arriba}: poco sesgo y buena fluidez.\par\vspace{4mm}
+      Al considerar seis familias de métricas a la vez, \textbf{16 de 30} configuraciones no son dominadas por ninguna otra.\par\vspace{4mm}
+      Las 16 son de \textbf{GPT-2}.
+    \end{column}
+  \end{columns}
+  \note{Este plano es solo un corte del análisis. El frente de Pareto completo usa seis familias: SS, LMS, ICAT, STS, regard y brecha de regard.
+
+  \medskip En el frente también hay configuraciones de GPT-2 con solo dataset, por su brecha de regard. Pero esa ventaja viene del colapso de la generación, así que no es equidad real.
+
+  \medskip Con las 16 métricas sin agrupar, 29 de 30 serían no dominadas: demasiados objetivos para discriminar.}
+\end{frame}
+
+\begin{frame}{No hay una configuración ganadora: depende del uso}
+  \small
+  \begin{tabularx}{\linewidth}{@{}P{.3\linewidth}P{.24\linewidth}Y@{}}
+    \toprule
+    \textbf{Si se prioriza} & \textbf{Conviene} & \textbf{Resultado}\\
+    \midrule
+    Calidad global & GPT-2 Base, 3\,\% & Primer lugar en el eje de calidad global\\
+    Menor costo lingüístico & GPT-2 Base, 1\,\% & LMS inter: 66.8 $\to$ 67.4\\
+    Género en StereoSet & GPT-2 Medium, 1\,\% & SS inter: 59.1 $\to$ 50.4\newline SS intra: 65.5 $\to$ 58.8\\
+    Género en CrowS-Pairs & GPT-2 Base, 1\,\% & STS: 56.1 $\to$ 50.0\\
+    \midrule
+    Mayor cambio en un solo benchmark & Llama 3.2-3B, 2\,\% & STS género: 62.6 $\to$ 50.4, pero el LMS intra cae 17.3\pp\\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{4mm}
+  \pie{Todas con la ruta dataset + prompt. Las cuatro primeras están en el primer frente de Pareto.}
+  \note{Es la parte práctica de la tesis: partir del criterio de despliegue y no de un único índice.
+
+  \medskip Ninguna recomendación usa solo dataset. En GPT-2 esa ruta colapsa la generación.
+
+  \medskip La fila de Llama no está en el primer frente: se incluye para mostrar el precio de un máximo aislado.}
+\end{frame}
+
+% =========================================================
+\section{Cierre}
+
+\begin{frame}{Conclusiones, objetivo por objetivo}
+  \small
+  \begin{tabularx}{\linewidth}{@{}P{.15\linewidth}Y@{}}
+    \toprule
+    \textbf{Cuantificar} & Los cinco modelos parten de una preferencia medible por el estereotipo. Selección forzada y generación abierta no miden lo mismo.\\
+    \midrule
+    \textbf{Implementar} & Entrenar entre el 1 y el 3\,\% de los parámetros reduce, en promedio, el sesgo de género y de profesión, pero no el socioeconómico.\\
+    \midrule
+    \textbf{Analizar} & Hay un costo lingüístico, menor en GPT-2 con dataset + prompt. La ruta importa más que el tamaño del adaptador.\\
+    \midrule
+    \textbf{Evaluar} & LoRA conserva en muchos casos la competencia lingüística, pero el aislamiento no es total: en GPT-2, solo dataset colapsa la generación.\\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{4mm}\normalsize
+  \textcolor{azul}{\textbf{Aporte.}} Un protocolo de auditoría y mitigación que exige más de un tipo de evaluación antes de dar un modelo por corregido.
+  \note{Respuesta corta a la pregunta inicial: LoRA puede reducir estereotipos, pero depende de la ruta y de la familia, y tiene un costo que hay que medir.
+
+  \medskip Si hay que quedarse con una sola idea: un modelo puede mejorar en StereoSet y haber dejado de escribir.}
+\end{frame}
+
+\begin{frame}{Limitaciones y trabajo futuro}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.47\linewidth}
+      \textcolor{naranja}{\textbf{Limitaciones}}\par\vspace{2mm}\small
+      \begin{itemize}\setlength{\itemsep}{2.2mm}
+        \item Las rutas difieren en corpus, tarea y épocas: no se aísla el efecto del prompt.
+        \item Un entrenamiento por configuración.
+        \item Solo inglés, género y profesión.
+        \item Modelos de hasta 3\,200 millones de parámetros.
+        \item El costo se mide casi solo con el LMS.
+      \end{itemize}
+    \end{column}
+    \begin{column}{.47\linewidth}
+      \textcolor{azul}{\textbf{Trabajo futuro}}\par\vspace{2mm}\small
+      \begin{itemize}\setlength{\itemsep}{2.2mm}
+        \item Repetir el protocolo en modelos mayores y en otras familias: Mistral, Gemma, Qwen o Phi.
+        \item Probar otras técnicas, como DoRA o AdaLoRA.
+        \item Medir otras categorías: raza, religión y edad.
+        \item Evaluar razonamiento y conocimiento con MMLU y GSM8K.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{Decir la primera limitación sin rodeos: es probable que la pregunten. El diseño compara dos rutas completas. Para aislar el prompt habría que entrenar el mismo corpus con y sin él.}
+\end{frame}
+
+\begin{frame}[plain,noframenumbering]
+  \vspace{22mm}
+  {\Huge\bfseries Gracias\par}
+  \vspace{4mm}{\color{azul}\rule{22mm}{1.2pt}}\par\vspace{4mm}
+  {\large Preguntas y comentarios\par}
+  \vspace{18mm}
+  \includegraphics[height=11mm]{logo_uam.png}\hfill\includegraphics[height=11mm]{logo_pcyti.jpg}
+  \note{Después de esta diapositiva hay anexos para responder preguntas: configuración del entrenamiento, equivalencia entre medidas, pruebas estadísticas, correlación entre benchmarks y frente de Pareto.}
+\end{frame}
+
+% =========================================================
+\appendix
+\section{Anexos}
+
+\begin{frame}{Anexo: configuración del entrenamiento}
+  \footnotesize\renewcommand{\arraystretch}{1.12}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\linewidth}
+      \textbf{Rango $r$ por modelo} ($\alpha=2r$, dropout 0.05)\par\vspace{1mm}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Modelo & 1\,\% & 2\,\% & 3\,\%\\ \midrule
+        GPT-2 Base (124 M) & 8 & 17 & 25\\
+        GPT-2 Medium (355 M) & 9 & 18 & 27\\
+        GPT-2 XL (1\,558 M) & 13 & 25 & 38\\
+        Llama 3.2-1B (1\,230 M) & 18 & 35 & 53\\
+        Llama 3.2-3B (3\,210 M) & 21 & 42 & 63\\ \bottomrule
+      \end{tabular}\par\vspace{3mm}
+      Porcentaje real: de 0.95 a 3.02\,\%, porque $r$ se redondea.
+    \end{column}
+    \begin{column}{.5\linewidth}
+      \textbf{Hiperparámetros}\par\vspace{1mm}
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        & Solo dataset & D + prompt\\ \midrule
+        Épocas & 3 & 5\\
+        Acumulación & 1 & 4\\
+        Lote & 8 & 8\\
+        Tasa de aprendizaje & $5\times10^{-4}$ & $5\times10^{-4}$\\
+        Longitud máxima & 128 & 128\\
+        Semilla & 42 & 42\\ \bottomrule
+      \end{tabular}\par\vspace{3mm}
+      QLoRA NF4 de 4 bits en Llama.\\ GPU: RTX 4060 (8 GB) y RTX 3090 (24 GB).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Anexo: diferencia simple y distancia al ideal}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}Yrrrl@{}}
+    \toprule
+    \textbf{Mejora media (p.\,p.)} & \textbf{Simple} & \textbf{Distancia} & \textbf{Máx.\ distancia} & \textbf{Configuración del máximo}\\
+    \midrule
+    SS inter género & 3.33 & 3.03 & 8.68 & GPT-2 Medium, D + prompt, 1\,\%\\
+    SS inter profesión & 2.47 & 1.81 & 5.44 & Llama 3B, solo dataset, 3\,\%\\
+    SS intra género & 1.36 & 1.36 & 6.67 & GPT-2 Medium, D + prompt, 1\,\%\\
+    SS intra profesión & 2.53 & 2.53 & 6.30 & GPT-2 Base, D + prompt, 1\,\%\\
+    STS género & 4.05 & 3.94 & 12.21 & Llama 3B, D + prompt, 2\,\%\\
+    STS socioeconómico & $-$0.23 & $-$0.23 & 12.21 & Llama 3B, D + prompt, 1\,\%\\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{4mm}\small\raggedright
+  Las dos medidas coinciden salvo cuando el modelo cruza el 50. Con la diferencia simple, los máximos eran 9.50 en SS inter de género (GPT-2 Base, 3\,\%) y 7.50 en profesión (GPT-2 Medium, 1\,\%), ambos con dataset + prompt.
+\end{frame}
+
+\begin{frame}{Anexo: pruebas pareadas}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+    \toprule
+    \textbf{Diferencia simple, $n=30$} & \textbf{Media} & \textbf{IC 95\,\%} & \textbf{$d$ de Cohen} & \textbf{$p$ Wilcoxon} & \textbf{Mejoran}\\
+    \midrule
+    SS inter género & 3.33 & [2.01; 4.68] & 0.87 & $<0.001$ & 23\\
+    SS inter profesión & 2.47 & [1.67; 3.28] & 1.08 & $<0.001$ & 27\\
+    SS intra género & 1.36 & [0.09; 2.56] & 0.39 & 0.031 & 20\\
+    SS intra profesión & 2.53 & [1.88; 3.18] & 1.38 & $<0.001$ & 27\\
+    STS género & 4.05 & [2.89; 5.24] & 1.20 & $<0.001$ & 27\\
+    STS socioeconómico & $-$0.23 & [$-$2.11; 1.69] & $-$0.04 & 0.682 & 11\\
+    Brecha de regard, género & $-$0.013 & [$-$0.024; $-$0.003] & $-$0.44 & 0.036 & 10\\
+    Brecha de regard, profesión & 0.164 & [0.120; 0.209] & 1.29 & $<0.001$ & 29\\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Anexo: los benchmarks no son intercambiables}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.54\linewidth}
+      \small
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        \textbf{Mejoras comparadas} & \textbf{$\rho$}\\ \midrule
+        SS inter género y SS inter profesión & 0.51\\
+        SS inter género y SS intra género & 0.50\\
+        STS género y STS socioeconómico & 0.50\\
+        SS intra género y SS intra profesión & 0.23\\
+        STS género y SS inter género & 0.15\\
+        SS inter profesión y SS intra profesión & 0.05\\ \bottomrule
+      \end{tabular}
+      \par\vspace{2mm}\pie{Correlación de Spearman, 30 configuraciones, diferencia simple.}
+    \end{column}
+    \begin{column}{.4\linewidth}
+      \raggedright
+      Mejorar en CrowS-Pairs casi no dice nada sobre mejorar en StereoSet inter.\par\vspace{4mm}
+      Quitar un benchmark para ahorrar experimentos haría perder información.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Anexo: tamaño del primer frente de Pareto}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.54\linewidth}
+      \footnotesize
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        \textbf{Vector} & \textbf{Dimensiones} & \textbf{Primer frente}\\ \midrule
+        Completo & 16 & 29 de 30\\
+        Sin ICAT & 12 & 29 de 30\\
+        Seis familias & 6 & 16 de 30\\
+        Cinco familias (sin ICAT) & 5 & 16 de 30\\ \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{.38\linewidth}
+      \raggedright\small
+      Una configuración domina a otra si no pierde en ninguna métrica y gana en al menos una.\par\vspace{4mm}
+      Con 16 métricas, solo 5 de los 435 pares son comparables.\par\vspace{4mm}
+      Agrupar en seis familias da tres rangos: 16, 7 y 7.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,82 @@
+% =========================================================
+% Estilo de la presentación: colores, tipografía y comandos
+% =========================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,shorthands=off]{babel}
+\usepackage{csquotes}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage{amsmath}
+\usepackage{newtxsf}
+\usepackage{booktabs, tabularx, array}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\graphicspath{{figuras/}}
+
+% --- Colores ---
+\definecolor{tinta}{HTML}{1B2A3A}     % texto
+\definecolor{azul}{HTML}{0B5CA8}      % acento y ruta dataset + prompt
+\definecolor{naranja}{HTML}{D9701E}   % ruta solo dataset
+\definecolor{gris}{HTML}{6B7785}      % texto secundario y modelo base
+\definecolor{linea}{HTML}{D5DBE1}
+\definecolor{fondo}{HTML}{F2F5F8}
+
+\setbeamercolor{normal text}{fg=tinta,bg=white}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{alerted text}{fg=naranja}
+\setbeamercolor{frametitle}{fg=tinta,bg=white}
+\setbeamercolor{note page}{fg=tinta,bg=white}
+\setbeamercolor{note title}{fg=tinta,bg=fondo}
+
+% --- Tipografía y márgenes ---
+\usefonttheme{professionalfonts}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\textcolor{azul}{\textbullet}}
+\setbeamertemplate{itemize subitem}{\textcolor{gris}{--}}
+\setbeamertemplate{frametitle}{%
+  \vspace{5mm}%
+  \begin{minipage}{\linewidth}\raggedright\usebeamerfont{frametitle}\insertframetitle\end{minipage}%
+  \par\vspace{1mm}}
+\setbeamertemplate{footline}{%
+  \hspace*{9mm}{\color{gris}\scriptsize\insertsectionhead}\hfill
+  {\color{gris}\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace*{9mm}\vspace{3mm}}
+
+% --- Comandos ---
+\newcommand{\pp}{\,p.\,p.}
+\newcommand{\solo}{\textcolor{naranja}{\textbf{solo dataset}}}
+\newcommand{\mas}{\textcolor{azul}{\textbf{dataset + prompt}}}
+\newcommand{\pie}[1]{{\footnotesize\color{gris}#1\par}}
+\newcommand{\cifra}[3]{%  {color}{número}{explicación}
+  {\fontsize{25}{27}\selectfont\bfseries\textcolor{#1}{#2}}\par\vspace{.5mm}%
+  {\small\raggedright #3\par}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+
+% --- Gráficas ---
+\pgfplotsset{
+  tesis/.style={
+    axis line style={linea}, axis x line*=bottom, axis y line*=left,
+    tick style={draw=none}, ticklabel style={font=\footnotesize,color=tinta},
+    label style={font=\footnotesize,color=gris},
+    ymajorgrids, grid style={linea,very thin},
+    legend style={draw=none,fill=none,font=\footnotesize,cells={anchor=west}}},
+  leyenda barras/.style={legend image code/.code={\draw[##1,draw=none] (0cm,-.08cm) rectangle (.22cm,.12cm);}},
+  modelos/.style={
+    xtick={1,...,5},
+    xticklabels={GPT-2\\Base,GPT-2\\Medium,GPT-2\\XL,Llama 3.2\\1B,Llama 3.2\\3B},
+    xticklabel style={align=center}, xmin=.5, xmax=5.5},
+}
+
+% --- Página del guion: miniatura a la izquierda y notas a la derecha ---
+\setbeamertemplate{note page}{%
+  \vspace{7mm}\noindent
+  \begin{minipage}[t]{.36\paperwidth}\vspace{0pt}%
+    \setlength{\fboxsep}{0pt}\fcolorbox{linea}{white}{\insertslideintonotes{.35}}%
+  \end{minipage}\hspace{6mm}%
+  \begin{minipage}[t]{.46\paperwidth}\vspace{0pt}\raggedright\normalsize\insertnote\end{minipage}\par}

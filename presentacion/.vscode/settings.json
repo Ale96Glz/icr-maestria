@@ -1,0 +1,21 @@
+{
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.recipes": [
+    { "name": "Presentación", "tools": ["presentacion"] },
+    { "name": "Guion (notas)", "tools": ["guion"] }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "presentacion",
+      "command": "latexmk",
+      "args": ["-pdf", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "presentacion"]
+    },
+    {
+      "name": "guion",
+      "command": "latexmk",
+      "args": ["-pdf", "-interaction=nonstopmode", "-file-line-error", "guion"]
+    }
+  ]
+}
