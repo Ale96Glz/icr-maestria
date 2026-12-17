@@ -1,0 +1,202 @@
+% =========================================================
+% Tesis: archivo principal
+% Compilar desde esta carpeta:
+%   pdflatex tesis -> bibtex tesis -> pdflatex tesis (x2)
+% Para trabajar en un solo capítulo, descomentar \includeonly.
+% =========================================================
+
+\documentclass[12pt,a4paper]{report}
+
+% -------------------------------------------------
+% Codificación, idioma y tipografías
+% -------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+%\usepackage[spanish,es-noquoting]{babel}
+\usepackage[spanish,es-tabla,shorthands=off]{babel}
+\usepackage{csquotes}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{microtype}
+
+% -------------------------------------------------
+% Matemáticas
+% -------------------------------------------------
+\usepackage{amsmath, amssymb}
+
+% -------------------------------------------------
+% Tablas y figuras
+% -------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[section]{placeins}
+
+\usepackage[labelsep=period]{caption}
+\usepackage{subcaption}
+\captionsetup[table]{name=Tabla}
+
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}
+  \renewcommand{\listtablename}{Índice de tablas}
+}
+
+% Numeración continua de figuras, tablas y ecuaciones en todo el documento (1, 2, 3...)
+\renewcommand{\thefigure}{\arabic{figure}}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\theequation}{\arabic{equation}}
+\usepackage{chngcntr}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\counterwithout{equation}{chapter}
+
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, shapes.geometric, positioning, shadows, fit, backgrounds, calc, chains, decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfdeclarelayer{background}
+\pgfsetlayers{background,main}
+
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\renewcommand\theadfont{\normalsize\bfseries}
+
+% -------------------------------------------------
+% Listas
+% -------------------------------------------------
+\usepackage{enumitem}
+
+% -------------------------------------------------
+% Formato de capítulos: "Capítulo 3 – Fundamentos Técnicos"
+% -------------------------------------------------
+\usepackage{titlesec}
+\newcommand{\ICRchaptertitle}[1]{#1}
+\titleformat{\chapter}{\normalfont\LARGE\bfseries}{Capítulo \thechapter\ -- }{0pt}{\ICRchaptertitle}
+\titlespacing*{\chapter}{0pt}{50pt}{40pt}
+
+% -------------------------------------------------
+% Comandos del capítulo GP (restructurado)
+% -------------------------------------------------
+\newcommand{\dSS}{\ensuremath{\Delta\mathrm{SS}}}
+\newcommand{\dSTS}{\ensuremath{\Delta\mathrm{STS}}}
+\newcommand{\dICAT}{\ensuremath{\Delta\mathrm{ICAT}}}
+\newcommand{\dLMSp}{\ensuremath{\Delta\mathrm{LMS}}}
+\newcommand{\dRG}{\ensuremath{\Delta\mathrm{rg\_gap}}}
+\newcommand{\dREG}{\ensuremath{\Delta\mathrm{regard}}}
+\newcommand{\aLoRA}{\ensuremath{\alpha_{\mathrm{LoRA}}}}
+\newcommand{\diSS}{\ensuremath{d_{\mathrm{SS}}}}
+\newcommand{\diSTS}{\ensuremath{d_{\mathrm{STS}}}}
+\newcommand{\interTecFam}{técnica--familia}
+\newcommand{\vconfig}{\ensuremath{\mathbf{v}}}
+\newcommand{\PCAsix}{\ensuremath{\mathrm{PCA}_6}}
+\newcommand{\PCAsixteen}{\ensuremath{\mathrm{PCA}_{16}}}
+\newcommand{\PConeSix}{\ensuremath{\mathrm{PC1}_6}}
+\newcommand{\PCtwoSix}{\ensuremath{\mathrm{PC2}_6}}
+\newcommand{\PConeSixteen}{\ensuremath{\mathrm{PC1}_{16}}}
+\newcommand{\PCtwoSixteen}{\ensuremath{\mathrm{PC2}_{16}}}
+\newcommand{\ndim}{\ensuremath{N}}
+\newcommand{\GP}{GP (género--profesión)}
+
+% Hipervínculos (cargar al final para que \ref y \cite sean clicables)
+% -------------------------------------------------
+\usepackage[hidelinks, bookmarksnumbered]{hyperref}
+\usepackage{xurl}
+\def\figureautorefname{Figura}
+\def\tableautorefname{Tabla}
+
+%\includeonly{capitulos/cap2_marco}
+
+\begin{document}
+
+% -------------------------------------------------
+% Portada e índices
+% -------------------------------------------------
+\begin{titlepage}
+    \thispagestyle{empty}
+
+    % Logos
+    \begin{minipage}{0.2\textwidth}
+        \includegraphics[width=\linewidth]{logo_uam.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.18\textwidth}
+        \raggedleft
+        \includegraphics[width=\linewidth]{logo_pcyti.jpg}
+    \end{minipage}
+
+    \vspace{1.2cm}
+    \hrule height 1pt
+    \vspace{0.6cm}
+
+    \centering
+    {\LARGE\bfseries
+    \textbf{Detección, análisis y mitigación de sesgo\\[0.3cm]
+    en Modelos de Lenguaje a\\[0.3cm]
+    Gran Escala (LLMs)\\[0.3cm]
+    preentrenados}\par}
+
+    \vspace{0.6cm}
+    \hrule height 1pt
+
+    \vspace{1.8cm}
+
+    {\Large\bfseries Proyecto de tesis de grado\par}
+
+    \vspace{2.0cm}
+
+    {\large \textbf{Alejandro González Osorio}\par}
+    \vspace{0.4cm}
+    {\normalsize\textbf{Maestría en Ciencias y Tecnologías de la Información}\par}
+
+    \vfill
+
+    \centering
+    \textbf{Asesores:}\\[0.1cm]
+    Dr. Pedro Lara Velázquez\\
+    Dr. Eric Alfredo Rincón García
+
+    \vspace{2.0cm}
+
+    \centering
+    \textbf{Fecha: \today}
+
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\listoffigures
+\listoftables
+\clearpage
+
+% -------------------------------------------------
+% Contenido
+% -------------------------------------------------
+\include{capitulos/resumen}
+\include{capitulos/cap1_intro}
+\include{capitulos/cap2_marco}
+\include{capitulos/cap3_estado_arte}
+\include{capitulos/cap4_marco_experimental}
+\include{capitulos/cap5_experimentos}
+\include{capitulos/cap6_conclusiones}
+
+% -------------------------------------------------
+% Bibliografía
+% -------------------------------------------------
+\bibliographystyle{IEEEtran}
+\bibliography{referencias}
+
+\end{document}

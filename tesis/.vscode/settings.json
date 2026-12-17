@@ -1,0 +1,163 @@
+{
+  "latex-workshop.latex.autoBuild.run": "onFileChange",
+  "latex-workshop.latex.recipe.default": "lastUsed",
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "Rápido: Cap. 1 Introducción",
+      "tools": [
+        "rapido-cap1_intro"
+      ]
+    },
+    {
+      "name": "Rápido: Cap. 2 Marco teórico",
+      "tools": [
+        "rapido-cap2_marco"
+      ]
+    },
+    {
+      "name": "Rápido: Cap. 3 Estado del arte",
+      "tools": [
+        "rapido-cap3_estado_arte"
+      ]
+    },
+    {
+      "name": "Rápido: Cap. 4 Marco experimental",
+      "tools": [
+        "rapido-cap4_marco_experimental"
+      ]
+    },
+    {
+      "name": "Rápido: Cap. 5 Experimentos",
+      "tools": [
+        "rapido-cap5_experimentos"
+      ]
+    },
+    {
+      "name": "Rápido: Cap. 5 (sin imágenes)",
+      "tools": [
+        "rapido-cap5-sin-figuras"
+      ]
+    },
+    {
+      "name": "Rápido: Cap. 6 Conclusiones",
+      "tools": [
+        "rapido-cap6_conclusiones"
+      ]
+    },
+    {
+      "name": "Rápido: Resumen",
+      "tools": [
+        "rapido-resumen"
+      ]
+    },
+    {
+      "name": "Tesis completa",
+      "tools": [
+        "completa"
+      ]
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "rapido-cap1_intro",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-jobname=tesis",
+        "\\includeonly{capitulos/cap1_intro}\\input{tesis}"
+      ]
+    },
+    {
+      "name": "rapido-cap2_marco",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-jobname=tesis",
+        "\\includeonly{capitulos/cap2_marco}\\input{tesis}"
+      ]
+    },
+    {
+      "name": "rapido-cap3_estado_arte",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-jobname=tesis",
+        "\\includeonly{capitulos/cap3_estado_arte}\\input{tesis}"
+      ]
+    },
+    {
+      "name": "rapido-cap4_marco_experimental",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-jobname=tesis",
+        "\\includeonly{capitulos/cap4_marco_experimental}\\input{tesis}"
+      ]
+    },
+    {
+      "name": "rapido-cap5_experimentos",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-jobname=tesis",
+        "\\includeonly{capitulos/cap5_experimentos}\\input{tesis}"
+      ]
+    },
+    {
+      "name": "rapido-cap6_conclusiones",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-jobname=tesis",
+        "\\includeonly{capitulos/cap6_conclusiones}\\input{tesis}"
+      ]
+    },
+    {
+      "name": "rapido-resumen",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-jobname=tesis",
+        "\\includeonly{capitulos/resumen}\\input{tesis}"
+      ]
+    },
+    {
+      "name": "rapido-cap5-sin-figuras",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-jobname=tesis",
+        "\\PassOptionsToPackage{draft}{graphicx}\\includeonly{capitulos/cap5_experimentos}\\input{tesis}"
+      ]
+    },
+    {
+      "name": "completa",
+      "command": "latexmk",
+      "args": [
+        "-g",
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-pdf",
+        "tesis"
+      ]
+    }
+  ]
+}

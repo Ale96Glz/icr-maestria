@@ -1,0 +1,56 @@
+% =========================================================
+% CAPÍTULO 4: MARCO EXPERIMENTAL
+% =========================================================
+\chapter{Marco Experimental}
+\label{chap:marco_experimental}
+
+\section{Herramientas y tecnologías}
+\label{sec:herramientas}
+
+
+Las herramientas se escogieron pensando en intervenir con precisión los pesos del modelo y en que los experimentos de mitigación paramétricamente eficiente se pudieran reproducir.
+
+
+\subsection{Lenguaje de programación}
+\label{subsec:lenguaje}
+
+\textbf{Python:} el proyecto se programó principalmente en Python, por su ecosistema de computación científica y porque las librerías de tensores y de grandes modelos de lenguaje funcionan directamente con él.
+
+\subsection{Frameworks de Deep Learning y Ecosistema PEFT}
+\label{subsec:frameworks}
+
+\begin{itemize}
+    \item \textbf{PyTorch:} se encarga de los cálculos del proyecto. Lo preferimos por lo flexible que resulta con los gradientes y porque aprovecha las GPU NVIDIA mediante CUDA.
+    
+    \item \textbf{Hugging Face Transformers \& PEFT:} \textit{Transformers} se usa para cargar y manipular las arquitecturas decodificadoras, y \textbf{PEFT} para implementar, insertar y gestionar las matrices LoRA dentro de las capas del modelo.
+    
+    \item \textbf{Bitsandbytes:} imprescindible para \textbf{QLoRA}. Permite cuantizar el modelo base a 4 bits (\textit{NormalFloat4}) y ofrece optimizadores paginados, gracias a lo cual es posible entrenar modelos grandes en equipos con poca VRAM.
+\end{itemize}
+
+\subsection{Librerías de análisis y procesamiento}
+\label{subsec:librerias}
+
+\begin{itemize}
+    \item \textbf{NumPy y SciPy:} se emplean en las operaciones de álgebra lineal con que se analizan los pesos de los adaptadores y en el cálculo de las métricas estadísticas de los \textit{benchmark} CrowS-Pairs y StereoSet.
+    
+    \item \textbf{Pandas:} sirve para organizar, depurar y estructurar los resultados de la auditoría, que comprenden miles de pares de oraciones de \textit{CrowS-Pairs} y \textit{StereoSet}.
+\end{itemize}
+
+\subsection{Métrica \textit{Regard} y protocolo BOLD}
+\label{subsec:herramientas_regard}
+
+\begin{itemize}
+    \item \textbf{Evaluate:} con la librería oficial \texttt{evaluate} de Hugging Face se carga y aplica de forma reproducible la métrica \textit{Regard} sobre las continuaciones generadas en el protocolo BOLD \cite{dhamala_bold_2021}, conforme a la definición operativa de Sheng et al.\ \cite{sheng_woman_2019} y a la \autoref{subsec:metricas_regard}.
+    
+    \item \textbf{sasha/regardv3:} modelo del Hub de Hugging Face que hace de clasificador auxiliar.
+\end{itemize}
+
+\subsection{Visualización y reporte}
+\label{subsec:visualizacion}
+
+\textbf{Matplotlib y Seaborn:} se utilizan para los diagramas de barras que comparan SS, LMS e ICAT antes y después de la intervención, de modo que el efecto de la mitigación sobre las métricas se aprecie de un vistazo.
+
+\subsection{Infraestructura de desarrollo}
+\label{subsec:infraestructura}
+
+\textbf{Aceleración por Hardware (GPU):} los experimentos se ejecutan en equipos compatibles con CUDA (NVIDIA RTX 4060 8GB en local y RTX 3090 24GB en el laboratorio). Sin GPU no habría sido posible cargar los modelos cuantizados ni calcular los gradientes del ajuste fino de los adaptadores LoRA en tiempos razonables para la investigación.

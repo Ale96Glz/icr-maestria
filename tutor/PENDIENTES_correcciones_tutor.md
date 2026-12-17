@@ -392,3 +392,138 @@ Los valores de STS quedan sujetos a lo que se decida en 9.1.
 - [ ] Compilar y comprobar que no haya referencias sin resolver.
 - [ ] Comprobar que el resumen y el Cap. 6 coincidan con las cifras nuevas.
 - [ ] Volver a pasar por Turnitin las partes modificadas.
+
+---
+
+# PARTE III: Observaciones de la Dra. Bibiana (sinodal)
+
+Recibidas por correo. Revisadas contra `tesis/` el 15 de diciembre de 2026. Los conteos son aproximados.
+
+**Orden sugerido:** 1) índice, minúsculas, negritas y comillas (no cambian el contenido); 2) citas, empezando por el Cap. 1; 3) resumen al final, porque sus cifras dependen de G-15 (sección 10).
+
+## 16. Correcciones de la sinodal
+
+- [ ] **16.1 El índice no muestra las referencias.** La bibliografía existe, pero no tiene entrada en el índice. Agregarla en `tesis.tex`, antes de `\bibliography`.
+- [ ] **16.2 Resumen demasiado extenso.** Máximo media cuartilla. Tiene unas 720 palabras; debe quedar en unas 200 o 250. Reescribirlo después de aplicar G-15.
+- [ ] **16.3 Faltan citas en toda la redacción** (prioridad alta). Sin ellas, las afirmaciones parecen opinión propia.
+  - Cap. 1: ninguna cita.
+  - Cap. 2: 72 de 126 párrafos largos sin cita.
+  - Cap. 3: 42 de 76. Varios trabajos se citan una vez y los párrafos siguientes no dejan claro de quién es la idea.
+  - Caps. 5 y 6: es normal que tengan pocas, porque presentan resultados propios.
+  - 13 de las 59 referencias no se citan. Usarlas solo si respaldan la frase.
+- [ ] **16.4 Uso excesivo de comillas y negritas.** Unas 340 negritas y 100 entrecomillados en el texto, sobre todo en los Caps. 2 y 3. Decidir caso por caso: cursiva para términos nuevos o en inglés, comillas para citas literales y ejemplos lingüísticos, y letra normal para lo demás.
+- [ ] **16.5 Minúsculas.** "figura", "tabla", "capítulo" y "sección" van en minúscula dentro del texto. Unas 85 menciones en el Cap. 5 y unas 34 que genera `\autoref`. Conservar la mayúscula a inicio de oración y en los pies.
+- [ ] **16.6 Orden de los capítulos (consultar con los asesores).** La Dra. sugiere el estado del arte antes del marco teórico. A favor del orden actual: el estado del arte usa LoRA, PLL, SS e ICAT, que se definen en el marco teórico. Si se invierten, definir antes esos términos y revisar las referencias cruzadas y la numeración de las correcciones del tutor.
+
+## 17. Plan de citas (punto 16.3)
+
+Criterio: citar solo cuando la fuente dice lo mismo que la frase. Lo comprobé buscando en el texto de los PDF de `D:\Tesis` (lectura dirigida, no completa). Las líneas son de `tesis/capitulos/`. **Nada de esto está aplicado.**
+
+### 17.1 Capítulo 1
+
+| Línea | Afirmación | Cita | Qué dice la fuente |
+|---|---|---|---|
+| 10 | La IA se usa en salud, finanzas y justicia penal | `shah_comprehensive_2025` | Nombra esos dominios y los impactos desiguales |
+| 10 | Los modelos heredan y amplifican los sesgos | `li_mitigating_2024` (sin usar), `ferrara_should_2023` (sin usar) | Li: los modelos preentrenados heredan "e incluso amplifican" los sesgos del corpus. Ferrara: cómo los introducen datos, algoritmos y etiquetado |
+| 12 | Tres momentos de intervención | `shah_comprehensive_2025`, `lin_towards_2024` | Los dos usan pre, in y posprocesamiento |
+| 12 | Los LLMs absorben estereotipos | `nadeem_stereoset_2021`, `weidinger_taxonomy_2022` | Estereotipos aprendidos de grandes corpus |
+| 12 | "Caja negra" | `guo_bias_2024` | El público no tiene acceso a la estructura interna por intereses comerciales. Precisar la frase en ese sentido |
+| 14-19 | Reentrenar es costoso; LoRA como alternativa | `hu_lora_2021`, `ma_frozen_2025` (sin usar) | El ajuste completo es inviable para muchos investigadores |
+| 24 | El sesgo forma parte de la estructura del modelo | `caliskan_semantics_2017`, `resnik_large_2025` (sin usar) | Resnik: el sesgo es consecuencia del diseño de los LLMs. Es un artículo de postura: escribir "Resnik sostiene que…" |
+| 29 | El ajuste completo degrada el conocimiento previo | `lee_continual_2025`, `pratap_fine_2025` | Lee: ajustar para mitigar provoca olvido de lo preentrenado |
+| 32-36 | Corregir la salida no cambia el modelo | `meade_empirical_2021` | Self-Debias "no altera las representaciones internas ni los parámetros". **Es la cita más importante del capítulo** |
+| 37-39 | La evidencia viene de modelos anteriores | `meade_empirical_2021` | Evalúa BERT, ALBERT, RoBERTa y GPT-2. Es un ejemplo, no una prueba general |
+| 60-67 | StereoSet, CrowS-Pairs, BOLD, Regard, Herencia Catastrófica | `nadeem_stereoset_2021`, `nangia_crows-pairs_2020`, `dhamala_bold_2021`, `sheng_woman_2019`, `chang_ba-lora_2025` | Fuente original; citar en la primera mención |
+
+### 17.2 Capítulo 2
+
+| Línea | Afirmación | Cita | Qué dice la fuente |
+|---|---|---|---|
+| 438 | En un decodificador, la preferencia interna pasa al texto | `brown_language_2020` | En GPT-3, el 83 % de 388 ocupaciones se asociaba más a un identificador masculino |
+| 470 | IFT y generalización a tareas no vistas | `wang_aligning_2023` | Instrucciones variadas favorecen la generalización |
+| 500 | Dimensión intrínseca baja | `hu_lora_2021`, `ma_frozen_2025` | Hu la toma de Aghajanyan et al. (2020); conviene agregar también ese original |
+| 515-550 | Descomposición, inicialización y escala | `hu_lora_2021` | Está tal cual en su sección 4 |
+| 661 | Fusión sin latencia adicional | `hu_lora_2021` | Está tal cual |
+| 741-770 | NF4 y optimizadores paginados | `dettmers_qlora_2023` | Está tal cual |
+| 784 | La calidad de los datos pesa más que la cantidad | `dettmers_qlora_2023` | Lo muestra para chatbots, **no para equidad**: ajustar la frase |
+| 874 | Partición de desarrollo | `nadeem_stereoset_2021` | 25 % de los términos en desarrollo y 75 % en prueba |
+| 991 | La frecuencia de las palabras distorsiona la puntuación | `nangia_crows-pairs_2020` | Justifica así su métrica |
+| 1020-1045 | LMS, SS e ICAT | `nadeem_stereoset_2021` | Define las tres; su ICAT equivale al de la tesis |
+
+En las secciones de Transformer no hace falta citar cada párrafo: basta una cita a Vaswani al inicio de cada explicación. Las reflexiones propias sobre el sesgo deben leerse como propias ("en este trabajo se asume…").
+
+### 17.3 Capítulo 3
+
+| Línea | Afirmación | Cita | Qué dice la fuente |
+|---|---|---|---|
+| 394 | Compromiso entre equidad y utilidad | `meade_empirical_2021` | Mejorar el sesgo suele reducir la capacidad lingüística |
+| 513 | Activaciones, poda, dominio jurídico y sesgos cognitivos en medicina | `siddique_shifting_2025`, `mamta_biaswipe_2024`, `bozdag_measuring_2024`, `schmidgall_evaluation_2024` (sin usar) | Cada enfoque de la frase corresponde a uno de estos trabajos |
+| Sección nueva o tabla | Mitigar con un adaptador y el modelo congelado | `li_mitigating_2024` (sin usar) | CD3 entrena un adaptador sin ajustar el modelo. **Es de lo más cercano a la propuesta y falta en el estado del arte** |
+
+En los resúmenes de artículos (FAST, EAR, etc.) no hay que repetir la cita en cada oración: basta que cada párrafo nombre a los autores.
+
+### 17.4 Las 13 referencias sin usar
+
+- **Usar (5):** `li_mitigating_2024`, `ma_frozen_2025`, `schmidgall_evaluation_2024`, `ferrara_should_2023`, `resnik_large_2025`. Resnik sirve también para las limitaciones.
+- **Usar solo si hace falta (2):**
+  - `zhao_gender_2018` (WinoBias): al mencionar WinoBias en el Cap. 3. **El PDF guardado con ese nombre es otro artículo** (Rudinger et al., Winogender); descargar el correcto antes de citar.
+  - `rashed_analyzing_2025`: dominios y etapas, pero Shah ya lo cubre.
+- **No usar (6):**
+  - `pozzi_mitigating_2025`: *exposure bias* en destilación, no sesgo social.
+  - `zhang_mitigating_2025`: sistemas de recomendación.
+  - `nahon_debiasing_2024`: visión por computadora.
+  - `dang_empirical_2025`: clasificadores de salud, no LLMs.
+  - `wang_iterdbr_2025`: atajos en conjuntos de NLU.
+  - `mao_biases_2023`: análisis de sentimiento con *prompts*.
+
+### 17.5 Citas actuales que no respaldan la frase
+
+- [ ] Cap. 2, l. 16: la definición de la hipótesis distribucional va entre comillas y citada a `caliskan_semantics_2017`, pero no encontré esa frase en el PDF. Citar `harris1954distributional` y quitar las comillas si no es literal.
+- [ ] Cap. 2, l. 464: `anisuzzaman_fine-tuning_2025` no menciona el olvido catastrófico. Cambiar por `lee_continual_2025` y `pratap_fine_2025`.
+- [ ] Cap. 3, l. 239: `guo_bias_2024` tampoco lo menciona. Mismo cambio.
+- [ ] Cap. 3, l. 515: `lin_towards_2024` tampoco. Mismo cambio, o reescribir la frase.
+- [ ] Cap. 2, l. 553: `hu_lora_2021` congela el MLP y no habla de sobreajuste. Sí respalda repartir el rango entre varias matrices de atención. Presentar lo del MLP como decisión propia.
+- [ ] Cap. 3, l. 70: lo del AAVE está en `guo_bias_2024`, no en `shah_comprehensive_2025`.
+- [ ] Cap. 3, l. 81: `gupta_understanding_2025` no trata la amplificación por decodificación. Suavizar o buscar fuente.
+- [ ] Cap. 3, l. 91: `wang_aligning_2023` no menciona la adulación (*sycophancy*). Falta fuente.
+- [ ] Cap. 3, l. 251: `meade_empirical_2021` no habla del costo. Usar `li_mitigating_2024` o `ma_frozen_2025`.
+- [ ] Cap. 3, l. 255: `huang_bias_2025` trata generación de código, no productos comerciales. Suavizar.
+- [ ] C2-34: el "1-2 %" sí es literal de `wang_parameter-efficient_2025` ("typically just 1–2%"). La cita es correcta; matizar con "normalmente".
+
+### 17.6 Datos por comprobar
+
+- [ ] **StereoSet, l. 843:** la tesis dice 16,918 ejemplos; el artículo dice **16,995**.
+- [ ] **SCN, l. 997:** la tesis mide la probabilidad de la palabra objetivo dado el contexto, P(objetivo | contexto). Nangia et al. hacen **lo contrario**: puntúan las palabras compartidas dadas las que cambian, justo para evitar el efecto de la frecuencia. Revisar qué calcula el código y corregir la definición o declararla como adaptación propia.
+
+### 17.7 Referencias que faltan en el `.bib`
+
+**Ya hay PDF en `D:\Tesis\Articulos tesis`:**
+
+- [ ] Tang et al. (2023), *What Do Llamas Really Think?*: modelos alineados que se niegan a responder conservan preferencias en sus representaciones. Respalda la "ilusión de equidad" (Cap. 1) y el uso de Llama Instruct (Cap. 2, l. 966).
+- [ ] Gallegos et al. (2024), *Bias and Fairness in LLMs: A Survey*: separa métricas de probabilidad y de texto generado. Respalda los dos niveles de auditoría (Cap. 2, l. 792).
+- [ ] Delobelle et al., *Measuring Fairness with Biased Rulers*: no halla relación clara entre sesgo intrínseco y extrínseco. Justifica combinar StereoSet y CrowS-Pairs con BOLD.
+- [ ] Park et al., *Emergence of Bias in the Circuits of BERT*: analiza la contribución de atención y MLP al sesgo. Complementa a Vig et al. (2020), sección 2.5.
+
+**Hay que conseguirlas:**
+
+- [ ] **GPT-2 (Radford et al., 2019) y Llama 3 / 3.2 (Meta).** Son los modelos evaluados y no tienen cita. Prioridad alta.
+- [ ] Aghajanyan et al. (2020), dimensión intrínseca.
+- [ ] Una fuente sobre adulación (*sycophancy*), por ejemplo Sharma et al. (2023). Verificar antes de citar.
+- [ ] T5 (Raffel et al.) y GloVe (Pennington et al.), si se siguen nombrando.
+
+Sin PDF local, no comprobadas: `bolukbasi_man_2016`, `sheng_woman_2019`, `harris1954distributional`, `mikolov2013distributed`.
+
+## 18. Para comentar con el tutor (16 de diciembre de 2026)
+
+**Estado:** las secciones 16 y 17 están solo anotadas. No se aplica nada en `tesis/` hasta hablar con el tutor.
+
+- [ ] **Observaciones de la Dra. Bibiana** (16.1 a 16.5): índice, resumen, citas, comillas y negritas, minúsculas. ¿Está de acuerdo con todas?
+- [ ] **Orden de los capítulos** (16.6): ¿estado del arte antes del marco teórico, o se queda como está?
+- [ ] **Citas** (17.1 a 17.5): ¿aprueba el plan, incluido cambiar las que no respaldan su frase?
+- [ ] **Referencias nuevas** (17.7): ¿se agregan GPT-2, Llama 3 y Tang et al. (2023)?
+- [ ] **SCN** (17.6): la definición de la tesis es la inversa de la métrica de Nangia et al. ¿Se corrige o se declara como adaptación propia? Llevar revisado qué calcula el código.
+- [ ] **StereoSet** (17.6): 16,918 ejemplos en la tesis y 16,995 en el artículo.
+
+**Respuestas del tutor:**
+
+> **Actualización (15 de diciembre de 2026):** lo de las métricas (SCN, CrowS-Pairs, LMS y primer token) está detallado en `tutor/METRICAS_por_discutir.md`. Sustituye a lo dicho sobre SCN en 17.6 y en esta sección. En 9.1 se decidió **no modificar el código ni reevaluar**; falta decidir si se declara como limitación.
