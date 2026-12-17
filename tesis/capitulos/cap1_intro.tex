@@ -103,7 +103,7 @@ Antes de intervenir, se establecerá una línea base o \textit{baseline} con los
 En esta fase se aplica la mitigación con una estrategia de adaptación paramétricamente eficiente basada en LoRA y QLoRA:
 
 \begin{itemize}
-    \item \textbf{Configuración de los adaptadores:} se insertarán matrices de rango bajo ($A$ y $B$) en los módulos de atención (\textit{query} y \textit{value}) y en las capas del MLP.
+    \item \textbf{Configuración de los adaptadores:} se insertarán matrices de rango bajo ($A$ y $B$) en los módulos de atención y en las capas del MLP, con presupuestos de parámetros entrenables del 1\,\%, 2\,\% y 3\,\%.
     \item \textbf{Entrenamiento de los adaptadores:} se ajustarán solo los parámetros añadidos, con un conjunto de datos balanceado, para desplazar las probabilidades internas del modelo hacia un comportamiento más equitativo.
 \end{itemize}
 

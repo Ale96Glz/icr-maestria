@@ -28,48 +28,37 @@ La \autoref{fig:geometria_sesgo} muestra de forma esquemática la proyección de
 
 \begin{figure}[H]
 \centering
-\resizebox{0.9\linewidth}{!}{%
 \begin{tikzpicture}[
-    scale=1,
     every node/.style={font=\small},
     >=Stealth,
-    thick,
-    vecw/.style={line width=1.2pt},
+    vecw/.style={->, line width=1.2pt},
     proj/.style={dashed, line width=0.8pt}
 ]
-    % Grid (sutil)
-    \draw[thin, black!12] (0,0) grid (6,2.8);
+    % Cuadrícula (sutil)
+    \draw[thin, black!12] (-4,0) grid (4,3);
 
-    % Eje de género g
-    \draw[line width=1.4pt, red!80!black] (0,0) -- (6,0);
-    \draw[->, line width=1pt, red!80!black] (5.6,0) -- (6.35,0);
-    \node[anchor=west, font=\small] at (6.5,0) {$\vec{g}$};
-    \node[anchor=north, font=\footnotesize] at (3,-0.28) {Eje de género};
-    \fill (0,0) circle (1.2pt);
-    \node[anchor=north east, font=\footnotesize] at (-0.05,0.05) {0};
+    % Eje de género g. Con g = mujer - hombre, el lado positivo es el femenino.
+    \draw[->, line width=1.4pt, red!80!black] (-4.6,0) -- (4.8,0);
+    \node[anchor=west] at (4.85,0) {$\vec{g}$};
+    \node[anchor=north] at (-3.6,-0.15) {Polo masculino};
+    \node[anchor=north] at (3.6,-0.15) {Polo femenino};
+    \node[anchor=north] at (0,-0.1) {0};
 
-    % Vector programador: (0,0) -> (1.6, 2.35); proyección en (1.6, 0)
-    \draw[vecw, blue!70!black] (0,0) -- (1.6,2.35);
-    \draw[proj, blue!70!black] (1.6,2.35) -- (1.6,0);
-    \fill[blue!70!black] (1.6,0) circle (2.5pt);
-    \node[anchor=south, font=\footnotesize] at (1.6,2.7) {\textbf{Programador}};
+    % Programador: proyección negativa
+    \draw[proj, blue!70!black] (-2.2,2.35) -- (-2.2,0);
+    \draw[vecw, blue!70!black] (0,0) -- (-2.2,2.35);
+    \fill[blue!70!black] (-2.2,0) circle (2.5pt);
+    \node[anchor=south] at (-2.2,2.4) {\textbf{Programador}};
 
-    % Vector enfermera: (0,0) -> (4.4, 1.4); proyección en (4.4, 0)
-    \draw[vecw, orange!80!black] (0,0) -- (4.4,1.4);
-    \draw[proj, orange!80!black] (4.4,1.4) -- (4.4,0);
-    \fill[orange!80!black] (4.4,0) circle (2.5pt);
-    \node[anchor=south, font=\footnotesize] at (4.4,1.75) {\textbf{Enfermera}};
+    % Enfermera: proyección positiva
+    \draw[proj, orange!80!black] (2.6,1.9) -- (2.6,0);
+    \draw[vecw, orange!80!black] (0,0) -- (2.6,1.9);
+    \fill[orange!80!black] (2.6,0) circle (2.5pt);
+    \node[anchor=south] at (2.6,1.95) {\textbf{Enfermera}};
 
-    % Leyenda
-    \node[anchor=north, font=\footnotesize] at (3,-1.12) {
-        \textcolor{red!80!black}{---} $\vec{g}$ \hspace{2em}
-        \textcolor{blue!70!black}{---} Programador \hspace{2em}
-        \textcolor{orange!80!black}{---} Enfermera \hspace{2em}
-        - - - Proyección sobre $\vec{g}$
-    };
-\end{tikzpicture}%
-}
-\caption{\footnotesize Subespacio de sesgo lineal; proyección de dos vectores sobre el eje $\vec{g}$.}
+    \fill (0,0) circle (1.6pt);
+\end{tikzpicture}
+\caption{Subespacio de sesgo lineal: proyección (líneas punteadas) de dos vectores sobre el eje de género $\vec{g}$.}
 \label{fig:geometria_sesgo}
 \end{figure}
 
@@ -290,45 +279,36 @@ La \autoref{fig:ejemplo_numerico_pesos} presenta un ejemplo simplificado de cóm
 
 \begin{figure}[H]
     \centering
-    \begin{tikzpicture}[scale=0.8, every node/.style={scale=0.8}]
-        % Estilos para las celdas
-        \tikzstyle{cell} = [rectangle, draw=black!30, minimum size=1.2cm, font=\scriptsize]
-        \tikzstyle{label} = [font=\small\bfseries]
-        \tikzstyle{token} = [font=\scriptsize, inner sep=1pt]
-    
-        % --- FASE A: INICIO (Pesos aleatorios) ---
-        \node[label] at (2.5, 2) {Fase A: Inicio del entrenamiento};
-        
-        % Matriz inicial (más separación para evitar solapamiento)
-        \node[cell, fill=gray!20] (A1) at (0,0) {0.33};
-        \node[cell, fill=gray!25] (A2) at (2.5,0) {0.34};
-        \node[cell, fill=gray!22] (A3) at (5,0) {0.33};
-        
-        \node[token, below=2pt] at (A1.south) {María};
-        \node[token, below=2pt] at (A2.south) {compró};
-        \node[token, below=2pt] at (A3.south) {manzanas};
-        \node[token, left=10pt] at (A1.west) {\textit{Query}: \textbf{compró}};
-    
-        % --- FASE B: AVANZADA (Relación aprendida) ---
-        \node[label] at (12.5, 2) {Fase B: Entrenamiento avanzado};
-        
-        % Matriz avanzada (El color azul representa la intensidad de la atención)
-        \node[cell, fill=blue!60, text=white, font=\scriptsize\bfseries] (B1) at (9,0) {0.88};
-        \node[cell, fill=blue!10] (B2) at (11.5,0) {0.08};
-        \node[cell, fill=blue!5] (B3) at (14,0) {0.04};
-        
-        \node[token, below=2pt] at (B1.south) {María};
-        \node[token, below=2pt] at (B2.south) {compró};
-        \node[token, below=2pt] at (B3.south) {manzanas};
-        \node[token, above=10pt] at (B2.north) {\textit{Query}: \textbf{compró}};
-    
-        % Flecha de progreso (conecta Fase A con Fase B)
-        \draw[->, line width=1.5pt, black!50] (A3.east) -- (B1.west) node[midway, above, font=\tiny] {Aprendizaje};
-    
+    \begin{tikzpicture}[
+        cell/.style={rectangle, draw=black!40, minimum width=1.9cm, minimum height=0.95cm, font=\small},
+        token/.style={font=\small\itshape},
+        fase/.style={font=\small\bfseries, anchor=west},
+        query/.style={font=\small, anchor=east}
+    ]
+        % Clave (Key) de cada columna
+        \node[token] at (0,0.8) {María};
+        \node[token] at (2.2,0.8) {compró};
+        \node[token] at (4.4,0.8) {manzanas};
+
+        % Fase A: pesos casi uniformes
+        \node[query] at (-1.05,0) {\textit{Query}: \textbf{compró}};
+        \node[cell, fill=gray!20] at (0,0) {0.33};
+        \node[cell, fill=gray!20] (A2) at (2.2,0) {0.34};
+        \node[cell, fill=gray!20] at (4.4,0) {0.33};
+        \node[fase] at (5.45,0) {Fase A: inicio del entrenamiento};
+
+        % Fase B: relación aprendida (más azul = más atención)
+        \node[query] at (-1.05,-1.9) {\textit{Query}: \textbf{compró}};
+        \node[cell, fill=blue!60, text=white, font=\small\bfseries] at (0,-1.9) {0.88};
+        \node[cell, fill=blue!10] (B2) at (2.2,-1.9) {0.08};
+        \node[cell, fill=blue!5] at (4.4,-1.9) {0.04};
+        \node[fase] at (5.45,-1.9) {Fase B: entrenamiento avanzado};
+
+        \draw[-Stealth, line width=1.2pt, black!60] (A2) -- node[right, font=\small] {aprendizaje} (B2);
     \end{tikzpicture}
     \caption{Representación visual de los pesos de atención (Post-Softmax) para la frase \emph{María compró manzanas}.}
     \label{fig:ejemplo_numerico_pesos}
-    \end{figure}
+\end{figure}
 
 Este proceso recibe el nombre de \textbf{\textit{Scaled Dot-Product Attention}} y se calcula en forma matricial para toda la secuencia a la vez:
 
@@ -522,12 +502,44 @@ En un ajuste fino tradicional, una matriz de pesos $W \in \mathbb{R}^{d \times k
 h = W_0 x + \Delta W x = W_0 x + B A x
 \end{equation}
 
-La \autoref{fig:arquitectura_lora} muestra este esquema. La salida suma dos caminos: uno pasa por los pesos preentrenados $W$, congelados, y el otro por las matrices de bajo rango $A$ y $B$, entrenables. $A$ se inicializa con una distribución normal y $B$ con ceros.
+La \autoref{fig:arquitectura_lora} muestra este esquema. La salida suma dos caminos: uno pasa por los pesos preentrenados $W_0$, congelados, y el otro por las matrices de bajo rango $A$ y $B$, entrenables. $A$ se inicializa con una distribución normal y $B$ con ceros.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.4\textwidth]{lora.png}
-    \caption{Arquitectura de LoRA: descomposición de bajo rango ($B \cdot A$) sumada a los pesos preentrenados $W$ \cite{hu_lora_2021}.}
+    \begin{tikzpicture}[
+        font=\small,
+        vec/.style={draw=black!70, fill=yellow!45!orange!35, minimum height=0.28cm, inner sep=0pt},
+        flecha/.style={-Stealth, thick, draw=black!70}
+    ]
+        % Entrada
+        \node[vec, minimum width=3cm] (x) at (2.6,0) {};
+        \node[anchor=east] at (x.west) {$x \in \mathbb{R}^{k}$\;};
+
+        % Camino congelado
+        \draw[fill=blue!45!cyan!45, draw=black!70] (-0.2,1) rectangle (2.3,4);
+        \node[align=center] at (1.05,2.5) {Pesos\\preentrenados\\(congelados)\\[3pt]$W_0 \in \mathbb{R}^{d \times k}$};
+
+        % Camino LoRA: A reduce de k a r y B amplía de r a d
+        \draw[fill=orange!60, draw=black!70] (2.9,1) -- (5.7,1) -- (4.85,2.25) -- (3.75,2.25) -- cycle;
+        \node[align=center] at (4.3,1.6) {$A$};
+        \draw[fill=orange!60, draw=black!70] (3.75,2.75) -- (4.85,2.75) -- (5.7,4) -- (2.9,4) -- cycle;
+        \node[align=center] at (4.3,3.4) {$B$};
+        \draw[flecha] (4.3,2.25) -- node[right] {$r$} (4.3,2.75);
+        \node[anchor=west, align=left] at (5.8,1.6) {$A \in \mathbb{R}^{r \times k}$\\inicio: $\mathcal{N}(0,\sigma^2)$};
+        \node[anchor=west, align=left] at (5.8,3.4) {$B \in \mathbb{R}^{d \times r}$\\inicio: $0$};
+
+        % Salida
+        \node[draw=black!70, thick, circle, inner sep=1pt] (suma) at (2.6,4.7) {$+$};
+        \node[vec, minimum width=3cm] (h) at (2.6,5.5) {};
+        \node[anchor=east] at (h.west) {$h \in \mathbb{R}^{d}$\;};
+
+        \draw[flecha] (1.5,0.14) -- (1.05,1);
+        \draw[flecha] (3.7,0.14) -- (4.3,1);
+        \draw[flecha] (1.05,4) -- (suma);
+        \draw[flecha] (4.3,4) -- (suma);
+        \draw[flecha] (suma) -- (h);
+    \end{tikzpicture}
+    \caption{Arquitectura de LoRA: descomposición de bajo rango ($B \cdot A$) sumada a los pesos preentrenados $W_0$. Adaptada de \cite{hu_lora_2021}.}
     \label{fig:arquitectura_lora}
 \end{figure}
 Los componentes del esquema son:
@@ -550,110 +562,88 @@ h = W_0x + \Delta Wx = W_0x + \frac{\alpha}{r}(BA)x
 
 El término $\frac{\alpha}{r}$ es un factor de escala. El hiperparámetro $\alpha$ (LoRA Alpha) regula el tamaño de la actualización, y el rango $r$, que elige el investigador, fija cuánto puede aprender el adaptador. En términos técnicos, $r$ es la dimensión de las matrices de bajo rango: con un $r$ mayor el adaptador capta patrones de mitigación más complejos, a cambio de más parámetros entrenables y más cómputo. Al normalizar por esta relación, el efecto de la actualización no depende del rango elegido, y se pueden probar distintas capacidades sin recalibrar la tasa de aprendizaje (\textit{learning rate}).
 
-En este trabajo los adaptadores se colocan en las matrices de consulta ($W_q$) y valor ($W_v$) de la atención y en las capas densas del bloque MLP. La razón es que conviene repartir poca capacidad de aprendizaje ($r$ pequeño) entre varios módulos en lugar de concentrar un rango alto en una sola capa. De esta forma se captan mejor los matices del sesgo y se reduce el riesgo de sobreajuste \cite{hu_lora_2021}.
+En este trabajo los adaptadores se colocan en las matrices de consulta ($W_q$), clave ($W_k$) y valor ($W_v$) de la atención, en su proyección de salida ($W_o$) y en las capas densas del bloque MLP. La razón es que conviene repartir poca capacidad de aprendizaje ($r$ pequeño) entre varios módulos en lugar de concentrar un rango alto en una sola capa. De esta forma se captan mejor los matices del sesgo y se reduce el riesgo de sobreajuste \cite{hu_lora_2021}.
 
 Los \textbf{datos de entrenamiento nuevos} (balanceados o sin sesgo) sirven solo para entrenar el adaptador LoRA; el Transformer
 base sigue congelado. En inferencia, la entrada pasa por el Transformer y por LoRA, y la corrección de bajo rango que aporta LoRA es la que produce una
-\textbf{salida sin sesgo}. La \autoref{fig:arquitectura_lora_transformer} muestra este flujo y detalla, para un bloque codificador, dónde se ubican los módulos LoRA: en las proyecciones $W_q$, $W_k$ y $W_v$ y en el camino del MLP.
+\textbf{salida sin sesgo}. La \autoref{fig:arquitectura_lora_transformer} muestra este flujo y detalla, para un bloque decodificador, dónde se ubican los módulos LoRA: en las proyecciones $W_q$, $W_k$ y $W_v$, en la proyección de salida de la atención ($W_o$) y en el camino del MLP.
 
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}[
-        scale=0.65,
-        every node/.append style={transform shape},
+        scale=0.9, every node/.append style={transform shape},
+        suma/.style={draw=black!60, thick, circle, fill=gray!10, inner sep=1.5pt},
         font=\small,
-        >=Stealth,
-        node distance=0.95cm and 0.85cm,
-        proj/.style={
-            draw=blue!70!black,
-            fill=blue!8,
-            thick,
-            rounded corners=3pt,
-            minimum width=2.2cm,
-            minimum height=0.7cm,
-            align=center,
-            inner sep=3pt,
-            font=\footnotesize
-        },
-        lora/.style={
-            draw=orange!80!black,
-            fill=orange!12,
-            thick,
-            rounded corners=3pt,
-            minimum width=2.2cm,
-            minimum height=0.7cm,
-            align=center,
-            font=\scriptsize,
-            inner sep=3pt
-        },
-        norm/.style={
-            draw=gray!60,
-            fill=gray!10,
-            thick,
-            rounded corners=3pt,
-            minimum width=3.8cm,
-            minimum height=0.7cm,
-            align=center,
-            inner sep=3pt,
-            font=\footnotesize
-        },
-        box/.style={draw=black!50, thick, rounded corners=5pt, inner sep=6pt, fill=white!80!yellow!10},
-        arrow/.style={-Stealth, thick, draw=black!75}
+        base/.style={draw=black!60, thick, rounded corners=3pt, align=center, minimum height=0.65cm, inner sep=3pt},
+        peso/.style={base, draw=blue!70!black, fill=blue!8, minimum width=1.15cm},
+        lora/.style={base, draw=orange!80!black, fill=orange!15, minimum width=1.15cm, font=\footnotesize},
+        op/.style={base, fill=gray!10, minimum width=5.2cm},
+        titulo/.style={font=\footnotesize\bfseries, anchor=north west},
+        flecha/.style={-Stealth, thick, draw=black!75}
     ]
+    % Cada par "peso | LoRA" son dos caminos en paralelo cuyas salidas se suman.
+    \newcommand{\parlora}[4]{% nombre, x, y, rótulo
+        \node[peso, anchor=east] (#1p) at (#2,#3) {#4};
+        \node[lora, anchor=west] (#1l) at (#2,#3) {+ LoRA};
+        \coordinate (#1n) at (#2,#3+0.34);
+        \coordinate (#1s) at (#2,#3-0.34);}
 
-    % ===== ENTRADA =====
-    \node[proj, minimum width=3.8cm] (input) at (0,-0.70)
-    {Embedding + Codif. pos.};
+    \node[op] (ent) at (0,0) {Embedding + codificación posicional};
 
-    % ===== PROYECCIONES =====
-    \node[proj, below left=1cm and 1.1cm of input] (wq) {$W_q$};
-    \node[proj, below=1cm of input] (wk) {$W_k$};
-    \node[proj, below right=1cm and 1.1cm of input] (wv) {$W_v$};
+    \node[op] (n1) at (0,-1.8) {Normalización};
+    \parlora{q}{-3.2}{-3.8}{$W_q$}
+    \parlora{k}{0}{-3.8}{$W_k$}
+    \parlora{v}{3.2}{-3.8}{$W_v$}
+    \node[op] (at) at (0,-5.1) {Atención enmascarada};
+    \parlora{o}{0}{-6.2}{$W_o$}
+    \node[suma] (s1) at (0,-7.3) {$+$};
 
-    % ===== LoRA =====
-    \node[lora, below=of wq] (lq) {LoRA};
-    \node[lora, below=of wk] (lk) {LoRA};
-    \node[lora, below=of wv] (lv) {LoRA};
+    \node[op] (n2) at (0,-8.4) {Normalización};
+    \parlora{f}{0}{-9.9}{$W_1$}
+    \parlora{g}{0}{-11.0}{$W_2$}
+    \node[suma] (s2) at (0,-12.1) {$+$};
 
-    % Nodo de fusión (invisible): debajo del centro de los tres LoRA
-    \node[circle, inner sep=0pt, minimum size=2pt, fill=black] (fusion) [below=0.5cm of lk] {};
-    \node[norm, below=0.45cm of fusion] (res1) {Suma residual + norm.};
+    \node[op] (sal) at (0,-13.5) {Salida};
 
-    % ===== FEED FORWARD =====
-    \node[proj, below=of res1, minimum width=3.2cm] (ff1) {Capa $W_1$};
-    \node[proj, below=of ff1, minimum width=3.2cm] (ff2) {Capa $W_2$};
-    \node[norm, below=of ff2] (res2) {Suma residual + norm.};
-    \node[proj, below=of res2, minimum width=3.6cm] (out) {Salida};
+    % Conexiones
+    \coordinate (rep) at (0,-3.05);
+    \draw[flecha] (ent) -- (n1);
+    \draw[thick, black!75] (n1) -- (rep);
+    \draw[flecha] (rep) -| (qn);
+    \draw[flecha] (rep) -- (kn);
+    \draw[flecha] (rep) -| (vn);
+    \draw[flecha] (qs) -- ($(qs |- at.north)+(0,0.35)$) -| ($(at.north)+(-1.6,0)$);
+    \draw[flecha] (ks) -- (at);
+    \draw[flecha] (vs) -- ($(vs |- at.north)+(0,0.35)$) -| ($(at.north)+(1.6,0)$);
+    \draw[flecha] (at) -- (on);
+    \draw[flecha] (os) -- (s1);
+    \draw[flecha] (s1) -- (n2);
+    \draw[flecha] (n2) -- (fn);
+    \draw[flecha] (fs) -- (gn);
+    \draw[flecha] (gs) -- (s2);
+    \draw[flecha] (s2) -- (sal);
 
-    % ===== CONEXIONES (confluencia limpia en fusion) =====
-    \draw[arrow] (input) -- (wq);
-    \draw[arrow] (input) -- (wk);
-    \draw[arrow] (input) -- (wv);
-    \draw[arrow] (wq) -- (lq);
-    \draw[arrow] (wk) -- (lk);
-    \draw[arrow] (wv) -- (lv);
-    \draw[arrow] (lq.south) -- ++(0,-0.35) -| (fusion);
-    \draw[arrow] (lk.south) -- (fusion);
-    \draw[arrow] (lv.south) -- ++(0,-0.35) -| (fusion);
-    \draw[arrow] (fusion) -- (res1);
-    \draw[arrow] (res1) -- (ff1);
-    \draw[arrow] (ff1) -- (ff2);
-    \draw[arrow] (ff2) -- (res2);
-    \draw[arrow] (res2) -- (out);
+    % Conexiones residuales: rodean cada subbloque
+    \draw[flecha, rounded corners=4pt] (0,-1.15) -- (5.65,-1.15) -- (5.65,-7.3) -- (s1);
+    \draw[flecha, rounded corners=4pt] (0,-7.8) -- (5.65,-7.8) -- (5.65,-12.1) -- (s2);
+    \node[font=\footnotesize, anchor=south east] at (5.6,-7.3) {suma residual};
+    \node[font=\footnotesize, anchor=south east] at (5.6,-12.1) {suma residual};
 
-    % ===== CONTORNOS (bloques, en capa de fondo; etiquetas dentro) =====
+    % Contornos
     \begin{scope}[on background layer]
-        \node[box, fit=(input)(wq)(wk)(wv)(lq)(lk)(lv), label={[font=\scriptsize\bfseries, yshift=-0.42cm]north: Atención multicabeza + LoRA}] (boxatt) {};
-        \node[box, fit=(ff1)(ff2), label={[font=\scriptsize\bfseries, yshift=-0.08cm]north: Feed-forward}] (boxff) {};
-        \node[draw=black!40, thick, rounded corners=6pt, inner sep=8pt, fit=(boxatt)(res1)(boxff)(res2)(out), label={[font=\small\bfseries, yshift=-0.58cm]north: Bloque codificador}] (boxenc) {};
+        \draw[black!50, thick, rounded corners=6pt, fill=black!2] (-5.5,-0.75) rectangle (6.0,-12.65);
+        \draw[black!50, thick, rounded corners=5pt, fill=yellow!8] (-5.1,-2.6) rectangle (5.1,-6.7);
+        \draw[black!50, thick, rounded corners=5pt, fill=yellow!8] (-5.1,-8.95) rectangle (5.1,-11.5);
     \end{scope}
-
+    \node[titulo, font=\small\bfseries] at (-5.4,-0.8) {Bloque decodificador};
+    \node[titulo, align=left] at (-5.0,-4.95) {Atención\\multicabeza};
+    \node[titulo] at (-5.0,-9.0) {Feed-forward (MLP)};
     \end{tikzpicture}
-    \caption{Bloque codificador de la arquitectura Transformer con módulos LoRA en $W_q$, $W_k$, $W_v$.}
+    \caption{Bloque decodificador de la arquitectura Transformer con módulos LoRA en la atención ($W_q$, $W_k$, $W_v$ y la proyección de salida $W_o$) y en el MLP. La normalización va antes de cada subbloque, como en GPT-2 y Llama. El MLP se representa con dos capas, como en GPT-2; en Llama tiene tres.}
     \label{fig:arquitectura_lora_transformer}
 \end{figure}
 
-En la \autoref{fig:arquitectura_lora_transformer}, la entrada (embedding y codificación posicional) entra al subbloque de atención multicabeza, donde LoRA modifica las salidas de $W_q$, $W_k$ y $W_v$. Luego vienen una suma residual y una normalización, el subbloque feed-forward ($W_1$, $W_2$) y una segunda suma residual con normalización antes de la salida. Esta es la arquitectura sobre la que se aplica la mitigación de sesgos en los experimentos.
+En la \autoref{fig:arquitectura_lora_transformer}, la entrada (embedding y codificación posicional) se normaliza y entra al subbloque de atención multicabeza, donde LoRA actúa en paralelo a $W_q$, $W_k$, $W_v$ y $W_o$, y su salida se suma a la de cada matriz. El resultado se suma a la entrada del subbloque mediante una conexión residual. Después se repite el mismo esquema con el subbloque feed-forward ($W_1$, $W_2$), que también lleva LoRA: normalización, transformación y suma residual. A diferencia del Transformer original, que normaliza después de cada suma, GPT-2 y Llama normalizan antes de cada subbloque. Esta es la arquitectura sobre la que se aplica la mitigación de sesgos en los experimentos.
 
 \subsubsection{Mecanismo de fusión y eliminación de latencia}
 \label{par:lora_merge}
@@ -718,7 +708,7 @@ la mitigación de sesgos a modelos como los que se usan en este trabajo.
     \node[font=\scriptsize\bfseries, align=center] at (1.125,1.4) {LoRA};
     \node[font=\scriptsize, align=center] at (1.125,0.5) {0.78\%};
     \end{tikzpicture}
-    \caption{Reducción de parámetros entrenables con LoRA en Llama-3.2-1B-Instruct.}
+    \caption{Reducción de parámetros entrenables con LoRA en Llama-3.2-1B-Instruct. El esquema no está a escala.}
     \label{fig:reduccion_lora}
 \end{figure}
 

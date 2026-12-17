@@ -76,7 +76,7 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 - [ ] C1-08: definir la herencia catastrófica con [17] (verificado: la definición coincide).
 - [ ] C1-09: "cuatro fases" → "tres fases, precedidas por la selección de modelos". Unificar con la Figura 17 y el Resumen (ver la sección 0).
 - [ ] C1-11: nombrar los cinco modelos (GPT-2 Base, Medium y XL; Llama 3.2-1B y 3.2-3B Instruct; Tabla 2).
-- [ ] C1-14: quitar "query y value" y añadir los presupuestos del 1 %, 2 % y 3 %.
+- [x] C1-14: quitar "query y value" y añadir los presupuestos del 1 %, 2 % y 3 %. *(Aplicado el 16 de diciembre de 2026.)*
 - [ ] C1-15: "conjunto balanceado" → "dos corpus de mitigación, STEM y roles de género (Sección 5.2)".
 - [ ] C2-33: el IFT corresponde a la ruta *dataset + prompt* (Sección 5.2).
 - [ ] C2-47, C2-48: el 0.78 % se refiere a esas proyecciones (2048 × 2048). Sobre el modelo completo es el 0.04 % de 1 236 M.
@@ -123,7 +123,7 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 - [ ] **ρ**: regard esperado, régimen {inter, intra} y Spearman. Usar **m ∈ {inter, intra}** para el régimen.
 - [ ] **N**: tokens (Ec. 12) e ítems (Ec. 14–16). Usar **T** para tokens.
 - [ ] **Proyecciones**: unificar W_Q/W_K/W_V, W_i^Q y W_q/W_k/W_v en una sola forma.
-- [ ] **W / W₀**: la Figura 10 usa W y las Ec. 7–9 usan W₀. Usar W₀.
+- [x] **W / W₀**: la Figura 10 usa W y las Ec. 7–9 usan W₀. Usar W₀. *(Aplicado el 16 de diciembre de 2026.)*
 - [ ] **ICAT**: las Ec. (17) y (28) tienen formas distintas. Usar una sola o remitir de la (28) a la (17).
 - [ ] **PLL**: hay tres grafías; queda resuelto con la sección 2.1.
 
@@ -131,8 +131,10 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 
 ## 4. Figuras y tablas
 
-- [ ] **Figura 10** (p. 30): rotular W₀ ∈ ℝ^{d×k} (no cuadrada).
-- [ ] **Figura 11** (p. 32): "Bloque codificador" → "Bloque decodificador" (atención enmascarada). Separar los rótulos que se enciman ("Atención multi-cabeza + LoRA" y "Feed-forward").
+- [x] **Figura 10** (p. 30): rotular W₀ ∈ ℝ^{d×k} (no cuadrada). *(Aplicado el 16 de diciembre de 2026.)*
+- [x] **Figura 11** (p. 32): "Bloque codificador" → "Bloque decodificador" (atención enmascarada). Separar los rótulos que se enciman ("Atención multi-cabeza + LoRA" y "Feed-forward"). *(Aplicado el 16 de diciembre de 2026.)*
+- [x] **Figuras 1, 5, 12, 14, 15, 16, 34 y 35**: polos del eje de género, texto legible, "no está a escala", palabras sin cortar y etiquetas separadas. *(Aplicado el 16 de diciembre de 2026.)*
+- [x] **Normalización en la Figura 11**: se dibuja después de la suma, como en el Transformer original; en GPT-2 y Llama va antes de cada subbloque. Figura y texto cambiados. *(Aplicado el 16 de diciembre de 2026.)*
 - [x] **Tabla 2** (p. 41): columna "Parámetros entrenables" → "Parámetros totales"; columna "Clasificación": "Autoregresivo" → "Autorregresivo". *(Aplicado el 16 de diciembre de 2026.)*
 
 ---

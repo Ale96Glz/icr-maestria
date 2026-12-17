@@ -24,8 +24,8 @@ La equidad (\textit{fairness}) pasó a ser un tema central del aprendizaje profu
             draw=black, 
             thick, 
             fill=gray!5, 
-            text width=3cm, 
-            align=center, 
+            text width=3.7cm, 
+            align=flush center, 
             minimum height=1.5cm, 
             rounded corners,
             drop shadow
@@ -103,7 +103,7 @@ Con esta taxonomía se entiende mejor hacia dónde apunta la investigación. Los
             thick, 
             fill=blue!10,
             text width=4cm, 
-            align=center,
+            align=flush center,
             minimum height=1cm, 
             rounded corners,
             font=\small\bfseries
@@ -114,7 +114,7 @@ Con esta taxonomía se entiende mejor hacia dónde apunta la investigación. Los
             thin, 
             fill=gray!10,
             text width=3.8cm, 
-            align=center,
+            align=flush center,
             minimum height=0.8cm,
             font=\footnotesize
         },
@@ -123,7 +123,7 @@ Con esta taxonomía se entiende mejor hacia dónde apunta la investigación. Los
             draw=gray!60, 
             dashed,
             text width=3.5cm, 
-            align=center,
+            align=flush center,
             minimum height=0.8cm,
             font=\scriptsize\itshape
         },
@@ -144,13 +144,13 @@ Con esta taxonomía se entiende mejor hacia dónde apunta la investigación. Los
     % Nivel 1: Categorías Mayores
     %========================
     \node[block, below left=of root] (data)
-    {Sesgo en Datos\\(Pre-procesamiento)};
+    {Sesgo en Datos\\(Preprocesamiento)};
 
     \node[block, below=of root] (alg)
     {Sesgo Algorítmico\\(Procesamiento)};
 
     \node[block, below right=of root] (align)
-    {Sesgo de Alineación\\(Post-procesamiento)};
+    {Sesgo de Alineación\\(Posprocesamiento)};
 
     %========================
     % Nivel 2: Mecanismos
@@ -188,7 +188,7 @@ Con esta taxonomía se entiende mejor hacia dónde apunta la investigación. Los
     {Minorías Estadísticas y\\Estereotipos Profesionales};
 
     \node[impacto, below=of m_align2] (i3)
-    {Exclusión Social, Polarización\\y Sesgo de Confirmación};
+    {Exclusión Social, Polarización y Sesgo de Confirmación};
 
     %========================
     % Conexiones
@@ -298,7 +298,7 @@ La \autoref{fig:mitigacion_pipeline} recoge lo visto en esta sección. El eje ho
             thick,
             fill=white,
             text width=3.2cm,
-            align=center,
+            align=flush center,
             minimum height=1.15cm,
             rounded corners,
             drop shadow
@@ -310,7 +310,7 @@ La \autoref{fig:mitigacion_pipeline} recoge lo visto en esta sección. El eje ho
             thick,
             fill=red!5,
             text width=3.5cm,
-            align=center,
+            align=flush center,
             minimum height=1.05cm,
             font=\small\itshape
         },
@@ -321,7 +321,7 @@ La \autoref{fig:mitigacion_pipeline} recoge lo visto en esta sección. El eje ho
             thick,
             fill=orange!8,
             text width=3.2cm,
-            align=center,
+            align=flush center,
             minimum height=1.05cm,
             font=\small\itshape
         },
@@ -331,7 +331,7 @@ La \autoref{fig:mitigacion_pipeline} recoge lo visto en esta sección. El eje ho
             thick,
             fill=green!18,
             text width=3.2cm,
-            align=center,
+            align=flush center,
             minimum height=1.05cm,
             font=\small\bfseries
         },
@@ -345,9 +345,9 @@ La \autoref{fig:mitigacion_pipeline} recoge lo visto en esta sección. El eje ho
     \node [box, right=of model] (output) {Texto\\Generado};
 
     % Estrategias de Mitigación (familias tradicionales)
-    \node [mitigation, above=of data] (pre) {Preprocesamiento\\(e.g., CDA)};
-    \node [mitigation, below=of train] (in) {In-procesamiento\\(e.g., Adversarial)};
-    \node [mitigation, above=of output] (post) {Posprocesamiento\\(e.g., Filtros/Prompts)};
+    \node [mitigation, above=of data] (pre) {Preprocesamiento\\(p. ej., CDA)};
+    \node [mitigation, below=of train] (in) {In-procesamiento\\(p. ej., adversarial)};
+    \node [mitigation, above=of output] (post) {Posprocesamiento\\(p. ej., filtros o prompts)};
 
     % Intervención en modelo/inferencia
     \node [steering, above=of model] (steer) {Steering Vectors\\(tiempo de inferencia)};
@@ -366,11 +366,11 @@ La \autoref{fig:mitigacion_pipeline} recoge lo visto en esta sección. El eje ho
     \draw [arrow, green!55!black, line width=1.1pt] (lora) -- (model);
 
     % Notas de limitación
-    \node [below=0.2cm of data, font=\tiny, text width=2.8cm, align=center] {Alto costo de curación};
-    \node [above=0.2cm of train, font=\tiny, text width=2.8cm, align=center] {Requiere acceso a gradientes};
-    \node [below=0.2cm of output, font=\tiny, text width=2.8cm, align=center] {Intervención superficial};
-    \node [above=0.1cm of steer, font=\tiny, text width=2.8cm, align=center, orange!70!black] {Optim. heurística costosa};
-    \node [below=0.1cm of lora, font=\tiny, text width=3cm, align=center, green!50!black] {\textbf{Selección de esta investigación}};
+    \node [below=0.2cm of data, font=\footnotesize, text width=3.4cm, align=flush center] {Alto costo de curación};
+    \node [above=0.2cm of train, font=\footnotesize, text width=3.4cm, align=flush center] {Requiere acceso a gradientes};
+    \node [below=0.2cm of output, font=\footnotesize, text width=3.4cm, align=flush center] {Intervención superficial};
+    \node [above=0.1cm of steer, font=\footnotesize, text width=3.4cm, align=flush center, orange!70!black] {Optim. heurística costosa};
+    \node [below=0.1cm of lora, font=\footnotesize, text width=3.4cm, align=flush center, green!50!black] {\textbf{Selección de esta investigación}};
 
     \end{tikzpicture}%
     }
