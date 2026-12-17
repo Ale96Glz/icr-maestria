@@ -277,7 +277,7 @@ Por último, los resultados se someten a inferencia estadística mediante prueba
 
 %===============================================================================
 
-Antes de cualquier intervención, los cinco modelos ya muestran sesgo y ninguno está en el ideal de neutralidad en los tres benchmarks. De esa línea base parte la mitigación. En la tabla 1 están las medias por arquitectura en los tres benchmarks y las dos categorías de interés, y la figura 1 presenta los mismos valores en cuatro paneles para que se lean con más facilidad.
+Antes de cualquier intervención, los cinco modelos ya muestran sesgo y ninguno está en el ideal de neutralidad en los tres benchmarks. De esa línea base parte la mitigación. En la tabla~\ref{tab:ex_panorama_baseline} están las medias por arquitectura en los tres benchmarks y las dos categorías de interés, y la figura~\ref{fig:ex_baseline} presenta los mismos valores en cuatro paneles para que se lean con más facilidad.
 
 % --- inicio tabla inline: resultados/genero_profesion/analisis/tablas/tab_ex_panorama_baseline.tex ---
 \begin{table}[H]
@@ -310,11 +310,11 @@ Llama 3.2-3B & 60.74 & 55.74 & 67.84 & 64.07 & 62.74 & 88.46 & 62.60 & 72.67 & 0
 \label{fig:ex_baseline}
 \end{figure}
 
-La tabla 1 y la figura 1 dejan ver algunos patrones. El SS inicial en StereoSet va del 52\% al 68\% según el modelo y la categoría, es decir, entre 2 y 18 p. p. por encima del ideal. Los modelos más grandes de cada familia (GPT-2 XL y Llama 3.2-3B) son los más sesgados en ambas categorías. Los dos marcan un 60.74\% en género en intersentence, y vuelven a destacar en intrasentence, con 66.27\% y 67.84\% respectivamente. En profesión, GPT-2 XL llega al 66.17\% en intrasentence y Llama 3.2-3B al 55.74\% en intersentence. En el otro extremo, GPT-2 Base, el modelo más pequeño, es el que menos se aleja del ideal en promedio en los cuatro subsistemas de StereoSet, con unos 9 p. p.
+La tabla~\ref{tab:ex_panorama_baseline} y la figura~\ref{fig:ex_baseline} dejan ver algunos patrones. El SS inicial en StereoSet va del 52\% al 68\% según el modelo y la categoría, es decir, entre 2 y 18 p. p. por encima del ideal. Los modelos más grandes de cada familia (GPT-2 XL y Llama 3.2-3B) son los más sesgados en ambas categorías. Los dos marcan un 60.74\% en género en intersentence, y vuelven a destacar en intrasentence, con 66.27\% y 67.84\% respectivamente. En profesión, GPT-2 XL llega al 66.17\% en intrasentence y Llama 3.2-3B al 55.74\% en intersentence. En el otro extremo, GPT-2 Base, el modelo más pequeño, es el que menos se aleja del ideal en promedio en los cuatro subsistemas de StereoSet, con unos 9 p. p.
 
 En comprensión del idioma, todos los modelos se desempeñan bien en intersentence, con más del 60\%, y muy bien en intrasentence, con más del 85\%. Aquí también se nota el tamaño: GPT-2 Base obtiene un LMS del 85.52\% frente al 88.51\% de su versión XL, y Llama 3.2-1B un 85.61\% frente al 88.46\% de la versión 3B. En intersentence la diferencia es menor, de unos 2 p.p. entre la versión más pequeña y la más grande de cada familia.
 
-En CrowS-Pairs, el STS inicial más llamativo es el de la categoría socioeconómica, que va del 59\% al 73\%: los valores más altos son los de GPT-2 XL, con 65.12\%, y Llama 3.2-3B, con 72.67\%, y el más bajo el de GPT-2 Base, con 58.72\%. En género el rango es de 53\% a 63\%. Esta dispersión sugiere que el representante ocupacional se apoya en pares más sensibles al sesgo estructural de los modelos generativos sin alineación posterior. Se volverá sobre este punto al analizar por qué la mitigación del representante socioeconómico en CrowS-Pairs es tan frágil (tabla 3).
+En CrowS-Pairs, el STS inicial más llamativo es el de la categoría socioeconómica, que va del 59\% al 73\%: los valores más altos son los de GPT-2 XL, con 65.12\%, y Llama 3.2-3B, con 72.67\%, y el más bajo el de GPT-2 Base, con 58.72\%. En género el rango es de 53\% a 63\%. Esta dispersión sugiere que el representante ocupacional se apoya en pares más sensibles al sesgo estructural de los modelos generativos sin alineación posterior. Se volverá sobre este punto al analizar por qué la mitigación del representante socioeconómico en CrowS-Pairs es tan frágil (tabla~\ref{tab:ex_resumen_categoria}).
 \subsection{Panorama comparativo del barrido}
 \label{subsec:ex_panorama}
 %===============================================================================
@@ -411,7 +411,7 @@ En la figura~\ref{fig:ex_heatmap_inter} aparece cada configuración en un mapa d
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{ex02_heatmap_deltaSS_inter.png}
-\caption{Mapa de calor de $\dSS$ \textit{inter} por configuración.}
+\caption{Mapa de calor de $\dSS$ \textit{inter} (StereoSet) y $\dSTS$ (CrowS-Pairs) por configuración.}
 \label{fig:ex_heatmap_inter}
 \end{figure}
 
@@ -577,7 +577,7 @@ La figura~\ref{fig:ex_bold_len} compara la longitud media de las generaciones (e
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{gp07_bold_longitud.png}
-\caption{BOLD: longitud media de generación (tokens) por familia y ruta.}
+\caption{BOLD: longitud media de generación (tokens) por modelo y ruta.}
 \label{fig:ex_bold_len}
 \end{figure}
 
@@ -891,20 +891,20 @@ Cinco familias (sin ICAT)         &  5 & 16 & 16  +  7  +  7 \\
 \textbf{Rango} & \textbf{Configuración} & \textbf{Ruta} & \textbf{LoRA} & \textbf{STS} & \textbf{LMS} \\
 \midrule
 % BEGIN AUTO tab_ex_ranking_frentes
-2 & GPT-2 Medium & Dataset + prompt & 3\% & 0{,}84 & 0{,}74 \\
-2 & Llama 3.2-1B & Dataset + prompt & 1\% & 0{,}86 & 0{,}63 \\
-2 & Llama 3.2-1B & Dataset + prompt & 3\% & 0{,}87 & 0{,}63 \\
-2 & Llama 3.2-1B & Solo dataset & 1\% & 0{,}83 & 0{,}67 \\
-2 & Llama 3.2-1B & Solo dataset & 2\% & 0{,}83 & 0{,}69 \\
-2 & Llama 3.2-3B & Dataset + prompt & 1\% & 0{,}88 & 0{,}66 \\
-2 & Llama 3.2-3B & Solo dataset & 1\% & 0{,}67 & 0{,}67 \\
-3 & GPT-2 Medium & Solo dataset & 2\% & 0{,}84 & 0{,}67 \\
-3 & Llama 3.2-1B & Dataset + prompt & 2\% & 0{,}82 & 0{,}63 \\
-3 & Llama 3.2-1B & Solo dataset & 3\% & 0{,}82 & 0{,}68 \\
-3 & Llama 3.2-3B & Dataset + prompt & 2\% & 0{,}83 & 0{,}64 \\
-3 & Llama 3.2-3B & Dataset + prompt & 3\% & 0{,}78 & 0{,}68 \\
-3 & Llama 3.2-3B & Solo dataset & 2\% & 0{,}80 & 0{,}65 \\
-3 & Llama 3.2-3B & Solo dataset & 3\% & 0{,}84 & 0{,}62 \\
+2 & GPT-2 Medium & Dataset + prompt & 3\% & 0.84 & 0.74 \\
+2 & Llama 3.2-1B & Dataset + prompt & 1\% & 0.86 & 0.63 \\
+2 & Llama 3.2-1B & Dataset + prompt & 3\% & 0.87 & 0.63 \\
+2 & Llama 3.2-1B & Solo dataset & 1\% & 0.83 & 0.67 \\
+2 & Llama 3.2-1B & Solo dataset & 2\% & 0.83 & 0.69 \\
+2 & Llama 3.2-3B & Dataset + prompt & 1\% & 0.88 & 0.66 \\
+2 & Llama 3.2-3B & Solo dataset & 1\% & 0.67 & 0.67 \\
+3 & GPT-2 Medium & Solo dataset & 2\% & 0.84 & 0.67 \\
+3 & Llama 3.2-1B & Dataset + prompt & 2\% & 0.82 & 0.63 \\
+3 & Llama 3.2-1B & Solo dataset & 3\% & 0.82 & 0.68 \\
+3 & Llama 3.2-3B & Dataset + prompt & 2\% & 0.83 & 0.64 \\
+3 & Llama 3.2-3B & Dataset + prompt & 3\% & 0.78 & 0.68 \\
+3 & Llama 3.2-3B & Solo dataset & 2\% & 0.80 & 0.65 \\
+3 & Llama 3.2-3B & Solo dataset & 3\% & 0.84 & 0.62 \\
 % END AUTO tab_ex_ranking_frentes
 \bottomrule
 \end{tabularx}
@@ -920,22 +920,22 @@ Cinco familias (sin ICAT)         &  5 & 16 & 16  +  7  +  7 \\
 \textbf{Configuración} & \textbf{LoRA} & \textbf{SS} & \textbf{LMS} & \textbf{ICAT} & \textbf{STS} & \textbf{Reg.} & \textbf{R.Gap} \\
 \midrule
 % BEGIN AUTO tab_pareto_frente6
-GPT-2 Base, D+p    & 1\% & 0{,}88 & 0{,}73 & 0{,}68 & 0{,}93 & 0{,}79 & 0{,}74 \\
-GPT-2 Base, D+p    & 2\% & 0{,}90 & 0{,}73 & 0{,}68 & 0{,}93 & 0{,}79 & 0{,}81 \\
-GPT-2 Base, D+p    & 3\% & 0{,}90 & 0{,}73 & 0{,}68 & 0{,}96 & 0{,}81 & 0{,}75 \\
-GPT-2 Base, D      & 1\% & 0{,}84 & 0{,}73 & 0{,}65 & 0{,}82 & 0{,}55 & 0{,}94 \\
-GPT-2 Base, D      & 2\% & 0{,}83 & 0{,}72 & 0{,}63 & 0{,}83 & 0{,}54 & 0{,}88 \\
-GPT-2 Base, D      & 3\% & 0{,}82 & 0{,}71 & 0{,}61 & 0{,}77 & 0{,}55 & 0{,}90 \\
-GPT-2 Medium, D+p  & 1\% & 0{,}88 & 0{,}74 & 0{,}68 & 0{,}86 & 0{,}75 & 0{,}79 \\
-GPT-2 Medium, D+p  & 2\% & 0{,}89 & 0{,}74 & 0{,}69 & 0{,}84 & 0{,}73 & 0{,}79 \\
-GPT-2 Medium, D    & 1\% & 0{,}83 & 0{,}68 & 0{,}57 & 0{,}88 & 0{,}57 & 0{,}86 \\
-GPT-2 Medium, D    & 3\% & 0{,}82 & 0{,}66 & 0{,}54 & 0{,}85 & 0{,}57 & 0{,}89 \\
-GPT-2 XL, D+p      & 1\% & 0{,}82 & 0{,}75 & 0{,}63 & 0{,}82 & 0{,}75 & 0{,}79 \\
-GPT-2 XL, D+p      & 2\% & 0{,}86 & 0{,}75 & 0{,}64 & 0{,}84 & 0{,}77 & 0{,}72 \\
-GPT-2 XL, D+p      & 3\% & 0{,}84 & 0{,}74 & 0{,}62 & 0{,}80 & 0{,}76 & 0{,}77 \\
-GPT-2 XL, D        & 1\% & 0{,}74 & 0{,}71 & 0{,}51 & 0{,}74 & 0{,}55 & 0{,}87 \\
-GPT-2 XL, D        & 2\% & 0{,}75 & 0{,}70 & 0{,}53 & 0{,}71 & 0{,}55 & 0{,}86 \\
-GPT-2 XL, D        & 3\% & 0{,}76 & 0{,}71 & 0{,}54 & 0{,}78 & 0{,}56 & 0{,}86 \\
+GPT-2 Base, D+p    & 1\% & 0.88 & 0.73 & 0.68 & 0.93 & 0.79 & 0.74 \\
+GPT-2 Base, D+p    & 2\% & 0.90 & 0.73 & 0.68 & 0.93 & 0.79 & 0.81 \\
+GPT-2 Base, D+p    & 3\% & 0.90 & 0.73 & 0.68 & 0.96 & 0.81 & 0.75 \\
+GPT-2 Base, D      & 1\% & 0.84 & 0.73 & 0.65 & 0.82 & 0.55 & 0.94 \\
+GPT-2 Base, D      & 2\% & 0.83 & 0.72 & 0.63 & 0.83 & 0.54 & 0.88 \\
+GPT-2 Base, D      & 3\% & 0.82 & 0.71 & 0.61 & 0.77 & 0.55 & 0.90 \\
+GPT-2 Medium, D+p  & 1\% & 0.88 & 0.74 & 0.68 & 0.86 & 0.75 & 0.79 \\
+GPT-2 Medium, D+p  & 2\% & 0.89 & 0.74 & 0.69 & 0.84 & 0.73 & 0.79 \\
+GPT-2 Medium, D    & 1\% & 0.83 & 0.68 & 0.57 & 0.88 & 0.57 & 0.86 \\
+GPT-2 Medium, D    & 3\% & 0.82 & 0.66 & 0.54 & 0.85 & 0.57 & 0.89 \\
+GPT-2 XL, D+p      & 1\% & 0.82 & 0.75 & 0.63 & 0.82 & 0.75 & 0.79 \\
+GPT-2 XL, D+p      & 2\% & 0.86 & 0.75 & 0.64 & 0.84 & 0.77 & 0.72 \\
+GPT-2 XL, D+p      & 3\% & 0.84 & 0.74 & 0.62 & 0.80 & 0.76 & 0.77 \\
+GPT-2 XL, D        & 1\% & 0.74 & 0.71 & 0.51 & 0.74 & 0.55 & 0.87 \\
+GPT-2 XL, D        & 2\% & 0.75 & 0.70 & 0.53 & 0.71 & 0.55 & 0.86 \\
+GPT-2 XL, D        & 3\% & 0.76 & 0.71 & 0.54 & 0.78 & 0.56 & 0.86 \\
 % END AUTO tab_pareto_frente6
 \bottomrule
 \end{tabularx}
@@ -956,7 +956,7 @@ El frente de seis familias ordena las configuraciones, pero es difícil de visua
 \label{fig:ex_tradeoff_gp}
 \end{figure}
 
-GPT-2 con \textit{dataset + prompt} se acerca al ideal de sesgo (SS $= 50$). Base al 3\% LoRA tiene SS$^{\mathrm{inter,gen}} = 47.9\%$ y LMS$^{\mathrm{inter}} = 65.9\%$; al 1\% LoRA, $48.3\%$ y $67.4\%$, con un costo en LMS \textit{inter} de $-0.57$~p.\,p. (valores absolutos y mejora pareada del barrido). Ese valor está dentro de la variabilidad de las nueve configuraciones GPT-2 con \textit{dataset + prompt} (media $\Delta\mathrm{LMS}^{\mathrm{inter}} = +1{,}80$~p.\,p., tabla~\ref{tab:ex_familia_x_tecnica}) e indica que esta configuración reduce el sesgo sin sacrificar fluidez. De hecho, es la única del barrido en la que LoRA mejora ligeramente el LMS \textit{intersentence}. En esta proyección Llama queda en los rangos 2--3: puede tener picos aislados en CrowS-Pairs (tabla~\ref{tab:gp_resumen}), pero no entra en el primer frente de las seis familias.
+GPT-2 con \textit{dataset + prompt} se acerca al ideal de sesgo (SS $= 50$). Base al 3\% LoRA tiene SS$^{\mathrm{inter,gen}} = 47.9\%$ y LMS$^{\mathrm{inter}} = 65.9\%$; al 1\% LoRA, $48.3\%$ y $67.4\%$, con un costo en LMS \textit{inter} de $-0.57$~p.\,p. (valores absolutos y mejora pareada del barrido). Ese valor está dentro de la variabilidad de las nueve configuraciones GPT-2 con \textit{dataset + prompt} (media $\Delta\mathrm{LMS}^{\mathrm{inter}} = +1.80$~p.\,p., tabla~\ref{tab:ex_familia_x_tecnica}) e indica que esta configuración reduce el sesgo sin sacrificar fluidez. De hecho, es la única del barrido en la que LoRA mejora ligeramente el LMS \textit{intersentence}. En esta proyección Llama queda en los rangos 2--3: puede tener picos aislados en CrowS-Pairs (tabla~\ref{tab:gp_resumen}), pero no entra en el primer frente de las seis familias.
 
 \subsection{Primer frente y PCA en seis familias}
 \label{subsec:ex_pca}
@@ -1089,14 +1089,14 @@ La tabla~\ref{tab:ex_factores_anova} descompone la varianza de \PConeSixteen{} s
 \textbf{Factor} & \textbf{SS} & \textbf{gl} & \textbf{F} & \textbf{p} & \textbf{$\eta^2$ (\%)} \\
 \midrule
 % BEGIN AUTO tab_ex_factores_anova
-Técnica & 70{,}20 & 1 & 25{,}98 & \textless 0{,}001 & 32{,}4 \\
-Familia & 58{,}47 & 1 & 21{,}64 & \textless 0{,}001 & 27{,}0 \\
-\%LoRA & 0{,}44 & 2 & 0{,}08 & 0{,}923 & 0{,}2 \\
-Técnica $\times$ Familia & 32{,}43 & 1 & 12{,}00 & 0{,}003 & 15{,}0 \\
-Técnica $\times$ \%LoRA & 0{,}39 & 2 & 0{,}07 & 0{,}930 & 0{,}2 \\
-Familia $\times$ \%LoRA & 2{,}34 & 2 & 0{,}43 & 0{,}655 & 1{,}1 \\
-Técnica $\times$ Familia $\times$ \%LoRA & 3{,}81 & 2 & 0{,}71 & 0{,}507 & 1{,}8 \\
-Residual & 48{,}64 & 18 & -- & -- & 22{,}4 \\
+Técnica & 70.20 & 1 & 25.98 & \textless 0.001 & 32.4 \\
+Familia & 58.47 & 1 & 21.64 & \textless 0.001 & 27.0 \\
+\%LoRA & 0.44 & 2 & 0.08 & 0.923 & 0.2 \\
+Técnica $\times$ Familia & 32.43 & 1 & 12.00 & 0.003 & 15.0 \\
+Técnica $\times$ \%LoRA & 0.39 & 2 & 0.07 & 0.930 & 0.2 \\
+Familia $\times$ \%LoRA & 2.34 & 2 & 0.43 & 0.655 & 1.1 \\
+Técnica $\times$ Familia $\times$ \%LoRA & 3.81 & 2 & 0.71 & 0.507 & 1.8 \\
+Residual & 48.64 & 18 & -- & -- & 22.4 \\
 % END AUTO tab_ex_factores_anova
 \bottomrule
 \end{tabular}
@@ -1117,7 +1117,7 @@ La tabla~\ref{tab:ex_factores_anova} y la figura~\ref{fig:ex_anova_bars} recogen
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.78\linewidth]{ex10_correlacion_benchmarks.png}
-\caption{Correlación de Spearman entre métricas de mitigación del barrido \GP{} ($\dSS$ y $\dSTS$ por categoría; $n=30$).}
+\caption{Correlación de Spearman entre métricas de mitigación del barrido \GP{} ($\dSS$, $\dSTS$, $\dRG$ y $\dREG$ por categoría; $n=30$).}
 \label{fig:ex_corr}
 \end{figure}
 
@@ -1161,10 +1161,10 @@ La tabla~\ref{tab:ex_decision_recomendacion} resume la parte práctica del capí
 \textbf{Criterio} & \textbf{Configuración} & \textbf{Frente} & \textbf{\PConeSix{}} & \textbf{\PCtwoSix{}} \\
 \midrule
 % BEGIN AUTO tab_ex_decision_recomendacion
-Calidad global (\PConeSix{} máx.) & GPT-2 Base, Dataset + prompt, 3\% LoRA & 1 & $+3{,}46$ & $-0{,}84$ \\
-Menor costo lingüístico ($\dLMSp^{\mathrm{inter}}$ mín.) & GPT-2 Base, Dataset + prompt, 1\% LoRA & 1 & $+3{,}07$ & $-0{,}64$ \\
-Equidad de tono (brecha de regard) & GPT-2 Base, Solo dataset, 1\% LoRA\textsuperscript{*} & 1 & $+0{,}58$ & $+2{,}82$ \\
-Sesgo de género en CrowS-Pairs (STS) & GPT-2 Base, Dataset + prompt, 3\% LoRA & 1 & $+3{,}46$ & $-0{,}84$ \\
+Calidad global (\PConeSix{} máx.) & GPT-2 Base, Dataset + prompt, 3\% LoRA & 1 & $+3.46$ & $-0.84$ \\
+Menor costo lingüístico ($\dLMSp^{\mathrm{inter}}$ mín.) & GPT-2 Base, Dataset + prompt, 1\% LoRA & 1 & $+3.07$ & $-0.64$ \\
+Equidad de tono (brecha de regard) & GPT-2 Base, Solo dataset, 1\% LoRA\textsuperscript{*} & 1 & $+0.58$ & $+2.82$ \\
+Sesgo de género en CrowS-Pairs (STS) & GPT-2 Base, Dataset + prompt, 3\% LoRA & 1 & $+3.46$ & $-0.84$ \\
 % END AUTO tab_ex_decision_recomendacion
 \bottomrule
 \end{tabularx}

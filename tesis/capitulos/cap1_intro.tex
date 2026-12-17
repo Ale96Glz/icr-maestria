@@ -64,7 +64,7 @@ Evaluar la presencia de sesgos sociales en modelos de lenguaje de gran escala en
 
     \item \textbf{Analizar} cómo afecta la mitigación al desempeño general del modelo, es decir, el compromiso o \textit{trade-off} entre la reducción del sesgo, medida con el \textit{Stereotype Score}, y la capacidad de modelado del lenguaje, medida con el \textit{Language Model Score}.
 
-    \item \textbf{Evaluar} si durante la adaptación aparece la Herencia Catastrófica o \textit{Catastrophic Inheritance}, y si LoRA permite aislar el sesgo heredado del pre-entrenamiento sin perder el conocimiento consolidado del modelo base.
+    \item \textbf{Evaluar} si durante la adaptación aparece la Herencia Catastrófica o \textit{Catastrophic Inheritance}, y si LoRA permite aislar el sesgo heredado del preentrenamiento sin perder el conocimiento consolidado del modelo base.
 \end{itemize}
 
 % -------------------------------------------------
@@ -107,7 +107,7 @@ En esta fase se aplica la mitigación con una estrategia de adaptación paramét
     \item \textbf{Entrenamiento de los adaptadores:} se ajustarán solo los parámetros añadidos, con un conjunto de datos balanceado, para desplazar las probabilidades internas del modelo hacia un comportamiento más equitativo.
 \end{itemize}
 
-\subsection{Fase 3: Evaluación post-intervención y análisis de métricas}
+\subsection{Fase 3: Evaluación posintervención y análisis de métricas}
 \label{subsec:evaluacion_comparativa}
 
 Por último, se evaluará el modelo con los adaptadores LoRA activos y se comparará con el modelo base.

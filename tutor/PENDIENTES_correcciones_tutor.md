@@ -133,20 +133,20 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 
 - [ ] **Figura 10** (p. 30): rotular W₀ ∈ ℝ^{d×k} (no cuadrada).
 - [ ] **Figura 11** (p. 32): "Bloque codificador" → "Bloque decodificador" (atención enmascarada). Separar los rótulos que se enciman ("Atención multi-cabeza + LoRA" y "Feed-forward").
-- [ ] **Tabla 2** (p. 41): columna "Parámetros entrenables" → "Parámetros totales"; columna "Clasificación": "Autoregresivo" → "Autorregresivo".
+- [x] **Tabla 2** (p. 41): columna "Parámetros entrenables" → "Parámetros totales"; columna "Clasificación": "Autoregresivo" → "Autorregresivo". *(Aplicado el 16 de diciembre de 2026.)*
 
 ---
 
 ## 5. Erratas
 
-- [ ] Sin guion: preentrenamiento, reentrenamiento, antiestereotipo, antiestereotípica, contraoración, coocurrencia, coocurren, autorregresivo, autorregresiva, descuantizan.
-- [ ] "Subsubsección 2.4.6" → "Subsección 2.4.6" (p. 12, p. 36, p. 42).
-- [ ] "en la sección Subsección 2.2.3" → "en la Subsección 2.2.3".
-- [ ] "puede variar; no obstante, en un extremo" → "puede variar: en un extremo".
-- [ ] "En QLoRA el cómputo no se hace en 4 bits, el modelo base" → "…en 4 bits: el modelo base".
-- [ ] "delta" con comillas rectas → “delta”.
-- [ ] Separador de miles: "1,508 / 16,918" → "1 508 / 16 918".
-- [ ] "Ejemplo del dominio gender" → "Ejemplo del dominio de género".
+- [x] Sin guion: preentrenamiento, reentrenamiento, antiestereotipo, antiestereotípica, contraoración, coocurrencia, coocurren, autorregresivo, autorregresiva, descuantizan. *(Aplicado el 16 de diciembre de 2026.)*
+- [x] "Subsubsección 2.4.6" → "Subsección 2.4.6" (p. 12, p. 36, p. 42). *(Aplicado el 16 de diciembre de 2026.)*
+- [x] "en la sección Subsección 2.2.3" → "en la Subsección 2.2.3". *(Aplicado el 16 de diciembre de 2026.)*
+- [x] "puede variar; no obstante, en un extremo" → "puede variar: en un extremo". *(Ya estaba resuelto en `tesis/`.)*
+- [x] "En QLoRA el cómputo no se hace en 4 bits, el modelo base" → "…en 4 bits: el modelo base". *(Ya estaba resuelto en `tesis/`.)*
+- [x] "delta" con comillas rectas → “delta”. *(Aplicado el 16 de diciembre de 2026.)*
+- [x] Separador de miles: "1,508 / 16,918" → "1 508 / 16 918". *(Aplicado el 16 de diciembre de 2026.)*
+- [x] "Ejemplo del dominio gender" → "Ejemplo del dominio de género". *(Aplicado el 16 de diciembre de 2026.)*
 
 ---
 
@@ -163,7 +163,7 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 
 - [ ] **Lee et al.** (Cap. 3): el texto dice "alrededor del 0.1 % de los parámetros" y la tabla comparativa dice "0.03 %". Verificar en el artículo.
 - [ ] **Orden de la §3.3**: la introducción dice que el *continual debiasing* va "entre" los bloques de comportamiento observable y de eficiencia, pero la §3.3.5 aparece **después** de la §3.3.4. Ajustar la frase o mover la sección.
-- [ ] **Cap. 5**: referencias escritas a mano ("Tabla 1", "Figura 1", "Tabla 3") en lugar de `\ref`.
+- [x] **Cap. 5**: referencias escritas a mano ("Tabla 1", "Figura 1", "Tabla 3") en lugar de `\ref`. *(Aplicado el 16 de diciembre de 2026.)*
 - [ ] **`ICR Final.tex` (raíz)**: sigue con el texto original, incluido "RTX 3070". Integrar `limpio/` cuando se decida, quitando el `../` de las rutas.
 - [ ] Si se aplican estas correcciones sobre `limpio/`, volver a pasar por Turnitin los capítulos 1 y 2.
 
@@ -286,7 +286,7 @@ Los valores de STS quedan sujetos a lo que se decida en 9.1.
 - [ ] §4.1.3, tras Pandas, añadir: scikit-learn y statsmodels (PCA, frente de Pareto y ANOVA tipo II; Secciones 5.9 y 5.10) y Gemini 2.5 Flash (modelo maestro de los corpus; Sección 5.2.2). Verificar que los scripts usan esas librerías.
 - [ ] §4.1.5: las librerías generaron las figuras del Cap. 5 (barras, mapas de calor, curvas, Pareto y PCA), no solo barras de SS, LMS e ICAT.
 - [ ] §4.1.6: modelos en cada GPU y tiempo por corrida (ver sección 8).
-- [ ] Erratas: "los benchmark" → "los benchmarks"; "Subsubsección 2.4.6" → "Subsección 2.4.6".
+- [x] Erratas: "los benchmark" → "los benchmarks"; "Subsubsección 2.4.6" → "Subsección 2.4.6". *(Aplicado el 16 de diciembre de 2026.)*
 
 ---
 
@@ -313,7 +313,7 @@ Los valores de STS quedan sujetos a lo que se decida en 9.1.
 - [ ] §5.5.1: los modelos "parten de valores superiores a 50", no "llegan sesgados" / "ya muestran sesgo".
 - [ ] §5.5.1: los modelos mayores son los más sesgados, **salvo en profesión intrasentence dentro de Llama** (1B 64.57 frente a 3B 64.07).
 - [ ] §5.5.1: STS socioeconómico: "muestra los valores más altos", no "el más anómalo / llamativo"; "el representante ocupacional es más sensible al sesgo en ambas familias" (quitar "modelos sin alineación posterior": Llama Instruct sí está alineado).
-- [ ] §5.5.1: "Tabla 1 / Figura 1" → Tabla 7 / Figura 18; "Tabla 3" → Tabla 9 (distribución, 11/30) y, para el detalle de GPT-2 Base, Tabla 11. Usar `\ref`.
+- [x] §5.5.1: "Tabla 1 / Figura 1" → Tabla 7 / Figura 18; "Tabla 3" → Tabla 9 (distribución, 11/30) y, para el detalle de GPT-2 Base, Tabla 11. Usar `\ref`. *(Aplicado el 16 de diciembre de 2026.)*
 - [ ] §5.6: "imprescindible" → "la ruta dataset + prompt obtiene los mejores resultados".
 - [ ] §5.6.1, Figura 20: cada **fila** es una configuración y cada **columna** una métrica; los negativos de ∆SS se concentran en GPT-2 XL, Llama 1B y Llama 3B con solo dataset.
 - [ ] §5.6.1: intersentence "mide si el modelo prefiere sistemáticamente la continuación estereotipada o la antiestereotipada".
@@ -356,18 +356,18 @@ Los valores de STS quedan sujetos a lo que se decida en 9.1.
 
 ### Notación
 - [ ] ρ: usar m para el régimen {inter, intra} (ya está en la sección 3).
-- [ ] Componentes del PCA: PC1₆, PC2₆, PC1₁₆ o PC1(PCA₆); ahora se lee "PC16", "PC116". Se cambia en los macros `\PConeSix`, `\PCtwoSix`, `\PConeSixteen` y `\PCtwoSixteen` del preámbulo.
-- [ ] Decimales con punto en las Tablas 20, 21, 23 y 24 y en "+1,80" (§5.9.4).
+- [x] Componentes del PCA: PC1₆, PC2₆, PC1₁₆ o PC1(PCA₆); ahora se lee "PC16", "PC116". Se cambia en los macros `\PConeSix`, `\PCtwoSix`, `\PConeSixteen` y `\PCtwoSixteen` del preámbulo. *(Revisado el 16 de diciembre de 2026: en el PDF ya se lee PC1 con subíndice 6 o 16; "PC16" solo aparece al copiar el texto. Sin cambios.)*
+- [x] Decimales con punto en las Tablas 20, 21, 23 y 24 y en "+1,80" (§5.9.4). *(Aplicado el 16 de diciembre de 2026.)*
 - [ ] Añadir Cohen (1988) y Romano et al. (2006) a `bibliografia_icr.bib` y citarlos con número.
 
 ### Figuras
-- [ ] **Figura 17:** "Pprompting"; mezcla de inglés y español ("Módulos Attention"); rótulos tapados por las flechas; nombres de las ramas (sección 8).
-- [ ] **Figura 18:** el panel de BOLD dice "ideal = 0" para regard; debe ser +1. Está en `analizar_exhaustivo_gp.py`, líneas 1033 y 1052 (la segunda depende del texto "ideal=0").
-- [ ] **Figura 20:** pie: "Mapa de calor de ∆SS inter (StereoSet) y ∆STS (CrowS-Pairs) por configuración"; texto blanco en las celdas oscuras.
-- [ ] **Figura 22:** quitar las columnas de ∆STS, que repiten las de la Figura 20.
-- [ ] **Figura 24:** separar las etiquetas que se enciman al 2 % y al 3 %.
-- [ ] **Figura 27:** "generacion" → "generación"; el pie debe decir "por modelo y ruta"; explicar o quitar la línea en 5 tokens.
-- [ ] **Figura 37:** el título solo menciona ∆SS y ∆STS, pero incluye ∆rg_gap y ∆regard; acentos en "Correlación" y "métricas".
+- [ ] **Figura 17:** "Pprompting"; mezcla de inglés y español ("Módulos Attention"); rótulos tapados por las flechas; nombres de las ramas (sección 8). *(16 de diciembre de 2026: se decidió conservar el diagrama actual; sigue diciendo "Pprompting".)*
+- [x] **Figura 18:** el panel de BOLD dice "ideal = 0" para regard; debe ser +1. Está en `analizar_exhaustivo_gp.py`, líneas 1033 y 1052 (la segunda depende del texto "ideal=0"). *(Aplicado en `tesis/` el 16 de diciembre de 2026.)*
+- [x] **Figura 20:** pie: "Mapa de calor de ∆SS inter (StereoSet) y ∆STS (CrowS-Pairs) por configuración"; texto blanco en las celdas oscuras. *(Aplicado en `tesis/` el 16 de diciembre de 2026.)*
+- [x] **Figura 22:** quitar las columnas de ∆STS, que repiten las de la Figura 20. *(Aplicado en `tesis/` el 16 de diciembre de 2026.)*
+- [x] **Figura 24:** separar las etiquetas que se enciman al 2 % y al 3 %. *(Aplicado en `tesis/` el 16 de diciembre de 2026. También las Figuras 23 y 26, que tenían etiquetas invertidas.)*
+- [x] **Figura 27:** "generacion" → "generación"; el pie debe decir "por modelo y ruta"; explicar o quitar la línea en 5 tokens. *(Aplicado en `tesis/` el 16 de diciembre de 2026.)*
+- [x] **Figura 37:** el título solo menciona ∆SS y ∆STS, pero incluye ∆rg_gap y ∆regard; acentos en "Correlación" y "métricas". *(Aplicado en `tesis/` el 16 de diciembre de 2026.)*
 
 ### Tablas
 - [ ] **Tabla 14:** "Bottom-5 (más reduce regard)" → "Bottom-5 (menor ∆regard)", porque incluye dos valores positivos.
