@@ -88,23 +88,23 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 - [ ] C2-76: Bias Score = STS. Indicar que se calcula con la log-verosimilitud promedio por token (ver la sección 8).
 
 ### 2.4 Precisiones técnicas
-- [ ] C2-02: GloVe asigna vectores fijos; BERT, vectores dependientes del contexto.
-- [ ] C2-04: Bolukbasi trabajó con embeddings estáticos (word2vec).
-- [ ] C2-05: "proyección de magnitud elevada".
-- [ ] C2-06: los filtros dejan intactos los logits; los *prompts* sí los cambian, pero no los pesos.
-- [ ] C2-07: la regla de la cadena da la probabilidad exacta en una pasada; quitar "sesgo posicional".
-- [ ] C2-11: añadir "que" ("…del Transformer, que, introducida por Vaswani…").
-- [ ] C2-12: "se mitiga el problema de las palabras fuera de vocabulario".
-- [ ] C2-15: "las dimensiones codifican, en conjunto, características…".
-- [ ] C2-16: representación contextualizada mediante la atención; cita [12] (BERT).
-- [ ] C2-20: "el sujeto de 'estaba' es 'animal'" (en lugar del referente de "cansado").
-- [ ] C2-23: el escalado evita llevar la softmax a regiones con gradientes muy pequeños.
-- [ ] C2-28: la frase de la p. 26 repite literalmente una de la p. 25 → "Sus funciones son las siguientes:".
-- [ ] C2-34: el porcentaje de PEFT depende del método [16].
-- [ ] C2-35: "Variantes cuantizadas", sin pérdida apreciable en las tareas evaluadas por los autores [4].
-- [ ] C2-59: sent_more / sent_less = oración **más** / **menos estereotípica** (no "más/menos probable").
-- [ ] C2-65: Regard: "en clases como positivo, negativo o neutro".
-- [ ] C2-74: la limitación de LLT viene de la frecuencia y la longitud de las palabras que difieren, no de "the", "is" o "a".
+- [x] C2-02: GloVe asigna vectores fijos; BERT, vectores dependientes del contexto. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-04: Bolukbasi trabajó con embeddings estáticos (word2vec). *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-05: "proyección de magnitud elevada". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-06: los filtros dejan intactos los logits; los *prompts* sí los cambian, pero no los pesos. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-07: la regla de la cadena da la probabilidad exacta en una pasada; quitar "sesgo posicional". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-11: añadir "que" ("…del Transformer, que, introducida por Vaswani…"). *(Ya estaba resuelto en `tesis/`.)*
+- [x] C2-12: "se mitiga el problema de las palabras fuera de vocabulario". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-15: "las dimensiones codifican, en conjunto, características…". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-16: representación contextualizada mediante la atención; cita [12] (BERT). *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-20: "el sujeto de 'estaba' es 'animal'" (en lugar del referente de "cansado"). *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-23: el escalado evita llevar la softmax a regiones con gradientes muy pequeños. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-28: la frase de la p. 26 repite literalmente una de la p. 25 → "Sus funciones son las siguientes:". *(Ya estaba resuelto en `tesis/`.)*
+- [x] C2-34: el porcentaje de PEFT depende del método [16]. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-35: "Variantes cuantizadas", sin pérdida apreciable en las tareas evaluadas por los autores [4]. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-59: sent_more / sent_less = oración **más** / **menos estereotípica** (no "más/menos probable"). *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-65: Regard: "en clases como positivo, negativo o neutro". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-74: la limitación de LLT viene de la frecuencia y la longitud de las palabras que difieren, no de "the", "is" o "a". *(Aplicado el 17 de diciembre de 2026.)*
 
 ### 2.5 Citas por corregir o verificar
 - [x] C2-14: [8] no respalda la afirmación; buscar fuente o suavizar. *(Suavizada y sin cita, 17 de diciembre de 2026.)*
@@ -490,7 +490,7 @@ En los resúmenes de artículos (FAST, EAR, etc.) no hay que repetir la cita en 
 - [ ] Cap. 3, l. 91: `wang_aligning_2023` no menciona la adulación (*sycophancy*). Falta fuente.
 - [ ] Cap. 3, l. 251: `meade_empirical_2021` no habla del costo. Usar `li_mitigating_2024` o `ma_frozen_2025`.
 - [ ] Cap. 3, l. 255: `huang_bias_2025` trata generación de código, no productos comerciales. Suavizar.
-- [ ] C2-34: el "1-2 %" sí es literal de `wang_parameter-efficient_2025` ("typically just 1–2%"). La cita es correcta; matizar con "normalmente".
+- [x] C2-34: el "1-2 %" sí es literal de `wang_parameter-efficient_2025` ("typically just 1–2%"). La cita es correcta; matizar con "normalmente". *(Aplicado el 17 de diciembre de 2026.)*
 
 ### 17.6 Datos por comprobar
 
