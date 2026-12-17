@@ -403,7 +403,7 @@ Recibidas por correo. Revisadas contra `tesis/` el 15 de diciembre de 2026. Los 
 
 ## 16. Correcciones de la sinodal
 
-- [ ] **16.1 El índice no muestra las referencias.** La bibliografía existe, pero no tiene entrada en el índice. Agregarla en `tesis.tex`, antes de `\bibliography`.
+- [x] **16.1 El índice no muestra las referencias.** Aplicado el 16 de diciembre de 2026 en `tesis/tesis.tex`: la bibliografía aparece en el índice.
 - [ ] **16.2 Resumen demasiado extenso.** Máximo media cuartilla. Tiene unas 720 palabras; debe quedar en unas 200 o 250. Reescribirlo después de aplicar G-15.
 - [ ] **16.3 Faltan citas en toda la redacción** (prioridad alta). Sin ellas, las afirmaciones parecen opinión propia.
   - Cap. 1: ninguna cita.
