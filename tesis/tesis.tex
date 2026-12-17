@@ -114,8 +114,16 @@
 % -------------------------------------------------
 \usepackage[hidelinks, bookmarksnumbered]{hyperref}
 \usepackage{xurl}
-\def\figureautorefname{Figura}
-\def\tableautorefname{Tabla}
+% Nombres en minúscula para \autoref (hyperref los redefine al iniciar el documento)
+\newcommand{\ICRnombresautoref}{%
+  \def\figureautorefname{figura}%
+  \def\tableautorefname{tabla}%
+  \def\chapterautorefname{capítulo}%
+  \def\sectionautorefname{sección}%
+  \def\subsectionautorefname{subsección}%
+  \def\subsubsectionautorefname{subsección}%
+}
+\AtBeginDocument{\addto\extrasspanish{\ICRnombresautoref}\ICRnombresautoref}
 
 %\includeonly{capitulos/cap2_marco}
 

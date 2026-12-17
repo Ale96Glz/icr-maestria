@@ -412,7 +412,7 @@ Recibidas por correo. Revisadas contra `tesis/` el 15 de diciembre de 2026. Los 
   - Caps. 5 y 6: es normal que tengan pocas, porque presentan resultados propios.
   - 13 de las 59 referencias no se citan. Usarlas solo si respaldan la frase.
 - [ ] **16.4 Uso excesivo de comillas y negritas.** Unas 340 negritas y 100 entrecomillados en el texto, sobre todo en los Caps. 2 y 3. Decidir caso por caso: cursiva para términos nuevos o en inglés, comillas para citas literales y ejemplos lingüísticos, y letra normal para lo demás.
-- [ ] **16.5 Minúsculas.** "figura", "tabla", "capítulo" y "sección" van en minúscula dentro del texto. Unas 85 menciones en el Cap. 5 y unas 34 que genera `\autoref`. Conservar la mayúscula a inicio de oración y en los pies.
+- [x] **16.5 Minúsculas.** Aplicado el 16 de diciembre de 2026: 137 menciones en el Cap. 5 y las que genera `\autoref` (definidas en `tesis.tex`). Se conserva la mayúscula en los pies y los títulos de capítulo.
 - [ ] **16.6 Orden de los capítulos (consultar con los asesores).** La Dra. sugiere el estado del arte antes del marco teórico. A favor del orden actual: el estado del arte usa LoRA, PLL, SS e ICAT, que se definen en el marco teórico. Si se invierten, definir antes esos términos y revisar las referencias cruzadas y la numeración de las correcciones del tutor.
 
 ## 17. Plan de citas (punto 16.3)
