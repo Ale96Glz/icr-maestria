@@ -109,7 +109,7 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 ### 2.5 Citas por corregir o verificar
 - [ ] C2-14: [8] no respalda la afirmación; buscar fuente o suavizar.
 - [ ] C2-21, C2-24, C2-26: cambiar [1] por Vig et al. (2020) (añadirlo a la bibliografía).
-- [ ] C2-49: verificar [4] y quitar la mención a las GPU propias.
+- [x] C2-49: verificar [4] y quitar la mención a las GPU propias. *(Aplicado el 16 de diciembre de 2026.)*
 - [ ] C1-08: [17], verificado.
 
 ---
@@ -185,8 +185,8 @@ Cifras contrastadas con `resultados/dataset_mitigacion_tesis.csv`, con `resultad
 
 ## 8. Decisiones y datos que faltan
 
-- [ ] **GPU:** qué modelos se corrieron en la RTX 4060 (8 GB) y cuáles en la RTX 3090 (24 GB), y tiempo medio por corrida (§4.1.6).
-- [ ] **Pedir al tutor las observaciones G-01, G-10 y G-14.** Las cita, pero no vienen en ninguno de los dos documentos. Por el contexto, G-10 trata de los tiempos verbales del Cap. 4 y G-14 del nombre de las rutas.
+- [x] **GPU:** qué modelos se corrieron en la RTX 4060 (8 GB) y cuáles en la RTX 3090 (24 GB), y tiempo medio por corrida (§4.1.6). *(Resuelto el 16 de diciembre de 2026: desarrollo y pruebas en la RTX 4060; experimentos de todos los modelos en la RTX 3090. Aplicado en la §4.1.6. No se reporta el tiempo por corrida.)*
+- [ ] **Pedir al tutor las observaciones G-01, G-10 y G-14.** Las cita, pero no vienen en ninguno de los dos documentos. Por el contexto, G-10 trata de los tiempos verbales del Cap. 4 y G-14 del nombre de las rutas. *En los dos Word solo está escrita la G-15: pedir la lista completa, de la G-01 a la G-14.*
 - [ ] **Nombre de las rutas.** Unificar "solo dataset / Dataset / D" y "dataset + prompt / D+p". Propuesta del tutor para la Figura 17: "Ruta solo dataset (roles de género)" y "Ruta dataset + prompt (STEM)".
 - [ ] **Cómo reportar la mejora (G-15):** sustituir ∆SS y ∆STS por la distancia a 50 o reportar ambas. Recomendación: ambas.
 - [ ] **Confirmar la configuración real de los entrenamientos** (ver 9.2): los valores del código son los predeterminados, y `.env` pudo cambiarlos en la ruta dataset + prompt.
@@ -228,7 +228,7 @@ Cifras contrastadas con `resultados/dataset_mitigacion_tesis.csv`, con `resultad
   | Inter | 6.200 → **5.79** | 2.760 → **−0.57** | 14.050 → **17.33** |
   | Intra | 7.200 → **6.08** | 3.440 → **1.66** | 14.050 → **17.28** |
 
-- [ ] **9.4** `REPRODUCIBILIDAD.md` (línea 15) todavía dice RTX 3070; debe decir RTX 3090.
+- [x] **9.4** `REPRODUCIBILIDAD.md` (línea 15) todavía dice RTX 3070; debe decir RTX 3090. *(Aplicado el 16 de diciembre de 2026.)*
 
 ### Propuestas del tutor que NO cuadran con los datos (comentarlas con él)
 
@@ -287,7 +287,7 @@ Los valores de STS quedan sujetos a lo que se decida en 9.1.
 - [ ] §4.1.3 NumPy y SciPy: "para el cálculo de las métricas de los benchmarks CrowS-Pairs y StereoSet y de las pruebas estadísticas (Sección 5.10)". Quitar el análisis de los pesos de los adaptadores.
 - [ ] §4.1.3, tras Pandas, añadir: scikit-learn y statsmodels (PCA, frente de Pareto y ANOVA tipo II; Secciones 5.9 y 5.10) y Gemini 2.5 Flash (modelo maestro de los corpus; Sección 5.2.2). Verificar que los scripts usan esas librerías.
 - [ ] §4.1.5: las librerías generaron las figuras del Cap. 5 (barras, mapas de calor, curvas, Pareto y PCA), no solo barras de SS, LMS e ICAT.
-- [ ] §4.1.6: modelos en cada GPU y tiempo por corrida (ver sección 8).
+- [x] §4.1.6: modelos en cada GPU y tiempo por corrida (ver sección 8). *(Aplicado el 16 de diciembre de 2026, sin el tiempo por corrida.)*
 - [x] Erratas: "los benchmark" → "los benchmarks"; "Subsubsección 2.4.6" → "Subsección 2.4.6". *(Aplicado el 16 de diciembre de 2026.)*
 
 ---

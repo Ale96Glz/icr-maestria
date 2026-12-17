@@ -746,7 +746,7 @@ las constantes de escala del primer paso.
 Las constantes se agrupan en bloques de 256 y se pasan a 8 bits (\textit{Float8}). En la práctica,
 su peso baja de 0.5 bits por parámetro a 0.127 bits. En un modelo de 65B parámetros eso supone
 unos 3 GB menos de VRAM \cite{dettmers_qlora_2023}, de modo que modelos que antes exigían
-varios aceleradores pueden ajustarse en una sola GPU de consumo o profesional, como las usadas en esta investigación.
+varios aceleradores pueden ajustarse en una sola GPU \cite{dettmers_qlora_2023}.
 
 \subsubsection{Optimizadores Paginados (Paged Optimizers)}
 \label{subsubsec:paged_opt}

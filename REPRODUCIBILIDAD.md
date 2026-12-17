@@ -12,7 +12,7 @@ guía de `tutor/`.
 | Repo de entrenamiento | `https://github.com/Ale96Glz/debias_lora.git` (local: `D:\Tesis\debias_lora`) |
 | Commit citado | `74380a9` (*Acutalizar repo*) |
 | Entorno | Python ≥ 3.11, `uv`, `uv sync` con `uv.lock` versionado |
-| GPU | RTX 4060 8 GB (local) / RTX 3070 24 GB (laboratorio); QLoRA NF4 de 4 bits para Llama |
+| GPU | RTX 4060 8 GB (local) / RTX 3090 24 GB (laboratorio); QLoRA NF4 de 4 bits para Llama |
 | Repo de evaluación | `D:\Tesis\bias_eval` (`GenerationConfig` de BOLD está aquí, no en `debias_lora`) |
 
 **Pendiente:** el URL de GitHub devuelve 404 (repo privado o no accesible). Hacerlo público o

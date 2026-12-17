@@ -53,4 +53,4 @@ Las herramientas se escogieron pensando en intervenir con precisión los pesos d
 \subsection{Infraestructura de desarrollo}
 \label{subsec:infraestructura}
 
-\textbf{Aceleración por Hardware (GPU):} los experimentos se ejecutan en equipos compatibles con CUDA (NVIDIA RTX 4060 8GB en local y RTX 3090 24GB en el laboratorio). Sin GPU no habría sido posible cargar los modelos cuantizados ni calcular los gradientes del ajuste fino de los adaptadores LoRA en tiempos razonables para la investigación.
+\textbf{Aceleración por Hardware (GPU):} el código se desarrolló y se probó en un equipo local con una NVIDIA RTX 4060 de 8 GB. Una vez ajustado, los experimentos de todos los modelos se ejecutaron en un equipo del laboratorio con una NVIDIA RTX 3090 de 24 GB; ambas tarjetas son compatibles con CUDA. Sin GPU no habría sido posible cargar los modelos cuantizados ni calcular los gradientes del ajuste fino de los adaptadores LoRA en tiempos razonables para la investigación.
