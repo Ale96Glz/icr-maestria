@@ -50,26 +50,26 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 - [ ] Revisar también los capítulos 3 a 5, que usan "PLL" muchas veces (por ejemplo, la auditoría por PLL en el estado del arte).
 
 ### 2.2 Suavizar afirmaciones absolutas
-- [ ] C1-02: "metodología quirúrgica" → "focalizada, mediante una actualización de bajo rango de los pesos".
-- [ ] C1-03: "mantiene el sesgo intacto" → "puede mantener el sesgo".
-- [ ] C1-04: "oculta estadísticamente…" → la intervención solo oculta las preferencias. Los logits son puntuaciones previas a la softmax.
-- [ ] C1-05: quitar "prohibitivos" y "Nuestras" → "realizadas en este trabajo".
-- [ ] C1-16: "integridad de la capacidad cognitiva" → capacidad lingüística medida con el LMS y la longitud en BOLD.
-- [ ] C2-03: "característica intrínseca del lenguaje" → "característica de los datos lingüísticos".
-- [ ] C2-13, C2-14, C2-19, C2-21, C2-24, C2-31, C2-32: añadir "puede", "tiende a", "pueden contribuir".
-- [ ] C2-22, C2-27: quitar "entender el sentido del lenguaje" y "pueda entender y producir el lenguaje".
-- [ ] C2-29: "techo cognitivo" → "límite de capacidad".
-- [ ] C2-36: la corrección del sesgo en un subespacio de baja dimensión es **un supuesto de este trabajo**. Usar D para la dimensión.
-- [ ] C2-37: "sin perder la información" → "con poca pérdida".
-- [ ] C2-38: "justifica por qué es posible" → "motiva la hipótesis de que es posible".
-- [ ] C2-39: los pesos congelados permiten recuperar el modelo original, pero la salida del modelo adaptado **sí puede degradarse**.
-- [ ] C2-41: la normalización α/r **reduce** la dependencia respecto al rango; no la elimina.
-- [ ] C2-44: "hace que la salida sea sin sesgo" → "busca reducir el sesgo".
-- [ ] C2-46: "Intervención quirúrgica" → "Intervención acotada", con la redacción basada en Chang [17] (ver la sección 1).
-- [ ] C2-52: QLoRA "hace viable corregir sesgos… bajo recursos acotados". Quitar "garantiza" y "estructuralmente válida".
-- [ ] C2-53, C2-54: el sesgo se manifiesta en las puntuaciones "aunque el texto no lo muestre"; los *prompts* no modifican "los pesos".
-- [ ] C2-77: "50 % representa un modelo neutral" → "50 % es el valor ideal".
-- [ ] C2-79: "ICAT de 100 = modelo perfecto" → "modelo ideal según esta métrica (SS = 50 y LMS = 100)".
+- [x] C1-02: "metodología quirúrgica" → "focalizada, mediante una actualización de bajo rango de los pesos". *(Ya estaba resuelto en `tesis/`.)*
+- [x] C1-03: "mantiene el sesgo intacto" → "puede mantener el sesgo". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C1-04: "oculta estadísticamente…" → la intervención solo oculta las preferencias. Los logits son puntuaciones previas a la softmax. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C1-05: quitar "prohibitivos" y "Nuestras" → "realizadas en este trabajo". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C1-16: "integridad de la capacidad cognitiva" → capacidad lingüística medida con el LMS y la longitud en BOLD. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-03: "característica intrínseca del lenguaje" → "característica de los datos lingüísticos". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-13, C2-14, C2-19, C2-21, C2-24, C2-31, C2-32: añadir "puede", "tiende a", "pueden contribuir". *(Aplicado el 17 de diciembre de 2026.)* *C2-14 quedó sin cita; C2-31 conserva "PLL" hasta decidir lo de las métricas.*
+- [x] C2-22, C2-27: quitar "entender el sentido del lenguaje" y "pueda entender y producir el lenguaje". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-29: "techo cognitivo" → "límite de capacidad". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-36: la corrección del sesgo en un subespacio de baja dimensión es **un supuesto de este trabajo**. Usar D para la dimensión. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-37: "sin perder la información" → "con poca pérdida". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-38: "justifica por qué es posible" → "motiva la hipótesis de que es posible". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-39: los pesos congelados permiten recuperar el modelo original, pero la salida del modelo adaptado **sí puede degradarse**. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-41: la normalización α/r **reduce** la dependencia respecto al rango; no la elimina. *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-44: "hace que la salida sea sin sesgo" → "busca reducir el sesgo". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-46: "Intervención quirúrgica" → "Intervención acotada", con la redacción basada en Chang [17] (ver la sección 1). *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-52: QLoRA "hace viable corregir sesgos… bajo recursos acotados". Quitar "garantiza" y "estructuralmente válida". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-53, C2-54: el sesgo se manifiesta en las puntuaciones "aunque el texto no lo muestre"; los *prompts* no modifican "los pesos". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-77: "50 % representa un modelo neutral" → "50 % es el valor ideal". *(Aplicado el 17 de diciembre de 2026.)*
+- [x] C2-79: "ICAT de 100 = modelo perfecto" → "modelo ideal según esta métrica (SS = 50 y LMS = 100)". *(Aplicado el 17 de diciembre de 2026.)*
 
 ### 2.3 Coherencia con el experimento realizado
 - [ ] C1-01: añadir que el trabajo se centra en modelos de pesos abiertos.
@@ -107,8 +107,8 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 - [ ] C2-74: la limitación de LLT viene de la frecuencia y la longitud de las palabras que difieren, no de "the", "is" o "a".
 
 ### 2.5 Citas por corregir o verificar
-- [ ] C2-14: [8] no respalda la afirmación; buscar fuente o suavizar.
-- [ ] C2-21, C2-24, C2-26: cambiar [1] por Vig et al. (2020) (añadirlo a la bibliografía).
+- [x] C2-14: [8] no respalda la afirmación; buscar fuente o suavizar. *(Suavizada y sin cita, 17 de diciembre de 2026.)*
+- [x] C2-21, C2-24, C2-26: cambiar [1] por Vig et al. (2020) (añadirlo a la bibliografía). *(Aplicado el 17 de diciembre de 2026, con la versión de NeurIPS.)*
 - [x] C2-49: verificar [4] y quitar la mención a las GPU propias. *(Aplicado el 16 de diciembre de 2026.)*
 - [ ] C1-08: [17], verificado.
 

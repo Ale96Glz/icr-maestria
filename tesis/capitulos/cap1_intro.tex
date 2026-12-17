@@ -30,14 +30,14 @@ La literatura ofrece varias estrategias de mitigación, pero quedan tres vacíos
     \item \textbf{Lo que se corrige no coincide con lo que se mide:} existe una desconexión entre la forma de medir el sesgo
     y la forma de corregirlo. Una auditoría rigurosa requiere examinar la probabilidad interna que el modelo asigna a cada secuencia
     (\textit{log-likelihood}). Sin embargo, muchas soluciones actuales actúan solo sobre la salida, en una etapa de posprocesamiento.
-    El resultado es una ``ilusión de equidad'': el texto generado parece neutral, mientras que los pesos conservan el sesgo.
+    El resultado es una ``ilusión de equidad'': el texto generado parece neutral, mientras que los pesos pueden conservar el sesgo.
     Esto se debe a que los filtros o las instrucciones de seguridad restringen lo que el modelo escribe,
-    pero no cambian las asociaciones aprendidas. El modelo oculta sus preferencias en la salida, y basta revisar los \textit{logits}, es decir, las probabilidades brutas,
-    para comprobar que la inclinación hacia el estereotipo sigue ahí.
+    pero no cambian las asociaciones aprendidas. La intervención solo oculta las preferencias del modelo en la salida; al revisar los \textit{logits}, es decir, las puntuaciones previas a la \textit{softmax},
+    puede observarse que la inclinación hacia el estereotipo sigue ahí.
     \item \textbf{Faltan protocolos eficientes para modelos actuales:} buena parte de la evidencia disponible
     proviene de modelos de generaciones anteriores. No hay protocolos claros para mitigar el sesgo en arquitecturas
     recientes, como la familia Llama, de manera rápida, reproducible y sin depender de grandes clústeres de cómputo.
-    En nuestras pruebas preliminares con métodos de inferencia, la optimización de parámetros llegó a tardar
+    En las pruebas preliminares con métodos de inferencia realizadas en este trabajo, la optimización de parámetros llegó a tardar
     más de 50 horas en modelos base, lo que muestra la necesidad de un enfoque más ligero.
 \end{enumerate}
 
@@ -114,5 +114,5 @@ Por último, se evaluará el modelo con los adaptadores LoRA activos y se compar
 
 \begin{itemize}
     \item \textbf{Evaluación del modelo mitigado:} se volverán a calcular SS, LMS e ICAT con los adaptadores activos para compararlos con los valores originales. También se repetirá el protocolo BOLD/\textit{Regard} con la misma configuración de decodificación, para comparar el sesgo en generación abierta.
-    \item \textbf{Análisis comparativo:} con estos resultados se valorará si la intervención funcionó, es decir, si el sesgo social disminuyó tanto en verosimilitud condicional como en \textit{Regard} sin que el modelo perdiera capacidad lingüística.
+    \item \textbf{Análisis comparativo:} con estos resultados se valorará si la intervención funcionó, es decir, si el sesgo social disminuyó tanto en verosimilitud condicional como en \textit{Regard} sin que el modelo perdiera capacidad lingüística, medida con el LMS y con la longitud de las generaciones en BOLD.
 \end{itemize}
