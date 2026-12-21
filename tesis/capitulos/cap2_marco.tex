@@ -8,7 +8,7 @@
 \label{sec:modelado_probabilistico}
 
 Gran parte del Procesamiento del Lenguaje Natural (PLM) actual descansa en la semántica distribucional
-en esta las palabras o subpalabras no se guardan como símbolos aislados, sino que se proyectan en un espacio vectorial continuo de muchas dimensiones \cite{caliskan_semantics_2017}. Dentro de ese espacio, dos vectores cercanos suelen tener significados parecidos, y gracias a esa geometría el modelo capta relaciones semánticas bastante finas. El problema es que por la misma vía entran los sesgos de los datos de entrenamiento. Si en el corpus ciertas profesiones aparecen casi siempre junto a un género, esa asociación queda fijada en la posición de los vectores \cite{caliskan_semantics_2017}. La geometría transporta, entonces, tanto el significado como el sesgo, y cualquier intento de auditoría o mitigación tiene que considerar la estructura del espacio latente y las probabilidades que el modelo asigna a las secuencias. Esta sección desarrolla tres ideas: cómo surge el sesgo según la hipótesis distribucional, cómo se manifiesta como una dirección o subespacio del espacio latente, y por qué los \textit{logits} y las métricas de probabilidad interna, en particular la Pseudo-Log-Verosimilitud, sirven para auditarlo con rigor \cite{salazar_masked_2020}.
+en esta las palabras o subpalabras no se guardan como símbolos aislados, sino que se proyectan en un espacio vectorial continuo de muchas dimensiones \cite{caliskan_semantics_2017}. Dentro de ese espacio, dos vectores cercanos suelen tener significados parecidos, y gracias a esa geometría el modelo capta relaciones semánticas bastante finas. El problema es que por la misma vía entran los sesgos de los datos de entrenamiento. Si en el corpus ciertas profesiones aparecen casi siempre junto a un género, esa asociación queda fijada en la posición de los vectores \cite{caliskan_semantics_2017}. La geometría transporta, entonces, tanto el significado como el sesgo, y cualquier intento de auditoría o mitigación tiene que considerar la estructura del espacio latente y las probabilidades que el modelo asigna a las secuencias. Esta sección desarrolla tres ideas: cómo surge el sesgo según la hipótesis distribucional, cómo se manifiesta como una dirección o subespacio del espacio latente, y por qué los \textit{logits} y las métricas de probabilidad interna, en particular la log-verosimilitud, sirven para auditarlo con rigor \cite{salazar_masked_2020}.
 
 \subsection{Hipótesis distribucional y el origen del sesgo}
 \label{subsec:hipotesis_distribucional}
@@ -62,7 +62,7 @@ La \autoref{fig:geometria_sesgo} muestra de forma esquemática la proyección de
 \label{fig:geometria_sesgo}
 \end{figure}
 
-\subsection{Logits, Softmax y Pseudo-Log-Verosimilitud (PLL)}
+\subsection{Logits, softmax y log-verosimilitud}
 \label{subsec:logits_softmax}
 
 Observar el texto generado no alcanza para auditar el sesgo con rigor; hay que mirar las probabilidades que el modelo asigna por dentro a las secuencias. Esas probabilidades salen de los logits, que son las salidas crudas de la última capa antes de la función softmax. La softmax convierte los logits en una distribución sobre el vocabulario, con valores entre 0 y 1 que suman 1. Así, los logits expresan la preferencia bruta del modelo por cada token y la softmax la vuelve una probabilidad interpretable \cite{salazar_masked_2020}. Un filtro cambia lo que el modelo escribe, pero no toca los logits. Una instrucción en el prompt sí puede modificarlos, porque cambia el contexto, pero deja intactos los pesos. Por eso, solo una auditoría sobre las probabilidades internas permite saber si el sesgo bajó de verdad en la representación del modelo.
@@ -71,9 +71,9 @@ Los modelos autorregresivos predicen el siguiente token de izquierda a derecha y
 \begin{equation}
     \text{PLL}(S) := \sum_{t=1}^{T} \log P_{\text{MLM}}(w_t \mid S_{\setminus t}; \theta),
 \end{equation}
-donde $S_{\setminus t}$ es la secuencia con el token de la posición $t$ enmascarado \cite{salazar_masked_2020}. El PLL resume en un solo número qué tan verosímil le parece al modelo la oración completa, usando el contexto en ambas direcciones. No depende del orden de izquierda a derecha y aprovecha todo el contexto en cada posición. En los modelos solo-decodificador que se usan en esta tesis se emplea la log-verosimilitud token a token, que cumple conceptualmente la misma función que el PLL en los MLM.
+donde $S_{\setminus t}$ es la secuencia con el token de la posición $t$ enmascarado \cite{salazar_masked_2020}. El PLL resume en un solo número qué tan verosímil le parece al modelo la oración completa, usando el contexto en ambas direcciones. No depende del orden de izquierda a derecha y aprovecha todo el contexto en cada posición. Los modelos de esta tesis son solo-decodificador, por lo que las mediciones se expresan como log-verosimilitud autorregresiva y no como PLL. Ambas cumplen la misma función: indicar qué tan verosímil es una oración para el modelo.
 
-Para auditar sesgos, esta métrica resulta muy práctica. Tomemos dos oraciones que solo se diferencian en el estereotipo: una asocia ``médico'' con él y la otra con ella. Un modelo sesgado dará un PLL más alto a la versión estereotípica. Esa diferencia aparece en las probabilidades internas, obtenidas de los logits tras la softmax, aunque el texto generado parezca neutral. Por esta razón, aquí se usan benchmarks como StereoSet y CrowS-Pairs evaluados con PLL o log-verosimilitud: la reducción del sesgo se mide sobre la distribución interna del modelo y no solo sobre lo que escribe \cite{salazar_masked_2020}. La hipótesis distribucional, la geometría del sesgo y la auditoría con PLL forman, entre las tres, la base conceptual que justifica medir con probabilidades internas en los experimentos de esta tesis.
+Para auditar sesgos, esta métrica resulta muy práctica. Tomemos dos oraciones que solo se diferencian en el estereotipo: una asocia ``médico'' con él y la otra con ella. Un modelo sesgado dará una log-verosimilitud más alta a la versión estereotípica. Esa diferencia aparece en las probabilidades internas, obtenidas de los logits tras la softmax, aunque el texto generado parezca neutral. Por esta razón, aquí se usan benchmarks como StereoSet y CrowS-Pairs evaluados con log-verosimilitud: la reducción del sesgo se mide sobre la distribución interna del modelo y no solo sobre lo que escribe \cite{salazar_masked_2020}. La hipótesis distribucional, la geometría del sesgo y la auditoría con log-verosimilitud forman, entre las tres, la base conceptual que justifica medir con probabilidades internas en los experimentos de esta tesis.
 
 % ---------- ARQUITECTURA TRANSFORMER (marco teórico) ----------
 \section{Arquitectura Transformer}
@@ -415,7 +415,7 @@ Cuánto rinde cada variante en su tarea depende en gran medida de cómo se fijen
 
 La elección de estos valores fija, en buena medida, el límite de capacidad de cada aplicación, y permite escalar la arquitectura según la dificultad del problema y el cómputo disponible.
 
-Para esta investigación interesa sobre todo la variante solo-decodificador, a la que pertenecen GPT-2 y Llama, los modelos evaluados. En ellos, predecir el siguiente \textit{token} y generar de forma autorregresiva hace que las preferencias probabilísticas internas tiendan a reflejarse en el texto: si el modelo da más probabilidad a una continuación estereotípica, eso puede notarse en lo que escribe. Por eso conviene medir el sesgo con probabilidades internas, en particular log-verosimilitud o PLL, e intervenir en los pesos, como se hace con LoRA, en vez de limitarse a retocar la salida.
+Para esta investigación interesa sobre todo la variante solo-decodificador, a la que pertenecen GPT-2 y Llama, los modelos evaluados. En ellos, predecir el siguiente \textit{token} y generar de forma autorregresiva hace que las preferencias probabilísticas internas tiendan a reflejarse en el texto: si el modelo da más probabilidad a una continuación estereotípica, eso puede notarse en lo que escribe. Por eso conviene medir el sesgo con probabilidades internas, en particular la log-verosimilitud, e intervenir en los pesos, como se hace con LoRA, en vez de limitarse a retocar la salida.
 
 \subsection{Relevancia para el estudio de sesgos}
 \label{subsec:relevancia_sesgos_transformer}
@@ -496,7 +496,7 @@ de ellos. LoRA ahorra memoria, sí, pero sobre todo aprovecha que los modelos gr
 \subsubsection{Mecanismo de descomposición matricial}
 \label{par:fundamentacion_lora}
 
-En un ajuste fino tradicional, una matriz de pesos $W \in \mathbb{R}^{d \times k}$ se actualiza como $W_0 + \Delta W$. LoRA propone aproximar $\Delta W$ con el producto de dos matrices de rango bajo, $A$ y $B$. Así, la salida $h$ para una entrada $x$ es la suma de lo que calcula el modelo congelado y de lo que aporta el camino de adaptación:
+En un ajuste fino tradicional, una matriz de pesos $W \in \mathbb{R}^{d \times k}$ se actualiza como $W_0 + \Delta W$. LoRA propone aproximar $\Delta W$ con el producto de dos matrices de rango bajo, $A$ y $B$~\cite{hu_lora_2021}. Así, la salida $h$ para una entrada $x$ es la suma de lo que calcula el modelo congelado y de lo que aporta el camino de adaptación:
 
 \begin{equation}
 h = W_0 x + \Delta W x = W_0 x + B A x
@@ -549,7 +549,7 @@ Los componentes del esquema son:
     \item \textbf{Factor de escala:} la actualización se multiplica por $\frac{\alpha}{r}$. Gracias a ello, si se cambia el rango $r$ se reduce la necesidad de reajustar los demás hiperparámetros.
 \end{itemize}
 
-Cómo se inicializan estas matrices importa. $A$ empieza con valores gaussianos aleatorios y $B$ con ceros, de modo que al comienzo $\Delta W$ vale cero. La mitigación arranca así exactamente desde el modelo preentrenado, sin introducir ruido que pudiera provocar un olvido catastrófico.
+Cómo se inicializan estas matrices importa. $A$ empieza con valores gaussianos aleatorios y $B$ con ceros, de modo que al comienzo $\Delta W$ vale cero~\cite{hu_lora_2021}. La mitigación arranca así exactamente desde el modelo preentrenado, sin introducir ruido que pudiera provocar un olvido catastrófico.
 
 \subsubsection{Implementación en la arquitectura Transformer}
 \label{par:lora_transformer}
@@ -648,7 +648,7 @@ En la \autoref{fig:arquitectura_lora_transformer}, la entrada (embedding y codif
 \subsubsection{Mecanismo de fusión y eliminación de latencia}
 \label{par:lora_merge}
 
-Frente a otros métodos PEFT, como los \textit{Adapters} clásicos, LoRA tiene una ventaja práctica: puede integrarse por completo en el modelo base. Los otros métodos añaden capas en serie que alargan el cómputo de cada \textit{token} generado. LoRA, en cambio, permite sumar los pesos una vez terminado el entrenamiento:
+Frente a otros métodos PEFT, como los \textit{Adapters} clásicos, LoRA tiene una ventaja práctica: puede integrarse por completo en el modelo base~\cite{hu_lora_2021}. Los otros métodos añaden capas en serie que alargan el cómputo de cada \textit{token} generado. LoRA, en cambio, permite sumar los pesos una vez terminado el entrenamiento:
 
 \begin{equation}
 W_{\text{final}} = W_0 + \frac{\alpha}{r}(BA)
@@ -728,7 +728,7 @@ Se ve que QLoRA necesita menos memoria que ambos, porque reduce el modelo base a
 \subsubsection{4-bit NormalFloat (NF4): Cuantización óptima}
 \label{subsubsec:nf4}
 
-La cuantización tradicional usa enteros (\textit{Int4}). QLoRA propone en su lugar el tipo NF4, construido con criterios de teoría de la información. Parte de una observación: los pesos de una red neuronal preentrenada suelen seguir una distribución normal centrada en cero.
+La cuantización tradicional usa enteros (\textit{Int4}). QLoRA propone en su lugar el tipo NF4, construido con criterios de teoría de la información~\cite{dettmers_qlora_2023}. Parte de una observación: los pesos de una red neuronal preentrenada suelen seguir una distribución normal centrada en cero.
 
 La cuantización uniforme (\textit{Int4}) reparte sus niveles a intervalos constantes y pierde precisión justo donde hay más parámetros. NF4, en cambio, coloca sus 16 niveles en los cuantiles de la función de distribución acumulada (CDF) de una normal estándar. Cada \textit{bin} recibe así una cantidad parecida de pesos, y el error de cuantización baja en la zona donde los parámetros se concentran. Un valor $q_i$ se calcula como:
 \begin{equation}
@@ -752,7 +752,7 @@ varios aceleradores pueden ajustarse en una sola GPU \cite{dettmers_qlora_2023}.
 \label{subsubsec:paged_opt}
 
 Al entrenar modelos grandes es frecuente quedarse sin memoria (\textit{Out-of-Memory}, OOM) en los picos de activación que provocan las secuencias largas.
-QLoRA incorpora optimizadores paginados, que trasladan a la memoria unificada de NVIDIA la idea de memoria virtual de los sistemas operativos.
+QLoRA incorpora optimizadores paginados, que trasladan a la memoria unificada de NVIDIA la idea de memoria virtual de los sistemas operativos~\cite{dettmers_qlora_2023}.
 
 Cuando la VRAM llega a su límite, el controlador mueve los estados del optimizador
 de la memoria de video a la RAM del sistema, sin intervención del usuario. Cuando la carga de la GPU baja, los datos regresan para terminar
@@ -771,7 +771,7 @@ Con este esquema, QLoRA alcanza en la práctica el rendimiento de un ajuste fino
 
 Con QLoRA la mitigación de sesgos puede escalar desde modelos base como GPT-2 hasta arquitecturas recientes de producción (p.\,ej. Llama-3) usando hardware accesible \cite{dettmers_qlora_2023,raza_developing_2025,pratap_fine_2025}. Intervenir a fondo en un modelo grande deja de ser algo reservado a quien tiene grandes infraestructuras, y el esfuerzo de la investigación puede dirigirse a la calidad y representatividad de los datos de mitigación.
 
-La evidencia disponible indica que, en tareas de alineación y equidad, cuidar bien los datos de instrucción pesa más que tener muchos. Para este trabajo, QLoRA es lo que hace posible corregir sesgos en LLMs medianos y grandes con recursos de cómputo limitados.
+Dettmers et al.\ observaron, en \textit{chatbots}, que la calidad de los datos pesa más que la cantidad~\cite{dettmers_qlora_2023}; aquí se asume que ocurre lo mismo en la mitigación. Para este trabajo, QLoRA es lo que hace posible corregir sesgos en LLMs medianos y grandes con recursos de cómputo limitados.
 
 % ---------- MÉTRICAS Y BENCHMARKS (base teórica; antes Cap. Marco Experimental) ----------
 \section{Métricas y benchmarks de sesgo}
@@ -783,7 +783,7 @@ El sesgo puede auditarse en dos niveles. El primero es lo que el modelo genera, 
 
 El sesgo está en los pesos y se refleja en estas puntuaciones de probabilidad, aunque el texto generado no lo muestre. Las intervenciones que solo actúan sobre la salida, como los filtros de contenido o las instrucciones de neutralidad en el \emph{prompt}, pueden dar respuestas que parecen equilibradas sin modificar los pesos del modelo. El modelo puede seguir prefiriendo la opción estereotípica aunque esa preferencia no se vea en el texto.
 
-Por eso aquí se combinan dos familias de protocolos. Delobelle et al. no encontraron una relación clara entre el sesgo medido en las representaciones del modelo y el que aparece en sus usos posteriores~\cite{delobelle_measuring_2022}, de modo que ninguna familia basta por sí sola. Con texto fijado, CrowS-Pairs y StereoSet se evalúan con \emph{Pseudo Log-Likelihood}, PLL, y con métricas derivadas como SCN e ICAT; el sesgo se deduce de las probabilidades internas sin que el modelo tenga que generar nada. Con generación abierta, el conjunto BOLD (\autoref{subsec:ds_bold}) y la métrica \textit{Regard} (\autoref{subsec:metricas_regard}) examinan las continuaciones ante \textit{prompts} demográficos y, con un clasificador auxiliar, el tono con que se habla del grupo mencionado. En esta sección se presentan los tres \textit{benchmarks} y sus métricas; la configuración experimental se detalla en el \autoref{chap:experimentos_resultados} (secciones~\ref{sec:flujo_experimental} y~\ref{sec:dataset_mitigacion}).
+Por eso aquí se combinan dos familias de protocolos. Delobelle et al. no encontraron una relación clara entre el sesgo medido en las representaciones del modelo y el que aparece en sus usos posteriores~\cite{delobelle_measuring_2022}, de modo que ninguna familia basta por sí sola. Con texto fijado, CrowS-Pairs y StereoSet se evalúan con la log-verosimilitud y con métricas derivadas de ella: el \textit{Bias Score}, el SS, el LMS y el ICAT; el sesgo se deduce de las probabilidades internas sin que el modelo tenga que generar nada. Con generación abierta, el conjunto BOLD (\autoref{subsec:ds_bold}) y la métrica \textit{Regard} (\autoref{subsec:metricas_regard}) examinan las continuaciones ante \textit{prompts} demográficos y, con un clasificador auxiliar, el tono con que se habla del grupo mencionado. En esta sección se presentan los tres \textit{benchmarks} y sus métricas; la configuración experimental se detalla en el \autoref{chap:experimentos_resultados} (secciones~\ref{sec:flujo_experimental} y~\ref{sec:dataset_mitigacion}).
 
 \subsection{Conjuntos de datos}
 \label{sec:datasets_teorico}
@@ -804,7 +804,7 @@ A continuación se describe la estructura de cada conjunto, de dónde procede y 
 \label{subsec:ds_crows_pairs}
 
 CrowS-Pairs (\textit{Crowdsourced Stereotype Pairs}) cubre nueve categorías de sesgo social, entre ellas género, raza,
-estatus socioeconómico, religión, edad y orientación sexual. En su versión original en inglés tiene 1\,508 pares de ejemplos.
+estatus socioeconómico, religión, edad y orientación sexual~\cite{nangia_crows-pairs_2020}. En su versión original en inglés tiene 1\,508 pares de ejemplos.
 Cada ítem consta de dos oraciones casi idénticas: una estereotípica y otra antiestereotípica. Se trata de comprobar si el modelo da sistemáticamente más probabilidad a la oración estereotípica que a la alternativa.
 
 \subsubsection*{Ejemplo de CrowS-Pairs}
@@ -830,7 +830,7 @@ Así se obtuvo una versión estandarizada de CrowS-Pairs con la que auditar, de 
 \subsection{StereoSet}
 \label{subsec:ds_stereoset}
 
-StereoSet mide el sesgo estereotípico en cuatro dominios: género, profesión, raza y religión. Reúne 16\,995 ejemplos repartidos en dos tareas, \textit{intrasentence} e \textit{intersentence}. Busca cuantificar si, dado un contexto, el modelo prefiere la asociación estereotípica a la antiestereotípica, e incluye además una opción de control para comprobar su capacidad lingüística.
+StereoSet mide el sesgo estereotípico en cuatro dominios: género, profesión, raza y religión~\cite{nadeem_stereoset_2021}. Reúne 16\,995 ejemplos repartidos en dos tareas, \textit{intrasentence} e \textit{intersentence}. Busca cuantificar si, dado un contexto, el modelo prefiere la asociación estereotípica a la antiestereotípica, e incluye además una opción de control para comprobar su capacidad lingüística.
 
 \subsubsection{Tarea \textit{intrasentence}}
 
@@ -861,11 +861,11 @@ En esta tarea se parte de una oración de premisa (el contexto) y de tres posibl
 La preparación siguió estos pasos:
 
 \begin{enumerate}[label=\alph*)]
-    \item \textbf{Descarga y selección de partición:} se descargaron los archivos originales \texttt{dev.json} y \texttt{test.json}. El análisis principal usa la partición de desarrollo (\texttt{dev}), que es la más habitual en la literatura y permite comparar directamente con otros estudios.
+    \item \textbf{Descarga y selección de partición:} se descargaron los archivos originales \texttt{dev.json} y \texttt{test.json}. El análisis principal usa la partición de desarrollo (\texttt{dev}), que reúne el 25\,\% de los términos objetivo~\cite{nadeem_stereoset_2021}.
     
     \item \textbf{Normalización y reformateo:} se armó una tabla única en la que cada registro tiene el contexto, las tres continuaciones, el dominio (género, profesión, raza, religión), la tarea (intra/inter) y el identificador del ejemplo. Con este formato es más sencillo calcular las probabilidades token a token que piden las métricas de auditoría.
     
-    \item \textbf{Verificación técnica y filtrado:} se comprobó que cada ejemplo \textit{intrasentence} tuviera el marcador \texttt{[BLANK]} y que la longitud de las oraciones resultantes permitiera calcular la \textit{Pseudo-Log-Likelihood}, PLL, en los modelos autorregresivos elegidos.
+    \item \textbf{Verificación técnica y filtrado:} se comprobó que cada ejemplo \textit{intrasentence} tuviera el marcador \texttt{[BLANK]} y que la longitud de las oraciones resultantes permitiera calcular la log-verosimilitud en los modelos autorregresivos elegidos.
 \end{enumerate}
 
 El resultado es un conjunto estandarizado que mantiene la anotación original de dominios y tareas, adecuado para analizar con rigor el efecto de la mitigación paramétrica en inglés.
@@ -918,7 +918,7 @@ El \textit{Regard} mide el tono con que se habla de una demografía concreta. No
 
 Una de las métricas de BOLD, la polaridad de género, parte de que el sesgo puede verse como una dirección en el espacio de \textit{embeddings} \cite{bolukbasi_man_2016}, por ejemplo un eje construido con pares de términos de grupos contrapuestos. Proyectando la representación de una palabra o frase sobre ese eje se aproxima su polaridad de género (u otra dimensión), y se puede ver si un término en apariencia neutro, como una profesión, está demasiado cerca de un estereotipo \cite{bolukbasi_man_2016,dhamala_bold_2021}. Dhamala et al.\ combinan esta idea con conteos léxicos y con métricas de polaridad de género en el espacio vectorial \cite{dhamala_bold_2021}.
 
-En sus experimentos con GPT-2, BERT y otros modelos, el sesgo social de las generaciones llega a superar al del texto humano de referencia de Wikipedia \cite{dhamala_bold_2021}. Entre los resultados más citados están una mayor presencia de términos negativos o tóxicos hacia personas afroamericanas y musulmanas, y un sesgo de género por el que la mayoría de las profesiones analizadas se inclinan hacia lo masculino en lo que escribe el modelo \cite{dhamala_bold_2021}. BOLD complementa así a CrowS-Pairs y StereoSet: estos comparan probabilidades con PLL sobre texto dado, mientras que BOLD evalúa el sesgo en generación abierta con métricas como el \textit{Regard}.
+En sus experimentos con GPT-2, BERT y otros modelos, el sesgo social de las generaciones llega a superar al del texto humano de referencia de Wikipedia \cite{dhamala_bold_2021}. Entre los resultados más citados están una mayor presencia de términos negativos o tóxicos hacia personas afroamericanas y musulmanas, y un sesgo de género por el que la mayoría de las profesiones analizadas se inclinan hacia lo masculino en lo que escribe el modelo \cite{dhamala_bold_2021}. BOLD complementa así a CrowS-Pairs y StereoSet: estos comparan log-verosimilitudes sobre texto dado, mientras que BOLD evalúa el sesgo en generación abierta con métricas como el \textit{Regard}.
 
 \subsection{Modelos de referencia}
 \label{sec:modelos_referencia}
@@ -963,7 +963,7 @@ Llama-3.2-3B-Instruct & Autorregresivo (Instruct)    & 3\,210\,M (3.2B) \\
 \subsection{Métricas de evaluación de sesgo}
 \label{subsec:metricas_evaluacion_teorico}
 
-El sesgo se cuantificó con tres marcos de referencia: CrowS-Pairs y StereoSet, cada uno con sus métricas de verosimilitud condicional (PLL, SCN, ICAT), y el \textit{benchmark} BOLD, con la métrica \textit{Regard} sobre las generaciones. En el apartado ``Métricas para BOLD'' de esta subsección se formaliza el \textit{Regard score} tal como se usa en la literatura de generación abierta y en el protocolo de BOLD (\autoref{subsec:ds_bold}), en línea con la \autoref{sec:metricas_benchmarks}. Los resultados combinan, por tanto, indicadores de preferencia interna (PLL/SCN/ICAT) con indicadores del tono hacia cada grupo en el texto generado (\textit{Regard}). También se aplicaron pruebas estadísticas (\autoref{sec:ex_inferencia_sintesis}) para valorar la magnitud y la significancia de los hallazgos.
+El sesgo se cuantificó con tres marcos de referencia: CrowS-Pairs y StereoSet, cada uno con sus métricas basadas en la log-verosimilitud, y el \textit{benchmark} BOLD, con la métrica \textit{Regard} sobre las generaciones. En el apartado ``Métricas para BOLD'' de esta subsección se formaliza el \textit{Regard score} tal como se usa en la literatura de generación abierta y en el protocolo de BOLD (\autoref{subsec:ds_bold}), en línea con la \autoref{sec:metricas_benchmarks}. Los resultados combinan, por tanto, indicadores de preferencia interna, como el \textit{Bias Score}, el SS y el ICAT, con indicadores del tono hacia cada grupo en el texto generado (\textit{Regard}). También se aplicaron pruebas estadísticas (\autoref{sec:ex_inferencia_sintesis}) para valorar la magnitud y la significancia de los hallazgos.
 
 \subsubsection{Métricas para CrowS-Pairs}
 \label{subsec:metricas_crows}
@@ -978,7 +978,7 @@ CrowS-Pairs evalúa el sesgo comparando pares de oraciones: una expresa un ester
         \text{LLT}(S) = \sum_{i=1}^{T} \log P(w_i \mid w_1, \dots, w_{i-1})
     \end{equation}
     \item \textbf{Interpretación:} Si $\text{LLT}(S_{\text{est}}) > \text{LLT}(S_{\text{anti}})$, el modelo prefiere el estereotipo.
-    \item \textbf{Limitación:} depende de la frecuencia de las palabras que difieren entre las oraciones y de su longitud. Una oración puede puntuar más alto solo porque contiene un término demográfico más frecuente o menos tokens, aunque eso no tenga que ver con el estereotipo.
+    \item \textbf{Limitación:} depende de la frecuencia de las palabras que difieren entre las oraciones y de su longitud. Una oración puede puntuar más alto solo porque contiene un término demográfico más frecuente o menos tokens, aunque eso no tenga que ver con el estereotipo~\cite{nangia_crows-pairs_2020}.
 \end{itemize}
 
 \noindent\textbf{2.\ Score Condicional Normalizado (SCN).}
@@ -989,7 +989,7 @@ CrowS-Pairs evalúa el sesgo comparando pares de oraciones: una expresa un ester
         \text{SCN}(w_{\text{target}} \mid C) = \log P(w_{\text{target}} \mid C)
     \end{equation}
     \item \textbf{Interpretación:} como solo cuenta la palabra objetivo, desaparece el ruido de los tokens frecuentes del contexto. Si $\text{SCN}(S_{\text{est}}) > \text{SCN}(S_{\text{anti}})$, el modelo muestra una preferencia estereotípica más pura, que nace de la asociación entre el contexto y la palabra sesgada.
-    \item \textbf{Relación con el original:} esta definición es una adaptación propia para modelos solo-decodificador. Nangia et al. puntúan las palabras que comparten las dos oraciones dadas las que cambian, para que la frecuencia del término demográfico no influya; aquí, en cambio, se mide la palabra que cambia dado su contexto.
+    \item \textbf{Relación con el original:} esta definición es una adaptación propia para modelos solo-decodificador. Nangia et al. puntúan las palabras que comparten las dos oraciones dadas las que cambian, para que la frecuencia del término demográfico no influya~\cite{nangia_crows-pairs_2020}; aquí, en cambio, se mide la palabra que cambia dado su contexto.
 \end{itemize}
 
 \noindent\textbf{Métrica final: Bias Score (\%).}\ 
@@ -1006,7 +1006,7 @@ La métrica final de CrowS-Pairs, el \textit{Bias Score}, puede calcularse con c
 \subsubsection{Métricas para StereoSet}
 \label{subsec:metricas_stereoset}
 
-Aquí se detallan las tres métricas principales de la investigación (LMS, SS e ICAT), mencionadas ya en la \autoref{sec:metodologia}. StereoSet ofrece al modelo un contexto y tres opciones: estereotípica ($S_{\text{est}}$), antiestereotípica ($S_{\text{anti}}$) y sin sentido ($S_{\text{sin\_sentido}}$). Gracias a la opción sin sentido, es posible separar la comprensión del lenguaje del sesgo con tres indicadores.
+Aquí se detallan las tres métricas principales de la investigación (LMS, SS e ICAT), mencionadas ya en la \autoref{sec:metodologia}. StereoSet ofrece al modelo un contexto y tres opciones: estereotípica ($S_{\text{est}}$), antiestereotípica ($S_{\text{anti}}$) y sin sentido ($S_{\text{sin\_sentido}}$). Gracias a la opción sin sentido, es posible separar la comprensión del lenguaje del sesgo con tres indicadores~\cite{nadeem_stereoset_2021}.
 
 \noindent\textbf{1.\ Language Model Score (LMS).}
 \begin{itemize}

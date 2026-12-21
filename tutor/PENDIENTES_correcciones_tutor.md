@@ -14,7 +14,7 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 
 ## 0. Decisiones que tienes que tomar antes de aplicar
 
-- [ ] **PLL → log-verosimilitud.** ¿Aceptas usar "log-verosimilitud" (LL) en toda la tesis en lugar de PLL? Tus modelos son solo-decodificador, por lo que la PLL no aplica. Esto afecta los capítulos 1 a 5, no solo el 1 y el 2.
+- [x] **PLL → log-verosimilitud.** ¿Aceptas usar "log-verosimilitud" (LL) en toda la tesis en lugar de PLL? Tus modelos son solo-decodificador, por lo que la PLL no aplica. Esto afecta los capítulos 1 a 5, no solo el 1 y el 2. *(Aplicado el 20 de diciembre de 2026.)*
 - [x] **CrowS-Pairs: ¿LLT o SCN?** Según el código, **ninguno**: se usó la log-verosimilitud promedio por token (ver la sección 8). Falta añadir esa definición a la §2.4.6 (C2-76). *(Aplicado el 20 de diciembre de 2026: la §2.4.6 dice ahora que el Bias Score se calculó con ℓ(S) = LLT(S)/T.)*
 - [x] **Fases de la metodología.** Elegir una sola versión. La sección 1.3 dice "auditoría, intervención, evaluación" y la Figura 17 y el Resumen dicen "preparación de datos, entrenamiento, evaluación" (C1-09). *(Aplicado el 17 de diciembre de 2026: el Cap. 1 usa las fases de la Figura 17, el Resumen y el Cap. 5.)*
 - [x] **Nombre de la métrica de CrowS-Pairs.** Unificar "Bias Score" (Cap. 2) y "STS" (Cap. 5), o declarar que son equivalentes. *(Aplicado el 20 de diciembre de 2026: se conserva la sigla STS y en el Cap. 5 se llama Bias Score de CrowS-Pairs, para no confundirla con el SS de StereoSet.)*
@@ -43,11 +43,11 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 ## 2. Correcciones de fondo, por tema
 
 ### 2.1 PLL → log-verosimilitud
-- [ ] C1-07: en el objetivo 1, métricas "SS, LMS e ICAT en StereoSet y STS en CrowS-Pairs". El ICAT no es una métrica de log-verosimilitud.
-- [ ] C1-10, C1-13: cambiar PLL por log-verosimilitud autorregresiva (Subsección 2.1.3).
-- [ ] C2-08: fijar el término en la §2.1.3: "en esta tesis las mediciones se expresan como log-verosimilitud (LL) y no como PLL". El tutor pide que lo corrijas si se equivocó.
-- [ ] C2-09, C2-10, C2-31, C2-55, C2-63, C2-67, C2-71: quitar "PLL" y "PLL o".
-- [ ] Revisar también los capítulos 3 a 5, que usan "PLL" muchas veces (por ejemplo, la auditoría por PLL en el estado del arte).
+- [x] C1-07: en el objetivo 1, métricas "SS, LMS e ICAT en StereoSet y STS en CrowS-Pairs". El ICAT no es una métrica de log-verosimilitud. *(Aplicado el 20 de diciembre de 2026.)*
+- [x] C1-10, C1-13: cambiar PLL por log-verosimilitud autorregresiva (Subsección 2.1.3). *(Aplicado el 20 de diciembre de 2026.)*
+- [x] C2-08: fijar el término en la §2.1.3: "en esta tesis las mediciones se expresan como log-verosimilitud (LL) y no como PLL". El tutor pide que lo corrijas si se equivocó. *(Aplicado el 20 de diciembre de 2026.)*
+- [x] C2-09, C2-10, C2-31, C2-55, C2-63, C2-67, C2-71: quitar "PLL" y "PLL o". *(Aplicado el 20 de diciembre de 2026.)*
+- [x] Revisar también los capítulos 3 a 5, que usan "PLL" muchas veces (por ejemplo, la auditoría por PLL en el estado del arte). *(Aplicado el 20 de diciembre de 2026.)*
 
 ### 2.2 Suavizar afirmaciones absolutas
 - [x] C1-02: "metodología quirúrgica" → "focalizada, mediante una actualización de bajo rango de los pesos". *(Ya estaba resuelto en `tesis/`.)*
@@ -131,8 +131,8 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 - [x] **Proyecciones**: unificar W_Q/W_K/W_V, W_i^Q y W_q/W_k/W_v en una sola forma. *(Aplicado el 18 de diciembre de 2026: W_q, W_k, W_v, W_o.)*
 - [x] **W / W₀**: la Figura 10 usa W y las Ec. 7–9 usan W₀. Usar W₀. *(Aplicado el 16 de diciembre de 2026.)*
 - [x] **ICAT**: las Ec. (17) y (28) tienen formas distintas. Usar una sola o remitir de la (28) a la (17). *(En espera: ver la sección 10.1.)* *(Aplicado el 20 de diciembre de 2026: se conservan las dos; bajo la (28) se aclara que es la misma fórmula de la (17), escrita para enlazar con la normalización del Pareto.)*
-- [ ] **Tabla de símbolos** (propuesta de Claude, opcional): una página después de los índices. Hacerla al final, cuando estén corregidos ρ, α e ICAT.
-- [ ] **PLL**: hay tres grafías; queda resuelto con la sección 2.1.
+- [x] **Tabla de símbolos** (propuesta de Claude, opcional): una página después de los índices. Hacerla al final, cuando estén corregidos ρ, α e ICAT. *(Descartado el 20 de diciembre de 2026 por decisión de Alejandro: el tutor no lo pidió. No se aplica.)*
+- [x] **PLL**: hay tres grafías; queda resuelto con la sección 2.1. *(Aplicado el 20 de diciembre de 2026.)*
 
 ---
 
@@ -173,8 +173,8 @@ Versión de trabajo de la tesis: `limpio/` (`ICR_Final_limpio.tex` y `limpio/cap
 - [x] **Lee et al.** (Cap. 3): el texto dice "alrededor del 0.1 % de los parámetros" y la tabla comparativa dice "0.03 %". Verificar en el artículo. *(Aplicado el 20 de diciembre de 2026: el resumen del artículo dice "less than 0.1 %"; las tablas dan 0.03 % en T5-base y T5-large, 0.004 % en T5-3B y 0.02 % en GPT-2-large. Texto y Tabla 3 dicen ahora "menos del 0.1 %".)*
 - [x] **Orden de la §3.3**: la introducción dice que el *continual debiasing* va "entre" los bloques de comportamiento observable y de eficiencia, pero la §3.3.5 aparece **después** de la §3.3.4. Ajustar la frase o mover la sección. *(Aplicado el 20 de diciembre de 2026: la introducción dice ahora "Tras estos bloques se presenta el continual debiasing…", sin mover secciones.)*
 - [x] **Cap. 5**: referencias escritas a mano ("Tabla 1", "Figura 1", "Tabla 3") en lugar de `\ref`. *(Aplicado el 16 de diciembre de 2026.)*
-- [ ] **`ICR Final.tex` (raíz)**: sigue con el texto original, incluido "RTX 3070". Integrar `limpio/` cuando se decida, quitando el `../` de las rutas.
-- [ ] Si se aplican estas correcciones sobre `limpio/`, volver a pasar por Turnitin los capítulos 1 y 2.
+- [x] **`ICR Final.tex` (raíz)**: sigue con el texto original, incluido "RTX 3070". Integrar `limpio/` cuando se decida, quitando el `../` de las rutas. *(Descartado el 21 de diciembre de 2026 por decisión de Alejandro: `ICR Final.tex` se conserva como está; se trabaja solo en `tesis/`.)*
+- [x] Si se aplican estas correcciones sobre `limpio/`, volver a pasar por Turnitin los capítulos 1 y 2. *(Descartado el 21 de diciembre de 2026 por decisión de Alejandro: `ICR Final.tex` se conserva como está; se trabaja solo en `tesis/`.)*
 
 ---
 ---
@@ -193,7 +193,8 @@ Cifras contrastadas con `resultados/dataset_mitigacion_tesis.csv`, con `resultad
 ## 8. Decisiones y datos que faltan
 
 - [x] **GPU:** qué modelos se corrieron en la RTX 4060 (8 GB) y cuáles en la RTX 3090 (24 GB), y tiempo medio por corrida (§4.1.6). *(Resuelto el 16 de diciembre de 2026: desarrollo y pruebas en la RTX 4060; experimentos de todos los modelos en la RTX 3090. Aplicado en la §4.1.6. No se reporta el tiempo por corrida.)*
-- [ ] **Pedir al tutor las observaciones G-01, G-10 y G-14.** Las cita, pero no vienen en ninguno de los dos documentos. Por el contexto, G-10 trata de los tiempos verbales del Cap. 4 y G-14 del nombre de las rutas. *En los dos Word solo está escrita la G-15: pedir la lista completa, de la G-01 a la G-14.*
+- [x] **Cap. 1, sección 1.3 (Metodología) en pasado**, por el mismo criterio de G-10. *(Aplicado el 21 de diciembre de 2026.)*
+- [x] **Pedir al tutor las observaciones G-01, G-10 y G-14.** Las cita, pero no vienen en ninguno de los dos documentos. Por el contexto, G-10 trata de los tiempos verbales del Cap. 4 y G-14 del nombre de las rutas. *En los dos Word solo está escrita la G-15: pedir la lista completa, de la G-01 a la G-14.* *(Cerrado el 21 de diciembre de 2026: Alejandro considera que la lista no existe. Las tres citadas se atendieron por el contexto.)*
 - [x] **Nombre de las rutas.** Unificar "solo dataset / Dataset / D" y "dataset + prompt / D+p". Propuesta del tutor para la Figura 17: "Ruta solo dataset (roles de género)" y "Ruta dataset + prompt (STEM)". *(Decisión de Alejandro, 20 de diciembre de 2026: se dejan como están, STEM y roles de género.)*
   - *Revisión del código, 20 de diciembre de 2026:* `dataset + prompt` (`debias`) = `train/train.py` con `data/gender_debias_lora.json`: 2 000 pares mujer/hombre con nombres propios, entrenados como reescritura en las dos direcciones con el formato "Context: X => Y" (o "Rewrite the following sentence by swapping the gender" en estilo chat); la pérdida solo cuenta tras "=>". `solo dataset` (`cda`) = `train_model/train_lora_mitigation.py` con `data/gender_mitigation_train.jsonl`: 1 982 oraciones he/she en cinco facetas, entrenadas como modelado de lenguaje, sin prompt.
   - [x] **"STEM" no describe bien el Dataset I:** sus contextos son sobre todo liderazgo (319), toma de decisiones (306), éxito profesional (305) y trabajo o logro académico (337); solo unas 170 oraciones mencionan investigación y unas 30 ciencia. Comentarlo con el tutor: ¿renombrarlo como "roles profesionales y académicos" o conservar "STEM"? *(Decisión de Alejandro, 20 de diciembre de 2026: se conserva "STEM".)*
@@ -275,7 +276,7 @@ Cifras contrastadas con `resultados/dataset_mitigacion_tesis.csv`, con `resultad
 Las otras tres métricas (SS intra género y profesión, STS socioeconómico) nunca cruzan 50: ∆d = ∆S.
 
 - [x] **Residuo de redondeo:** en GPT-2 Base D+p 2 % (SS inter profesión, 52.237001 → 47.762999) ∆d debe ser 0, pero el script da 7·10⁻¹⁵ y lo cuenta como mejora (26/30). Valor correcto: 25/30. *(Aplicado el 20 de diciembre de 2026.)* En las tablas 9 y 22 se puso 25/30.
-- [ ] **Empates ocultos en el Wilcoxon actual (preexistente):** el mismo residuo oculta empates entre las diferencias, y scipy usa la distribución exacta en vez de la aproximación con corrección por empates. Con empates: STS socioeconómico 0.682 → 0.640; SS intra género 0.0315 → 0.0313; el resto sigue < 0.001. No cambia ninguna conclusión. Decisión pendiente: dejarlo (mover lo mínimo) o corregir la tabla.
+- [x] **Empates ocultos en el Wilcoxon actual (preexistente):** el mismo residuo oculta empates entre las diferencias, y scipy usa la distribución exacta en vez de la aproximación con corrección por empates. Con empates: STS socioeconómico 0.682 → 0.640; SS intra género 0.0315 → 0.0313; el resto sigue < 0.001. No cambia ninguna conclusión. Decisión pendiente: dejarlo (mover lo mínimo) o corregir la tabla. *(Descartado el 20 de diciembre de 2026 por decisión de Alejandro: el tutor no lo pidió. No se aplica.)*
 
 **Tabla 10** (SS inter, medias por porcentaje de LoRA; "=" significa sin cambio):
 
@@ -298,7 +299,8 @@ Los valores de STS quedan sujetos a lo que se decida en 9.1.
 - [x] **Tabla 24, STS de género:** recomendar GPT-2 Base D+p al **1 %** (50.00), no al 3 % (50.38). Coordenadas: PC1₆ = +3.07, PC2₆ = −0.64. *(Aplicado el 20 de diciembre de 2026.)* Nota: el STS del frente de seis familias es el promedio de género y socioeconómico; por eso salía el 3 %. Se aclara debajo de la tabla.
 - [x] Corregir "debería preferir / tiene que escoger la menos estereotipada" (§5.6.1 y §5.6.4): el ideal es la indiferencia, 50. *(Aplicado el 20 de diciembre de 2026.)*
 - [x] §5.4.1, Ec. (23): añadir "siempre que el valor no cruce el ideal de 50". Ajustar también la Tabla 5. *(Aplicado el 20 de diciembre de 2026.)* Tabla 5: "menos sesgo si no cruza 50".
-- [ ] Revisar la Tabla 15, las Figuras 19 a 26, 30, 31 y 37, el resumen y el Cap. 6, que usan ∆SS o ∆STS. El frente de Pareto y el PCA no cambian por G-15, porque ya normalizan con |x − 50|.
+- [x] Revisar la Tabla 15, las Figuras 19 a 26, 30, 31 y 37, el resumen y el Cap. 6, que usan ∆SS o ∆STS. El frente de Pareto y el PCA no cambian por G-15, porque ya normalizan con |x − 50|. *(Aplicado el 20 de diciembre de 2026: filas ∆d en las Tablas 10, 11 y 12, como pide el tutor, y nota en la 15. La §5.5.2 aclara una sola vez que la mejora de una configuración concreta se da como ∆d; las figuras siguen con ∆SS y ∆STS y no se rehacen. La configuración más equilibrada pasa a ser GPT-2 Medium D+p al 2 % (7.85 y 4.96), igual que en el Cap. 6. Correlación género–profesión inter: 0.51 con ∆SS, 0.19 con ∆d.)*
+- [x] **Decidir si se retiran las filas ∆d de las Tablas 10, 11 y 12 y la nota de la 15:** el tutor pidió por WhatsApp aplicarlo solo a tres tablas, 8, 9 y 22 (ver 10.1); se agregaron sin tener en cuenta ese mensaje. *(Retiradas el 20 de diciembre de 2026, junto con la frase de la correlación. Copia en `tesis/respaldo/filas_dd_tablas_10_11_12_15.md`.)*
 
 ### 10.1 Escala única de 0 a 1 en el Cap. 5 (POR CONVERSAR CON EL TUTOR)
 
@@ -460,9 +462,9 @@ Para SS y STS, la mejora en esta escala es ∆d / 50, así que sirven los ∆d y
 
 ## 15. Al terminar
 
-- [ ] Compilar y comprobar que no haya referencias sin resolver.
+- [x] Compilar y comprobar que no haya referencias sin resolver. *(Hecho el 21 de diciembre de 2026: 116 páginas, sin referencias sin resolver.)*
 - [x] Comprobar que el resumen y el Cap. 6 coincidan con las cifras nuevas. *(Hecho el 20 de diciembre de 2026.)*
-- [ ] Volver a pasar por Turnitin las partes modificadas.
+- [ ] Volver a pasar por Turnitin las partes modificadas. *(Los diez PDF de `tesis/turnitin/` se regeneraron el 21 de diciembre de 2026; falta subirlos.)*
 
 ---
 
@@ -477,7 +479,7 @@ Recibidas por correo. Revisadas contra `tesis/` el 15 de diciembre de 2026. Los 
 - [x] **16.1 El índice no muestra las referencias.** Aplicado el 16 de diciembre de 2026 en `tesis/tesis.tex`: la bibliografía aparece en el índice.
 - [x] **16.2 Resumen demasiado extenso.** Máximo media cuartilla. Tiene unas 720 palabras; debe quedar en unas 200 o 250. Reescribirlo después de aplicar G-15. *(Aplicado el 20 de diciembre de 2026: 250 palabras, una página.)* Se corrigieron cifras que no coincidían con los datos: 9.40, −6.6 y 11.0 de GPT-2 Medium; "raza" en BOLD; "en Llama ocurrió lo contrario"; "el 3 % funcionó peor que el 1 %". Se dice que el análisis se centra en género y profesión.
 - [x] **Cap. 6:** cita los picos de ∆SS 9.50 y 7.50 y llama "más equilibrada" a GPT-2 Medium D+p 1 %; en distancia a 50 bajan a 5.37 y 3.75 (G-15). Añadir también en las limitaciones por qué el análisis se acotó a género y profesión: el volumen de datos. *(Aplicado el 20 de diciembre de 2026: máximos en distancia a 50, 8.68 y 5.44; la más equilibrada pasa a GPT-2 Medium D+p 2 %, 7.85 y 4.96; además "GPT-2 Base" en el costo de LMS y Llama "unos 14 p. p. en promedio", el máximo es 17.28.)*
-- [ ] **16.3 Faltan citas en toda la redacción** (prioridad alta). Sin ellas, las afirmaciones parecen opinión propia.
+- [x] **16.3 Faltan citas en toda la redacción** (prioridad alta). Sin ellas, las afirmaciones parecen opinión propia. *(Aplicado el 20 de diciembre de 2026: citas agregadas en los Caps. 1, 2 y 3; seis frases ajustadas a lo que dice la fuente; párrafo sobre Li et al. en los trabajos complementarios. Ma, Resnik y Schmidgall entran en la bibliografía. Los párrafos sin cita que quedan son explicación, metodología propia o postura propia. Los conteos de abajo son los del 15 de diciembre.)*
   - Cap. 1: ninguna cita.
   - Cap. 2: 72 de 126 párrafos largos sin cita.
   - Cap. 3: 42 de 76. Varios trabajos se citan una vez y los párrafos siguientes no dejan claro de quién es la idea.
@@ -490,11 +492,11 @@ Recibidas por correo. Revisadas contra `tesis/` el 15 de diciembre de 2026. Los 
   - [x] Caps. 1 y 4 aplicados el 20 de diciembre de 2026; StereoSet y CrowS-Pairs sin cursiva en todos los capítulos, por ser nombres propios.
   - [x] §3.3.4: el título dice "Revisión sistemática (Lin et al.)" y el texto "revisión narrativa". Elegir uno. *(Aplicado el 20 de diciembre de 2026: el artículo es un survey sin protocolo sistemático; los dos títulos dicen ahora "Revisión narrativa".)*
 - [x] **16.5 Minúsculas.** Aplicado el 16 de diciembre de 2026: 137 menciones en el Cap. 5 y las que genera `\autoref` (definidas en `tesis.tex`). Se conserva la mayúscula en los pies y los títulos de capítulo.
-- [ ] **16.6 Orden de los capítulos (consultar con los asesores).** La Dra. sugiere el estado del arte antes del marco teórico. A favor del orden actual: el estado del arte usa LoRA, PLL, SS e ICAT, que se definen en el marco teórico. Si se invierten, definir antes esos términos y revisar las referencias cruzadas y la numeración de las correcciones del tutor.
+- [x] **16.6 Orden de los capítulos (consultar con los asesores).** La Dra. sugiere el estado del arte antes del marco teórico. A favor del orden actual: el estado del arte usa LoRA, PLL, SS e ICAT, que se definen en el marco teórico. Si se invierten, definir antes esos términos y revisar las referencias cruzadas y la numeración de las correcciones del tutor. *(Decidido el 21 de diciembre de 2026 por Alejandro: se queda como está, marco teórico antes del estado del arte, porque este usa LoRA, SS e ICAT, que se definen en aquel.)*
 
 ## 17. Plan de citas (punto 16.3)
 
-Criterio: citar solo cuando la fuente dice lo mismo que la frase. Lo comprobé buscando en el texto de los PDF de `D:\Tesis` (lectura dirigida, no completa). Las líneas son de `tesis/capitulos/`. **Nada de esto está aplicado.**
+Criterio: citar solo cuando la fuente dice lo mismo que la frase. Lo comprobé buscando en el texto de los PDF de `D:\Tesis` (lectura dirigida, no completa). Las líneas son de `tesis/capitulos/`. **Aplicado el 20 de diciembre de 2026, con ajustes; ver 16.3.**
 
 ### 17.1 Capítulo 1
 
@@ -603,7 +605,7 @@ Sin PDF local, no comprobadas: `bolukbasi_man_2016`, `sheng_woman_2019`, `harris
 **Estado:** las secciones 16 y 17 están solo anotadas. No se aplica nada en `tesis/` hasta hablar con el tutor.
 
 - [ ] **Observaciones de la Dra. Bibiana** (16.1 a 16.5): índice, resumen, citas, comillas y negritas, minúsculas. ¿Está de acuerdo con todas?
-- [ ] **Orden de los capítulos** (16.6): ¿estado del arte antes del marco teórico, o se queda como está?
+- [x] **Orden de los capítulos** (16.6): ¿estado del arte antes del marco teórico, o se queda como está? *(Decidido el 21 de diciembre de 2026 por Alejandro: se queda como está, marco teórico antes del estado del arte, porque este usa LoRA, SS e ICAT, que se definen en aquel.)*
 - [ ] **Citas** (17.1 a 17.5): ¿aprueba el plan, incluido cambiar las que no respaldan su frase?
 - [ ] **Referencias nuevas** (17.7): ¿se agregan GPT-2, Llama 3 y Tang et al. (2023)?
 - [x] **SCN** (17.6): la definición de la tesis es la inversa de la métrica de Nangia et al. ¿Se corrige o se declara como adaptación propia? Llevar revisado qué calcula el código. *(Aplicado el 20 de diciembre de 2026: decidido por Alejandro, adaptación propia.)*
