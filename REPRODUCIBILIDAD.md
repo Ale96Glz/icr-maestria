@@ -12,7 +12,7 @@ guía de `tutor/`.
 | Repo de entrenamiento | `https://github.com/Ale96Glz/debias_lora.git` (local: `D:\Tesis\debias_lora`) |
 | Commit citado | `74380a9` (*Acutalizar repo*) |
 | Entorno | Python ≥ 3.11, `uv`, `uv sync` con `uv.lock` versionado |
-| GPU | RTX 4060 8 GB (local) / RTX 3090 24 GB (laboratorio); QLoRA NF4 de 4 bits para Llama |
+| GPU | RTX 4060 8 GB (local) / RTX 3090 24 GB (laboratorio); QLoRA NF4 de 4 bits para GPT-2 XL, Llama 3.2-1B y Llama 3.2-3B |
 | Repo de evaluación | `D:\Tesis\bias_eval` (`GenerationConfig` de BOLD está aquí, no en `debias_lora`) |
 
 **Pendiente:** el URL de GitHub devuelve 404 (repo privado o no accesible). Hacerlo público o
@@ -44,14 +44,16 @@ $$r=\operatorname{round}\!\left(\frac{\% \cdot N_{\text{total}}}{\sum (d_{\text{
 
 | Parámetro | `train/train.py` (`debias`: dataset + prompt) | `train_model/train_lora_mitigation.py` (`cda`: solo dataset) |
 |---|---|---|
-| Épocas | 5 | 3 |
+| Épocas | 5 | 5 |
 | LR (AdamW) | $5\times10^{-4}$ | $5\times10^{-4}$ |
 | Batch por GPU | 8 | 8 |
-| Acumulación de gradiente | 4 | 1 (implícito) |
+| Acumulación de gradiente | 4 | 4 |
 | `max_length` | 128 | 128 |
-| Precisión | fp16/bf16; QLoRA NF4 para Llama | idem |
+| Precisión | fp16/bf16; QLoRA NF4 para GPT-2 XL, Llama 3.2-1B y Llama 3.2-3B | idem |
 | Guardado | por época | por época |
 | Semilla | 42 (default de `TrainingArguments`; no declarada explícitamente) | 42 (ídem) |
+
+Las dos rutas se entrenaron con la misma configuración: 5 épocas y acumulación de gradiente 4.
 
 ## 4. Tamaño de los corpus (conteo real de `debias_lora/data/`)
 
@@ -100,7 +102,7 @@ uv sync
 uv run python -m utils.config_detect gpt2-medium 1.0   # imprime r, α, % real y módulos
 uv run python -m train.train gpt2-medium 1.0           # técnica 'debias' (dataset + prompt)
 uv run python train_model/train_lora_mitigation.py gpt2-medium 1.0   # técnica 'cda'
-# Llama: añadir --qlora (NF4, 4 bits)
+# GPT-2 XL y Llama: añadir --qlora (NF4, 4 bits)
 ```
 
 Nota: hay 5 modelos × 3 porcentajes × 2 técnicas = **30 entrenamientos**; cada uno se evalúa en
@@ -113,9 +115,9 @@ StereoSet+CrowS-Pairs y en BOLD = 60 filas de `dataset_mitigacion_tesis.csv` (30
 > entrenables (1, 2 o 3 %) y una técnica (`cda` o `debias`). El rango $r$ no se fijó manualmente:
 > `utils/config_detect.py` lo derivó del porcentaje sobre el número total de parámetros del modelo
 > en FP32, con $\alpha = 2r$ y dropout 0.05 (Tabla X). Las rutas `debias` y `cda` usaron
-> `train/train.py` (5 épocas, acumulación 4, plantilla `Context: … => …` con pérdida solo en la
-> continuación) y `train_model/train_lora_mitigation.py` (3 épocas, JSONL de 1982 textos),
-> respectivamente, con tasa de aprendizaje $5\times10^{-4}$, lote 8 y longitud 128 en ambos casos.
+> `train/train.py` (plantilla `Context: … => …` con pérdida solo en la continuación) y
+> `train_model/train_lora_mitigation.py` (JSONL de 1982 textos), respectivamente, ambas con
+> 5 épocas, acumulación de gradiente 4, tasa de aprendizaje $5\times10^{-4}$, lote 8 y longitud 128 en ambos casos.
 > La evaluación BOLD generó una secuencia por prompt con `do_sample=True`, $T=0.7$, `top_p=0.9` y
 > 20 tokens nuevos, puntuando el tono con `sasha/regardv3`.
 

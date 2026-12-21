@@ -1,62 +1,12 @@
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-Los modelos de lenguaje de gran escala (LLMs) se usan cada vez más en sistemas que toman 
-decisiones, y eso ha dejado ver un problema de fondo: a partir de la estadística de sus 
-datos de entrenamiento, estos modelos aprenden asociaciones estereotípicas que reproducen, 
-y a veces amplifican, desigualdades de género, raza, profesión y otras dimensiones 
-demográficas. Hay distintos métodos para corregirlas, cada uno pensado para una etapa del 
-ciclo de vida del modelo. En modelos ya desplegados o de caja negra, uno de los más usados 
-es el ajuste fino total (Full Fine-Tuning). Su costo computacional, sin embargo, está fuera 
-del alcance de la mayoría de los grupos de investigación, y además puede deteriorar la 
-competencia lingüística del modelo. Por eso, en este trabajo se propone y se evalúa de 
-forma empírica una alternativa de ajuste parcial: la Adaptación de Bajo Rango (LoRA), usada 
-como mecanismo de mitigación paramétricamente eficiente que actúa sobre los subespacios 
-vectoriales donde se encuentran las representaciones sesgadas, sin modificar toda la 
-arquitectura interna.
+Los modelos de lenguaje de gran escala aprenden asociaciones estereotípicas que pueden reproducir, e incluso amplificar, desigualdades de género y de profesión. Corregirlas con un ajuste fino completo es costoso y puede deteriorar su competencia lingüística. Por eso, este trabajo evalúa si la Adaptación de Bajo Rango, LoRA, puede mitigar ese sesgo a menor costo.
 
-Se diseñó un marco experimental en tres fases (preparación de los datos, entrenamiento de 
-adaptadores y evaluación antes y después del entrenamiento) y se aplicó a cinco arquitecturas 
-de distinta escala y naturaleza: GPT-2 Base con 124 M de parámetros, GPT-2 Medium con 355 M 
-y GPT-2 XL con 1.5 B, además de Llama 3.2-1B Instruct y Llama 3.2-3B Instruct. Para la 
-intervención se usaron dos datasets contrafactuales de mitigación con diseños distintos. 
-El primero se centra en ciencia, tecnología, ingeniería y matemáticas (STEM) y añade a cada 
-secuencia de entrenamiento un prompt explícito de cambio de género durante la tokenización. 
-El segundo reúne roles de género organizados por facetas (liderazgo, resiliencia emocional, 
-capacidades cognitivas, roles domésticos y fuerza física) y se entrenó inyectando los pares 
-directamente. Para cada combinación de datos y modelo se probaron tres presupuestos del 
-adaptador LoRA, de aproximadamente el 1\%, 2\% y 3\% de los parámetros ajustables, lo que da 
-un total de 30 entrenamientos. La evaluación combinó dos tipos de métricas. Por un lado, 
-benchmarks de selección forzada (StereoSet intra- e intersentence y CrowS-Pairs), que miden 
-la preferencia estereotípica del modelo bajo verosimilitud condicional. Por otro, el benchmark 
-de generación abierta BOLD con el clasificador Regard, que analiza el tono y la polaridad de 
-las continuaciones libres en los dominios de género, raza y profesión.
+Se entrenaron adaptadores en cinco modelos, GPT-2 Base, Medium y XL y Llama 3.2-1B y 3B Instruct, con dos rutas de mitigación: un corpus STEM con un prompt de cambio de género y un corpus de pares contrafactuales sobre roles de género. Con adaptadores del 1\%, 2\% y 3\% de los parámetros se obtuvieron 30 configuraciones, que se compararon con su modelo base en StereoSet, CrowS-Pairs y BOLD, centrando el análisis en el género y la profesión.
 
-Los resultados muestran que LoRA reduce de forma efectiva el sesgo social en LLMs. En 
-StereoSet, la configuración más equilibrada fue GPT-2 Medium con dataset + prompt y adaptador 
-al 1\%: logró una mejora media de 9.40 p. p. en el Stereotype Score, SS, en los benchmarks de 
-selección forzada StereoSet y CrowS-Pairs, con una caída moderada del Language Model Score 
-de $-6.6$~p.\,p. y una ganancia neta de $11.0$~p.\,p. en el indicador combinado ICAT. Es 
-decir, cuando ambas dimensiones se miden juntas, la reducción del sesgo pesa más que la 
-ligera pérdida lingüística. El análisis dejó además tres hallazgos de interés metodológico. 
-Primero, en la familia GPT-2 añadir prompting de género en la tokenización duplicó la 
-corrección frente a la inyección directa de pares; en los modelos instruct de Llama 3.2 
-ocurrió lo contrario, de modo que la mejor estrategia depende de cómo fue alineado el modelo 
-base. Segundo, en GPT-2 los adaptadores de mayor rango (3\%) funcionaron peor que los de menor 
-presupuesto (1\%). Esta saturación apunta a un compromiso entre la capacidad del adaptador y 
-el riesgo de sobreajustarse al corpus de mitigación. Tercero, las métricas de selección forzada 
-y las de generación abierta no siempre coinciden: el método sin prompt mejoró el SS, pero en 
-BOLD el texto generado colapsó y la longitud media pasó de unos 15 tokens a 2–3 tokens. Evaluar 
-la mitigación solo con métricas de preferencia probabilística, por tanto, no basta.
+LoRA redujo el sesgo de género y de profesión en StereoSet y el de género en CrowS-Pairs, pero no el socioeconómico, y ninguna configuración ganó en todo. En GPT-2, la ruta con prompt corrigió más con un costo lingüístico pequeño; con ella, GPT-2 Base al 3\% obtuvo la mejor calidad global, aunque pasar del 1\% al 3\% apenas añadió mejora. En Llama 3.2, esa ruta logró los mayores picos en CrowS-Pairs a cambio de perder más fluidez. Sin prompt, GPT-2 mejoró levemente en StereoSet mientras sus generaciones en BOLD se reducían a unos 3 tokens: mejorar en selección forzada no garantiza un modelo útil, por lo que la mitigación debe evaluarse con más de un tipo de métrica.
 
-Con estas contribuciones se aporta un marco reproducible para auditar y corregir sesgos en LLMs 
-mediante ajuste fino eficiente, junto con recomendaciones prácticas para elegir la estrategia 
-según el tipo de modelo, usar presupuestos paramétricos conservadores y evaluar siempre con más 
-de un tipo de métrica. Se espera que sirvan de punto de partida a futuros trabajos de mitigación 
-en el campo de la equidad algorítmica.
-
-\textbf{Palabras clave:} modelos de lenguaje de gran escala, sesgo social, mitigación de sesgos, 
-LoRA, ajuste fino paramétricamente eficiente, pares contrafactuales, StereoSet, CrowS-Pairs, 
-BOLD, Regard, equidad algorítmica.
+\textbf{Palabras clave:} modelos de lenguaje de gran escala, sesgo social, mitigación de sesgos, LoRA, ajuste fino eficiente en parámetros, pares contrafactuales, StereoSet, CrowS-Pairs, BOLD, equidad algorítmica.
 
 \clearpage

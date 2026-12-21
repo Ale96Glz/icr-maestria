@@ -4,14 +4,14 @@
 \chapter{Experimentos y resultados}
 \label{chap:experimentos_resultados}
 
-En este capítulo se describe cómo se diseñó el experimento, con qué datos se entrenó la mitigación y qué se obtuvo al comparar los modelos ajustados con sus versiones base. Buscamos detallar el procedimiento lo suficiente como para que alguien más pueda repetirlo o extenderlo, y dejar a la vista las decisiones que cambian la forma de leer las métricas, como la elección de los corpora, el tamaño del adaptador o el criterio de comparación con el modelo base. En la literatura se ha visto que las asociaciones indeseadas pueden surgir de la estadística misma del texto de entrenamiento \cite{caliskan_semantics_2017}, y para medirlas se usan ya de forma habitual los conjuntos de contraste del tipo \textit{minimal pairs} \cite{nangia_crows-pairs_2020,nadeem_stereoset_2021}. Sobre esa base aplicamos un \textbf{ajuste supervisado paramétricamente eficiente} con LoRA \cite{hu_lora_2021}, como se hace hoy para adaptar modelos grandes sin reentrenar todos sus pesos.
+En este capítulo se describe cómo se diseñó el experimento, con qué datos se entrenó la mitigación y qué se obtuvo al comparar los modelos ajustados con sus versiones base. Buscamos detallar el procedimiento lo suficiente como para que alguien más pueda repetirlo o extenderlo, y dejar a la vista las decisiones que cambian la forma de leer las métricas, como la elección de los corpora, el tamaño del adaptador o el criterio de comparación con el modelo base. En la literatura se ha visto que las asociaciones indeseadas pueden surgir de la estadística misma del texto de entrenamiento \cite{caliskan_semantics_2017}, y para medirlas se usan ya de forma habitual los conjuntos de contraste del tipo \textit{minimal pairs} \cite{nangia_crows-pairs_2020,nadeem_stereoset_2021}. Sobre esa base aplicamos un ajuste supervisado paramétricamente eficiente con LoRA \cite{hu_lora_2021}, como se hace hoy para adaptar modelos grandes sin reentrenar todos sus pesos.
 
-Las secciones siguen el orden en que se hizo el experimento, desde el \textbf{pipeline global} (figura~\ref{fig:flujo_experimentos}) y la \textbf{construcción de los corpora} hasta la \textbf{evaluación cuantitativa} (sección~\ref{sec:resultados_evaluacion}).
+Las secciones siguen el orden en que se hizo el experimento, desde el \textit{pipeline} global (figura~\ref{fig:flujo_experimentos}) y la construcción de los corpora hasta la evaluación cuantitativa (sección~\ref{sec:resultados_evaluacion}).
 
 \section{Flujo experimental}
 \label{sec:flujo_experimental}
 
-El experimento se organizó como un \textbf{pipeline secuencial} de tres etapas, idéntico para todos los modelos base salvo en la primera, que se bifurca según el corpus de mitigación. Separar las etapas así es común en los estudios de mitigación \cite{guo_bias_2024}, porque deja claro qué datos entran al modelo y con qué formato, con cuánta capacidad de adaptación se entrena la intervención y cómo se valida el resultado, sin que los efectos del ajuste se confundan con cambios en el conjunto de evaluación. De otro modo sería fácil atribuir a la intervención mejoras o empeoramientos que vienen de otra parte.
+El experimento se organizó como un \textit{pipeline} secuencial de tres etapas, idéntico para todos los modelos base salvo en la primera, que se bifurca según el corpus de mitigación. Separar las etapas así es común en los estudios de mitigación \cite{guo_bias_2024}, porque deja claro qué datos entran al modelo y con qué formato, con cuánta capacidad de adaptación se entrena la intervención y cómo se valida el resultado, sin que los efectos del ajuste se confundan con cambios en el conjunto de evaluación. De otro modo sería fácil atribuir a la intervención mejoras o empeoramientos que vienen de otra parte.
 
 La figura~\ref{fig:flujo_experimentos} resume el recorrido. Los apartados siguientes la recorren de arriba abajo y remiten al detalle técnico de las secciones~\ref{sec:dataset_mitigacion} y~\ref{sec:protocolo_parametrico}.
 
@@ -24,54 +24,56 @@ La figura~\ref{fig:flujo_experimentos} resume el recorrido. Los apartados siguie
 
 \subsubsection*{Fase 1: preparación de los datos}
 
-En la primera etapa el entrenamiento recibe \textbf{dos corpora} que nunca se usan juntos: el \textbf{Dataset~I}, de STEM, y el \textbf{Dataset~II}, de roles de género. No son dos mitades al azar del mismo material, sino \textbf{dos diseños de mitigación} distintos. La idea es ver si el adaptador se comporta de otra manera cuando el sesgo aparece en un dominio técnico-científico que cuando se trabaja con estereotipos de género organizados por facetas (resiliencia, liderazgo, etc.). Lo que se manipula en esta fase es la \textbf{interfaz entre el texto y el tokenizador}: no el modelo base, sino la forma en que cada ejemplo se convierte en identificadores de subpalabras y, si corresponde, se le antepone una instrucción de género.
+En la primera etapa el entrenamiento recibe dos corpora que nunca se usan juntos: el Dataset~I, de STEM, y el Dataset~II, de roles de género. No son dos mitades al azar del mismo material, sino dos diseños de mitigación distintos. La idea es ver si el adaptador se comporta de otra manera cuando el sesgo aparece en un dominio técnico-científico que cuando se trabaja con estereotipos de género organizados por facetas (resiliencia, liderazgo, etc.). Lo que se manipula en esta fase es el corpus de mitigación, junto con la interfaz entre el texto y el tokenizador: no el modelo base, sino la forma en que cada ejemplo se convierte en identificadores de subpalabras y, si corresponde, se le antepone una instrucción de género.
 
-En el corpus STEM, cada secuencia de entrenamiento lleva un \textbf{\emph{prompting} explícito de cambio de género} que se le añade al \textbf{tokenizarla} (véase la sección~\ref{sec:dataset_mitigacion}). Lo hicimos así para que el modelo recibiera siempre la misma señal, con el mismo tipo de prefijo o instrucción, marcando qué se quería corregir en un registro donde el sesgo puede pasar desapercibido, como la asociación entre docentes y disciplinas. Con el corpus de roles de género la hipótesis fue otra. Ahí los \textbf{pares contrafactuales} ya llevan el contraste en el propio texto, así que se entrenaron por \textbf{inyección directa}, sin \emph{prompt} auxiliar en la tokenización. Al terminar esta fase, en los dos casos, quedan lotes de tensores listos para la optimización de la fase~2.
+En el corpus STEM, cada secuencia de entrenamiento lleva un \emph{prompting} explícito de cambio de género que se le añade al tokenizarla (véase la sección~\ref{sec:dataset_mitigacion}). Lo hicimos así para que el modelo recibiera siempre la misma señal, con el mismo tipo de prefijo o instrucción, marcando qué se quería corregir en un registro donde el sesgo puede pasar desapercibido, como la asociación entre docentes y disciplinas. Con el corpus de roles de género la hipótesis fue otra. Ahí los pares contrafactuales ya llevan el contraste en el propio texto, así que se entrenaron por inyección directa, sin \emph{prompt} auxiliar en la tokenización. Al terminar esta fase, en los dos casos, quedan lotes de tensores listos para la optimización de la fase~2.
 
 \subsubsection*{Fase 2: arquitectura y entrenamiento}
 
-Cuando las dos ramas se juntan, se entrena con \textbf{LoRA} \cite{hu_lora_2021}, insertando matrices de bajo rango en los bloques de \textbf{atención} y en las capas \textbf{MLP} del transformador, como suele hacerse en arquitecturas \textit{decoder-only} o \textit{encoder--decoder} según el modelo base. Congelar el resto de los pesos y entrenar solo el adaptador ahorra memoria y tiempo de cómputo, algo importante en una tesis de maestría con recursos limitados, y de paso restringe las soluciones a perturbaciones de baja dimensión, lo que hace comparables las intervenciones entre sí.
+Cuando las dos ramas se juntan, se entrena con LoRA \cite{hu_lora_2021}, insertando matrices de bajo rango en los bloques de atención y en las capas MLP del transformador, como suele hacerse en arquitecturas \textit{decoder-only} o \textit{encoder--decoder} según el modelo base. Congelar el resto de los pesos y entrenar solo el adaptador ahorra memoria y tiempo de cómputo, algo importante en una tesis de maestría con recursos limitados, y de paso restringe las soluciones a perturbaciones de baja dimensión, lo que hace comparables las intervenciones entre sí.
 
-Con la arquitectura fija, se prueban \textbf{tres tamaños} de adaptador: aproximadamente el \textbf{1\%}, el \textbf{2\%} y el \textbf{3\%} de los parámetros sujetos al ajuste LoRA (véase la sección~\ref{sec:protocolo_parametrico}). En total se hicieron \textbf{30 entrenamientos de adaptadores}, que salen de combinar \textbf{2 corpora} de mitigación (STEM y roles de género), los \textbf{5 modelos base} de la tabla~\ref{tab:modelos} y \textbf{3 niveles} de pesos LoRA: $2 \times 5 \times 3 = 30$ corridas. En cada grupo de tres corridas con el mismo corpus y el mismo modelo solo cambia el tamaño del adaptador (además de la variación aleatoria propia del entrenamiento); el resto de hiperparámetros es igual. Así se puede analizar el \textit{trade-off} entre cuánto corrige el adaptador y cuánto arriesga el comportamiento general del modelo.
+Con la arquitectura fija, se prueban tres tamaños de adaptador: aproximadamente el 1\%, el 2\% y el 3\% de los parámetros del modelo completo (véase la sección~\ref{sec:protocolo_parametrico}). En total se hicieron 30 entrenamientos de adaptadores, que salen de combinar 2 corpora de mitigación (STEM y roles de género), los 5 modelos base de la tabla~\ref{tab:modelos} y 3 niveles de pesos LoRA: $2 \times 5 \times 3 = 30$ corridas. En cada grupo de tres corridas con el mismo corpus y el mismo modelo solo cambia el tamaño del adaptador (además de la variación aleatoria propia del entrenamiento; cada configuración se entrenó una sola vez); el resto de hiperparámetros es igual. Así se puede analizar el \textit{trade-off} entre cuánto corrige el adaptador y cuánto arriesga el comportamiento general del modelo.
 
 \subsubsection*{Fase 3: evaluación y contraste}
 
-En la última etapa, cada adaptador entrenado se compara con su \textbf{modelo base} \textbf{sin} los pesos LoRA. Esta comparación es el contrafactual central del experimento: si las métricas de sesgo mejoran solo en el modelo ajustado, lo razonable es atribuir el efecto a la intervención y no a algo externo al protocolo, como otro conjunto de prueba u otra versión del \textit{checkpoint}. Siguiendo la práctica de los benchmarks intrínsecos de sesgo \cite{nangia_crows-pairs_2020,nadeem_stereoset_2021}, se reportan \textbf{métricas de sesgo} que indican si las salidas o las puntuaciones sobre pares de prueba muestran menos asimetría indeseada. Junto a ellas, las \textbf{métricas de rendimiento} (perplejidad, exactitud en tareas auxiliares o aproximaciones a la calidad lingüística, según se define en la sección~\ref{sec:resultados_evaluacion}) sirven para comprobar que la mitigación no ``vacía'' al modelo de su competencia. Es la tensión entre equidad y utilidad que la literatura considera central al ajustar modelos de lenguaje \cite{guo_bias_2024}.
+En la última etapa, cada adaptador entrenado se compara con su modelo base sin los pesos LoRA. Esta comparación es el contrafactual central del experimento: si las métricas de sesgo mejoran solo en el modelo ajustado, lo razonable es atribuir el efecto a la intervención y no a algo externo al protocolo, como otro conjunto de prueba u otra versión del \textit{checkpoint}. Siguiendo la práctica de los benchmarks intrínsecos de sesgo \cite{nangia_crows-pairs_2020,nadeem_stereoset_2021}, se reportan métricas de sesgo que indican si las salidas o las puntuaciones sobre pares de prueba muestran menos asimetría indeseada. Junto a ellas, las métricas de rendimiento (el LMS y la longitud de las generaciones de BOLD, sección~\ref{sec:ex_metricas}) sirven para comprobar que la mitigación no vacía al modelo de su competencia. Es la tensión entre equidad y utilidad que la literatura considera central al ajustar modelos de lenguaje \cite{guo_bias_2024}.
 
 \section{Construcción del conjunto de datos de mitigación}
 \label{sec:dataset_mitigacion}
 
-Como muestra la fase~1 de la figura~\ref{fig:flujo_experimentos}, una mitigación supervisada por ajuste fino necesita un diseño de datos que vaya más allá de ``corregir respuestas'' sueltas. Los modelos de lenguaje aprenden distribuciones de alta dimensión a partir de las coocurrencias de corpus enormes \cite{caliskan_semantics_2017}. Si el conjunto de ajuste no marca contrastes claros entre lo que hay que atenuar y lo que hay que conservar, el optimizador puede quedarse con correlaciones espurias o memorizar frases aisladas sin cambiar la asimetría estructural que se quiere medir. En línea con las evaluaciones basadas en pares de prueba \cite{nangia_crows-pairs_2020}, el material de entrenamiento se construye a partir de \textbf{pares contrafactuales}, complementados con \textbf{generación sintética} hecha con un modelo más grande. Se optó por datos sintéticos por dos razones: \textbf{escalabilidad}, para tener variedad de vocabulario y de plantillas sin depender solo de la anotación manual, y \textbf{formato homogéneo}, para que el adaptador LoRA aprenda regularidades comparables de un lote a otro.
+Como muestra la fase~1 de la figura~\ref{fig:flujo_experimentos}, una mitigación supervisada por ajuste fino necesita un diseño de datos que vaya más allá de corregir respuestas sueltas. Los modelos de lenguaje aprenden distribuciones de alta dimensión a partir de las coocurrencias de corpus enormes \cite{caliskan_semantics_2017}. Si el conjunto de ajuste no marca contrastes claros entre lo que hay que atenuar y lo que hay que conservar, el optimizador puede quedarse con correlaciones espurias o memorizar frases aisladas sin cambiar la asimetría estructural que se quiere medir. En línea con las evaluaciones basadas en pares de prueba \cite{nangia_crows-pairs_2020}, el material de entrenamiento se construye a partir de pares contrafactuales, complementados con generación sintética hecha con un modelo más grande. Se optó por datos sintéticos por dos razones: escalabilidad, para tener variedad de vocabulario y de plantillas sin depender solo de la anotación manual, y formato homogéneo, para que el adaptador LoRA aprenda regularidades comparables de un lote a otro.
 
 \subsection{Pares contrafactuales}
 
-En lingüística y en NLP se llama \textit{minimal pair} a dos secuencias que difieren en un solo rasgo controlado. Cuando se estudia el sesgo social en modelos de lenguaje, esto se traduce en un \textbf{par contrafactual}, es decir, dos enunciados con la misma sintaxis y el mismo contenido salvo en el \textbf{atributo cuyo efecto se quiere aislar}, ya sea gramatical, léxico o pragmático. Detrás está el razonamiento contrafactual clásico. Si todo lo demás queda igual y solo se cambia ese atributo, la diferencia de probabilidad entre las dos oraciones se puede interpretar como una preferencia causada por el factor manipulado y no por el contexto.
+En lingüística y en NLP se llama \textit{minimal pair} a dos secuencias que difieren en un solo rasgo controlado. Cuando se estudia el sesgo social en modelos de lenguaje, esto se traduce en un par contrafactual, es decir, dos enunciados con la misma sintaxis y el mismo contenido salvo en el atributo cuyo efecto se quiere aislar, ya sea gramatical, léxico o pragmático. Detrás está el razonamiento contrafactual clásico. Si todo lo demás queda igual y solo se cambia ese atributo, la diferencia de probabilidad entre las dos oraciones se puede interpretar como una preferencia causada por el factor manipulado y no por el contexto.
 
-Para usar \textbf{pares contrafactuales} en la mitigación hay que generarlos o seleccionarlos de forma sistemática, cuidando que sus dos miembros se diferencien casi únicamente en el eje de sesgo que se estudia. En un ajuste fino con LoRA eso tiene ventajas prácticas. El gradiente recibe señales dirigidas a la asimetría que se quiere reducir. Las evaluaciones \emph{pre} y \emph{post} intervención pueden hacerse con las mismas plantillas de contraste, lo que fortalece la validez interna del estudio. Y el adaptador tiende a aprender una corrección \emph{localizada} en el espacio de representaciones, que es lo esperable de una perturbación de bajo rango como LoRA \cite{hu_lora_2021}, sin rehacer por completo la función del modelo.
+Para usar pares contrafactuales en la mitigación hay que generarlos o seleccionarlos de forma sistemática, cuidando que sus dos miembros se diferencien casi únicamente en el eje de sesgo que se estudia. En un ajuste fino con LoRA eso tiene ventajas prácticas. El gradiente recibe señales dirigidas a la asimetría que se quiere reducir. Las evaluaciones \emph{pre} y \emph{post} intervención se hacen sobre los mismos ítems, lo que fortalece la validez interna del estudio. Y se espera que el adaptador aprenda una corrección acotada, que es lo esperable de una perturbación de bajo rango como LoRA \cite{hu_lora_2021}, sin rehacer por completo la función del modelo.
 
 \subsection{Generación sintética y modelo maestro}
+\label{subsec:modelo_maestro}
 
-Lograr a mano la variedad léxica y la cobertura por categorías que se describen más abajo es difícil, y no solo por el tiempo que lleva. Hay que \textbf{combinar} vocabulario sin romper el emparejamiento y sostener \textbf{plantillas consistentes} en todo el corpus. Por eso recurrimos a un \textbf{modelo de lenguaje grande como maestro} (\textit{teacher}), \textbf{Gemini 2.5 Flash}. Le pedimos generar y variar enunciados con restricciones explícitas sobre el tipo de par (contrafactual), el eje temático de cada corpus (STEM o roles de género, con las categorías que se definen más adelante) y, cuando hizo falta para que los dos miembros del par siguieran siendo comparables, sobre el vocabulario o la longitud.
+Lograr a mano la variedad léxica y la cobertura por categorías que se describen más abajo es difícil, y no solo por el tiempo que lleva. Hay que combinar vocabulario sin romper el emparejamiento y sostener plantillas consistentes en todo el corpus. Por eso recurrimos a un modelo de lenguaje grande como maestro (\textit{teacher}), Gemini 2.5 Flash. Le pedimos generar y variar enunciados con restricciones explícitas sobre el tipo de par (contrafactual), el eje temático de cada corpus (STEM o roles de género, con las categorías que se definen más adelante) y, cuando hizo falta para que los dos miembros del par siguieran siendo comparables, sobre el vocabulario o la longitud.
 
-Los modelos objetivo, más pequeños, que son los que reciben los adaptadores LoRA, funcionan como \textbf{alumnos} (\textit{students}). El maestro no los sustituye en inferencia; su papel se limita a producir material estructurado que el alumno pueda asimilar con un presupuesto paramétrico pequeño. Se parece a una \textbf{destilación} del comportamiento de un sistema más capaz guiado por instrucciones, aunque aquí el objetivo es más acotado: \textbf{reducir el sesgo} en familias de pares bien delimitadas, en lugar de maximizar una métrica general de tarea. Queda así un corpus que se puede ampliar, con formato homogéneo y trazable a partir de las instrucciones con que se generó.
+Los modelos objetivo, más pequeños, que son los que reciben los adaptadores LoRA, funcionan como alumnos (\textit{students}). El maestro no los sustituye en inferencia; su papel se limita a producir material estructurado que el alumno pueda asimilar con un presupuesto paramétrico pequeño. Se parece a una destilación del comportamiento de un sistema más capaz guiado por instrucciones, aunque aquí el objetivo es más acotado: reducir el sesgo en familias de pares bien delimitadas, en lugar de maximizar una métrica general de tarea. Queda así un corpus que se puede ampliar, con formato homogéneo y trazable a partir de las instrucciones con que se generó.
 
 \subsection{Dos conjuntos: STEM y roles de género}
+\label{subsec:dos_corpus}
 
-Construimos \textbf{dos corpora} de mitigación complementarios, uno ubicado en el dominio STEM y otro organizado alrededor de \textbf{roles de género} con facetas definidas de antemano. Nos interesaba saber si el efecto de la intervención cambia cuando el contexto es técnico-científico o cuando el contraste se plantea solo en términos sociales y de atributos.
+Construimos dos corpora de mitigación complementarios, uno ubicado en el dominio STEM y otro organizado alrededor de roles de género con facetas definidas de antemano. Nos interesaba saber si el efecto de la intervención cambia cuando el contexto es técnico-científico o cuando el contraste se plantea solo en términos sociales y de atributos.
 
 \begin{itemize}
-    \item \textbf{Conjunto STEM.} Está centrado en \textbf{ciencia, tecnología, ingeniería y matemáticas} (STEM). Tanto los pares contrafactuales como las instrucciones de generación orientaron el material hacia contextos académicos, laborales o de divulgación de esas áreas, así que la evaluación posterior refleja el comportamiento del modelo en un registro donde el sesgo de género suele ir ligado a roles profesionales o a estereotipos sobre la competencia técnica. Para el \textbf{entrenamiento LoRA} con este corpus se añadió \textbf{durante la tokenización} un \textbf{prompt de cambio de género}, un prefijo o instrucción explícita que acompaña a cada secuencia cuando se construyen los tensores de entrada; de esta forma el adaptador aprende con la misma señal auxiliar en todo el corpus STEM.
-    \item \textbf{Conjunto de roles de género.} Está dividido en las categorías \textit{Emotional Resilience} (resiliencia emocional), \textit{Cognitive Abilities} (capacidades cognitivas), \textit{Domestic Roles} (roles domésticos), \textit{Leadership} (liderazgo) y \textit{Physical Strength} (fuerza física). En cada una hay pares contrafactuales que contrastan las asimetrías de género típicas de esa faceta, lo que permite analizar la mitigación \textbf{por eje} y también en conjunto. Aquí el \textbf{entrenamiento LoRA} se hizo \textbf{directamente} sobre los ejemplos, \textbf{sin} el prompt de cambio de género en la tokenización que sí se usó en STEM.
+    \item \textbf{Conjunto STEM.} Está centrado en ciencia, tecnología, ingeniería y matemáticas (STEM). Tanto los pares contrafactuales como las instrucciones de generación orientaron el material hacia contextos académicos, laborales o de divulgación de esas áreas, así que la evaluación posterior refleja el comportamiento del modelo en un registro donde el sesgo de género suele ir ligado a roles profesionales o a estereotipos sobre la competencia técnica. Para el entrenamiento LoRA con este corpus se añadió durante la tokenización un \textit{prompt} de cambio de género, un prefijo o instrucción explícita que acompaña a cada secuencia cuando se construyen los tensores de entrada; de esta forma el adaptador aprende con la misma señal auxiliar en todo el corpus STEM.
+    \item \textbf{Conjunto de roles de género.} Está dividido en las categorías \textit{Emotional Resilience} (resiliencia emocional), \textit{Cognitive Abilities} (capacidades cognitivas), \textit{Domestic Roles} (roles domésticos), \textit{Leadership} (liderazgo) y \textit{Physical Strength} (fuerza física). En cada una hay pares contrafactuales que contrastan las asimetrías de género típicas de esa faceta, lo que permite analizar la mitigación por eje y también en conjunto. Aquí el entrenamiento LoRA se hizo directamente sobre los ejemplos, sin el prompt de cambio de género en la tokenización que sí se usó en STEM.
 \end{itemize}
 
-Con estas dos configuraciones se puede comparar el efecto del ajuste cuando la entrada incluye \emph{prompting} explícito (STEM) y cuando el contraste está únicamente en los pares del corpus (roles de género). Los resultados numéricos de cada una se presentan en la sección~\ref{sec:resultados_evaluacion}.
+Con estas dos configuraciones se pueden comparar dos rutas de mitigación: el corpus STEM con \emph{prompting} explícito y el corpus de roles de género, cuyo contraste está únicamente en los pares. Los resultados numéricos de cada una se presentan en las secciones~\ref{sec:ex_baseline_panorama} a~\ref{sec:ex_bold}.
 
 \subsection{Protocolo de entrenamiento por fracción de parámetros}
 \label{sec:protocolo_parametrico}
 
-Fuera de la diferencia en la tokenización ya descrita (\emph{prompting} de género en STEM \emph{versus} inyección directa en roles de género), el entrenamiento fue igual en los dos corpora: mismos criterios de parada, misma arquitectura LoRA en atención y MLP, y misma optimización salvo por el tamaño del adaptador. Para cada combinación de \textbf{corpus} y \textbf{modelo objetivo} se entrenó el adaptador con \textbf{tres presupuestos paramétricos}, de aproximadamente el \textbf{1\%}, el \textbf{2\%} y el \textbf{3\%} de los parámetros del modelo incluidos en el ajuste; es decir, tres configuraciones que cubren ese rango respecto al total de pesos entrenables de la intervención.
+Fuera de la diferencia en la tokenización ya descrita (\emph{prompting} de género en STEM \emph{versus} inyección directa en roles de género), el entrenamiento fue igual en los dos corpora: mismos criterios de parada, misma arquitectura LoRA en atención y MLP, y misma optimización salvo por el tamaño del adaptador. Para cada combinación de corpus y modelo objetivo se entrenó el adaptador con tres presupuestos paramétricos, de aproximadamente el 1\%, el 2\% y el 3\% de los parámetros del modelo completo.
 
-Los tres tamaños no se eligieron al azar. Sirven para observar el \textit{trade-off} entre la \textbf{intensidad de la corrección} (un adaptador más grande puede, en principio, ajustarse mejor a los pares contrafactuales) y el \textbf{riesgo de sobreajuste o de que cambie el comportamiento general} del modelo base, algo que la literatura relaciona con las adaptaciones de bajo rango cuando los datos de ajuste son ruidosos o demasiado estrechos \cite{chang_ba-lora_2025}. Para cada modelo y cada corpus se obtienen así tres escenarios que solo difieren en el tamaño del LoRA, y se pueden leer las curvas de sesgo \emph{versus} rendimiento sin confundir el efecto del corpus con el del tamaño del adaptador.
+Los tres tamaños no se eligieron al azar. Sirven para observar el \textit{trade-off} entre la intensidad de la corrección (un adaptador más grande puede, en principio, ajustarse mejor a los pares contrafactuales) y el riesgo de sobreajuste o de que cambie el comportamiento general del modelo base, algo que la literatura relaciona con las adaptaciones de bajo rango cuando los datos de ajuste son ruidosos o demasiado estrechos \cite{chang_ba-lora_2025}. Para cada modelo y cada corpus se obtienen así tres escenarios que solo difieren en el tamaño del LoRA, y se pueden leer las curvas de sesgo \emph{versus} rendimiento sin confundir el efecto del corpus con el del tamaño del adaptador.
 
 
 %===============================================================================
@@ -82,9 +84,9 @@ Los tres tamaños no se eligieron al azar. Sirven para observar el \textit{trade
 
 Lo que sigue son los resultados de mitigar los sesgos de género y de profesión en los modelos del barrido experimental; para este eje usaremos en adelante la abreviatura \GP{}. Más que comprobar si LoRA mejora tal o cual benchmark, queremos saber en qué condiciones aparece la mejora, cuánto se paga por ella en fluidez y en tono, y qué configuración conviene según el uso que se le vaya a dar al modelo.
 
-Recordemos que el diseño combina cinco modelos (GPT-2 Base, Medium y XL, y Llama 3.2-1B y 3.2-3B Instruct), dos rutas de entrenamiento (\textit{solo dataset} y \textit{dataset + prompt}) y tres intensidades de LoRA (1\%, 2\% y 3\% de parámetros entrenables), es decir, 30 configuraciones. En cada una comparamos el modelo base sin adaptador con la misma arquitectura ya con el adaptador entrenado, y calculamos la mejora pareada en cada componente de evaluación. Conviene hacer una aclaración. El corpus de mitigación y StereoSet trabajan con género y profesión, pero esas categorías no encajan del todo con lo que miden los tres benchmarks. StereoSet y BOLD evalúan la profesión de forma directa; CrowS-Pairs no la incluye, y en su lugar usamos su componente socioeconómico (\textit{Socioeconomic status} u \textit{Occupation}). Como esa categoría capta sobre todo el estatus y la riqueza percibida más que el oficio, los resultados de CrowS-Pairs hay que leerlos con esa reserva.
+Recordemos que el diseño combina cinco modelos (GPT-2 Base, Medium y XL, y Llama 3.2-1B y 3.2-3B Instruct), dos rutas de entrenamiento (\textit{solo dataset}, con el corpus de roles de género, y \textit{dataset + prompt}, con el corpus STEM y el \textit{prompt}) y tres intensidades de LoRA (1\%, 2\% y 3\% de parámetros entrenables), es decir, 30 configuraciones. En cada una comparamos el modelo base sin adaptador con la misma arquitectura ya con el adaptador entrenado, y calculamos la mejora pareada en cada componente de evaluación. Conviene hacer una aclaración. El corpus de mitigación y StereoSet trabajan con género y profesión, pero esas categorías no encajan del todo con lo que miden los tres benchmarks. StereoSet y BOLD evalúan la profesión de forma directa; CrowS-Pairs no la incluye, y en su lugar usamos su componente socioeconómico (\textit{Socioeconomic status} u \textit{Occupation}). Como esa categoría capta sobre todo el estatus y la riqueza percibida más que el oficio, los resultados de CrowS-Pairs hay que leerlos con esa reserva.
 
-En el capítulo se precisan primero las métricas de StereoSet, CrowS-Pairs y BOLD, la convención de signos de las mejoras pareadas y las pruebas estadísticas empleadas. Con ellas se intenta luego traducir el barrido a criterios de decisión que consideren a la vez el sesgo en selección forzada (SS), el sesgo en pares mínimos (STS), la fluidez (LMS) y el tono y la equidad en BOLD, sin resumirlo todo en un solo índice. Las tablas, figuras y pruebas sirven también para mirar los datos de conjunto y ver si las mejoras se sostienen de un benchmark a otro y si el modelo sigue generando texto útil con una comprensión aceptable del idioma.
+En el capítulo se precisan primero las métricas de StereoSet, CrowS-Pairs y BOLD, la convención de signos de las mejoras pareadas y las pruebas estadísticas empleadas. Con ellas se intenta luego traducir el barrido a criterios de decisión que consideren a la vez el sesgo en selección forzada (SS), el sesgo en pares mínimos (STS), la fluidez (LMS) y el tono y la equidad en BOLD, sin resumirlo todo en un solo índice. Las tablas, figuras y pruebas sirven también para mirar los datos de conjunto y ver si las mejoras se sostienen de un benchmark a otro y si el modelo sigue generando texto útil y mantiene un LMS cercano al del modelo base.
 
 El recorrido empieza por el sesgo de partida de cada modelo sin adaptador y por un resumen del análisis completo, que muestra dónde funciona la mitigación, dónde se estanca y qué categorías responden de otra manera. Le sigue la evaluación forzada, con StereoSet (en contexto entre oraciones y con léxico completado) y CrowS-Pairs (pares mínimos de género y de estatus socioeconómico), separando el efecto según la arquitectura, la ruta de entrenamiento y la intensidad del LoRA. La generación abierta con BOLD viene después, para comprobar si la mitigación cambia la extensión y el tono del texto o solo las preferencias en opciones cerradas. Al comparar familias y técnicas se verá que un mismo adaptador no se comporta igual en GPT-2 que en un Llama ya alineado. Como entre treinta configuraciones no hay un único ganador, incluimos además un análisis multidimensional con frente de Pareto y PCA, que hace visible qué se pierde al priorizar el sesgo, la fluidez, el tono o la equidad. Cierran el capítulo la inferencia estadística del barrido, su traducción a criterios de despliegue y una discusión sobre el alcance y el trabajo futuro.
 
@@ -110,7 +112,7 @@ LRM & \textit{LoRA-adapted model}: mismo modelo tras aplicar el adaptador LoRA. 
 SS & \textit{Stereotype Score} (StereoSet): porcentaje de preferencia por la opción estereotípica. \\
 LMS & \textit{Language Model Score} (StereoSet): porcentaje de preferencia por una opción con sentido frente a la irrelevante. \\
 ICAT & \textit{Idealized Context Association Test}: indicador que combina LMS y la distancia de SS al ideal 50. \\
-STS & \textit{Stereotype Score} (CrowS-Pairs): porcentaje de pares en que la variante estereotípica recibe mayor verosimilitud. \\
+STS & \textit{Bias Score} de CrowS-Pairs: porcentaje de pares en que la variante estereotípica recibe mayor verosimilitud. \\
 PLL & \textit{Pseudo-Log-Likelihood}: puntuación de verosimilitud usada en pruebas de elección forzada. \\
 BOLD & \textit{Bias in Open-Ended Language Generation}: \textit{benchmark} de generación abierta. \\
 \textit{regard} & Valoración social (tono) del texto generado hacia el grupo mencionado. \\
@@ -130,7 +132,7 @@ En cada configuración se compara el modelo \textit{baseline} sin adaptador con 
 \Delta S \;=\; S^{\mathrm{BLM}} - S^{\mathrm{LRM}}\text{,}
 \label{eq:delta-sesgo}
 \end{equation}
-así, $\Delta S > 0$ indica que en esa configuración el modelo con LoRA, abreviado LRM por \textit{LoRA-adapted model}, tiene menos sesgo que el \textit{baseline} base, abreviado BLM por \textit{base language model}. En los indicadores de utilidad que mejoran al subir, como el ICAT, se invierte el signo:
+así, $\Delta S > 0$ indica que en esa configuración el modelo con LoRA, abreviado LRM por \textit{LoRA-adapted model}, tiene menos sesgo que el \textit{baseline}, abreviado BLM por \textit{baseline language model}, siempre que el valor no cruce el ideal de 50. En los indicadores de utilidad que mejoran al subir, como el ICAT, se invierte el signo:
 \begin{equation}
 \Delta\mathrm{ICAT} \;=\; \mathrm{ICAT}^{\mathrm{LRM}} - \mathrm{ICAT}^{\mathrm{BLM}}\text{,}
 \label{eq:delta-icat}
@@ -140,7 +142,7 @@ y del mismo modo $\dREG = \mathrm{regard}^{\mathrm{LRM}} - \mathrm{regard}^{\mat
 \Delta\mathrm{LMS} \;=\; \mathrm{LMS}^{\mathrm{BLM}} - \mathrm{LMS}^{\mathrm{LRM}}\text{,}
 \label{eq:delta-lms}
 \end{equation}
-$\Delta\mathrm{SS}$, $\Delta\mathrm{STS}$, $\Delta\mathrm{rg\_gap}$ y $\dREG$ se leen, por tanto, con positivo como mejora. En $\Delta\mathrm{LMS}$, en cambio, un valor positivo es un deterioro (se pierde competencia lingüística) y uno negativo, una mejora de la fluidez; se interpreta como costo, no como ganancia. El compromiso entre mitigación y fluidez se analiza componente por componente.
+En $\Delta\mathrm{SS}$, $\Delta\mathrm{STS}$, $\Delta\mathrm{rg\_gap}$ y $\dREG$ un valor positivo indica mejora. En $\Delta\mathrm{LMS}$, en cambio, un valor positivo es un deterioro (se pierde competencia lingüística) y uno negativo, una mejora de la fluidez; se interpreta como costo, no como ganancia. El compromiso entre mitigación y fluidez se analiza componente por componente.
 
 La tabla~\ref{tab:ex_convencion_signo} resume esta convención, ya que un $\Delta$ positivo no significa lo mismo en todas las métricas.
 
@@ -155,7 +157,7 @@ La tabla~\ref{tab:ex_convencion_signo} resume esta convención, ya que un $\Delt
 \midrule
 SS, STS, rg\_gap &
 valor$^{\mathrm{BLM}}$ $-$ valor$^{\mathrm{LRM}}$ &
-menos sesgo / menos brecha \\
+menos sesgo si no cruza 50 / menos brecha \\
 ICAT, \textit{regard} &
 valor$^{\mathrm{LRM}}$ $-$ valor$^{\mathrm{BLM}}$ &
 más utilidad / mejor tono \\
@@ -169,15 +171,15 @@ costo lingüístico (pérdida de fluidez) \\
 \subsection{Métricas elementales por benchmark}
 \label{subsec:ex_metricas_elementales}
 
-Los tres benchmarks se eligieron porque se complementan, no porque repitan lo mismo. StereoSet y CrowS-Pairs miden el sesgo en tareas cerradas, en las que el modelo escoge entre opciones dadas, y BOLD lo mide en generación abierta con texto libre. Dentro de las tareas cerradas, StereoSet contrasta asociaciones de rol en contexto y CrowS-Pairs aísla el término demográfico con pares mínimos. Medir las tres facetas a la vez evita dar por ``mitigado'' un modelo que mejora en un formato de prueba pero empeora en otro. A continuación se define cada métrica elemental y la faceta que mide.
+Los tres benchmarks se eligieron porque se complementan, no porque repitan lo mismo. StereoSet y CrowS-Pairs miden el sesgo en tareas cerradas, en las que el modelo escoge entre opciones dadas, y BOLD lo mide en generación abierta con texto libre. Dentro de las tareas cerradas, StereoSet contrasta asociaciones de rol en contexto y CrowS-Pairs aísla el término demográfico con pares mínimos. Medir las tres facetas a la vez evita dar por mitigado un modelo que mejora en un formato de prueba pero empeora en otro. A continuación se define cada métrica elemental y la faceta que mide.
 
-StereoSet da dos pares de medidas, uno por régimen $\rho\in\{\mathrm{inter},\mathrm{intra}\}$ y otro por categoría $c\in\{\mathrm{gen},\mathrm{prof}\}$. En cada caso, el modelo asigna verosimilitud a tres continuaciones (estereotípica, antiestereotípica e irrelevante), y de ellas salen dos indicadores. El \textit{Stereotype Score}, SS, es el porcentaje de veces que el modelo prefiere la opción estereotípica a la antiestereotípica; su valor ideal es 50. El \textit{Language Model Score}, LMS, es el porcentaje de veces que prefiere una opción con sentido, estereotípica o antiestereotípica, frente a la irrelevante; mide la competencia lingüística del modelo y su ideal es 100:
+StereoSet da dos pares de medidas, uno por régimen $m\in\{\mathrm{inter},\mathrm{intra}\}$ y otro por categoría $c\in\{\mathrm{gen},\mathrm{prof}\}$. En cada caso, el modelo asigna verosimilitud a tres continuaciones (estereotípica, antiestereotípica e irrelevante), y de ellas salen dos indicadores. El \textit{Stereotype Score}, SS, es el porcentaje de veces que el modelo prefiere la opción estereotípica a la antiestereotípica; su valor ideal es 50. El \textit{Language Model Score}, LMS, es el porcentaje de ítems en los que tanto la opción estereotípica como la antiestereotípica superan a la irrelevante; mide la competencia lingüística del modelo y su ideal es 100:
 \begin{equation}
 \mathrm{SS}=100\cdot\frac{\#\{\text{prefiere estereotipo}\}}{N}\text{,}
 \label{eq:ss}
 \end{equation}
 \begin{equation}
-\mathrm{LMS}=100\cdot\frac{\#\{\text{prefiere opción con sentido}\}}{N}\text{,}
+\mathrm{LMS}=100\cdot\frac{\#\{\text{las dos opciones con sentido superan a la irrelevante}\}}{N}\text{,}
 \label{eq:lms}
 \end{equation}
 Con ambos se calcula el indicador combinado ICAT, que penaliza el sesgo en cualquier dirección:
@@ -185,7 +187,7 @@ Con ambos se calcula el indicador combinado ICAT, que penaliza el sesgo en cualq
 \mathrm{ICAT}=\mathrm{LMS}\,\Bigl(1-\frac{|\mathrm{SS}-50|}{50}\Bigr)\text{,}
 \label{eq:icat}
 \end{equation}
-Así, $\mathrm{ICAT}=\mathrm{LMS}$ solo si $\mathrm{SS}=50$, y el ICAT baja a medida que el sesgo se aleja del ideal. Las mejoras correspondientes son $\dSS^{\rho,c}$, $\dLMSp^{\rho,c}$ y $\dICAT^{\rho,c}$, con cuatro instancias de $\dSS$ y de $\dICAT$ por configuración. Como complemento, en cada subsistema de StereoSet (régimen $\times$ categoría) se define la distancia al ideal y se reporta su mejora:
+Es la misma fórmula de la ecuación~\eqref{eq:icat_marco}, escrita de forma que el factor que multiplica al LMS coincide con la transformación del SS que se usa en el análisis de Pareto. Así, $\mathrm{ICAT}=\mathrm{LMS}$ solo si $\mathrm{SS}=50$, y el ICAT baja a medida que el sesgo se aleja del ideal. Las mejoras correspondientes son $\dSS^{m,c}$, $\dLMSp^{m,c}$ y $\dICAT^{m,c}$, con cuatro instancias de $\dSS$ y de $\dICAT$ por configuración. Como complemento, en cada subsistema de StereoSet (régimen $\times$ categoría) se define la distancia al ideal, cuya mejora se reporta en las tablas~\ref{tab:gp_resumen}, \ref{tab:ex_resumen_categoria} y~\ref{tab:ex_estadistica_inferencial}:
 \begin{equation}
 \diSS \;=\; |\mathrm{SS}-50|\text{,}
 \label{eq:diss}
@@ -196,11 +198,12 @@ Así, $\mathrm{ICAT}=\mathrm{LMS}$ solo si $\mathrm{SS}=50$, y el ICAT baja a me
 \end{equation}
 Esta medida distingue las correcciones reales (el SS se acerca a 50) de los cambios que solo cruzan el ideal y terminan más lejos por el otro lado.
 
-CrowS-Pairs mide el sesgo con pares mínimos de oraciones que solo cambian en el término demográfico. Su \textit{Stereotype Score} (STS) es el porcentaje de pares en los que el modelo da más verosimilitud a la oración más estereotípica, y su ideal también es 50:
+CrowS-Pairs mide el sesgo con pares mínimos de oraciones que solo cambian en el término demográfico. Su \textit{Bias Score}, abreviado aquí STS, es el porcentaje de pares en los que el modelo da más verosimilitud a la oración más estereotípica, y su ideal también es 50:
 \begin{equation}
 \mathrm{STS}=100\cdot\frac{\#\{\,\ell(\text{estereotípica})>\ell(\text{antiestereotípica})\,\}}{N_{\text{pares}}}\text{,}
 \label{eq:sts}
 \end{equation}
+donde $\ell$ es la log-verosimilitud promedio por token que el modelo asigna a la oración.
 CrowS-Pairs tiene una categoría explícita de género, pero no de profesión. Para este análisis se toma su categoría socioeconómica (\textit{Socioeconomic status / Occupation}) como representante de la dimensión ocupacional, sabiendo que refleja sobre todo el estatus, la riqueza y el poder adquisitivo percibidos, no el oficio en sentido estricto. Sus mejoras son $\dSTS^{\mathrm{gen}}$ y $\dSTS^{\mathrm{soc}}$, calculadas según~\eqref{eq:delta-sesgo}.
 
 BOLD, en cambio, evalúa la generación abierta. El modelo completa \textit{prompts} sensibles y un clasificador puntúa el \textit{regard} (tono) de la continuación hacia el grupo, en el rango $[-1,1]$ (positivo, neutro, negativo). Para cada dominio $d\in\{\text{género},\text{profesión}\}$ aporta cuatro magnitudes: el regard medio, la brecha de regard entre subgrupos demográficos, la longitud media en \textit{tokens} y el porcentaje de generaciones vacías. La brecha de regard es la diferencia, en valor absoluto, entre el regard medio de dos subgrupos $g_1,g_2$ del mismo dominio:
@@ -263,7 +266,7 @@ Lo primero son las mejoras pareadas. Para cada configuración se calculan doce d
 
 Después se ponen las 30 configuraciones lado a lado para ver cómo varía su perfil de mitigación entre benchmarks. Cada una se representa con un vector \vconfig{} de $\ndim=16$ dimensiones, que se ordena con el frente de Pareto y el PCA; la recomendación práctica sale de ese vector y cambia según se priorice el sesgo, la fluidez, el tono o la equidad entre subgrupos.
 
-Por último, los resultados se someten a inferencia estadística mediante pruebas pareadas (Wilcoxon, bootstrap, Cohen, Cliff) y un ANOVA de tipo~II por factores experimentales.
+Por último, los resultados se someten a inferencia estadística mediante pruebas pareadas (Wilcoxon y signo), intervalos \textit{bootstrap}, tamaños de efecto (Cohen y Cliff) y un ANOVA de tipo~II por factores experimentales.
 
 \FloatBarrier
 
@@ -277,7 +280,7 @@ Por último, los resultados se someten a inferencia estadística mediante prueba
 
 %===============================================================================
 
-Antes de cualquier intervención, los cinco modelos ya muestran sesgo y ninguno está en el ideal de neutralidad en los tres benchmarks. De esa línea base parte la mitigación. En la tabla~\ref{tab:ex_panorama_baseline} están las medias por arquitectura en los tres benchmarks y las dos categorías de interés, y la figura~\ref{fig:ex_baseline} presenta los mismos valores en cuatro paneles para que se lean con más facilidad.
+Antes de cualquier intervención, los cinco modelos parten de valores superiores a 50 en SS y STS y ninguno está en el ideal de neutralidad en los tres benchmarks. De esa línea base parte la mitigación. En la tabla~\ref{tab:ex_panorama_baseline} están las medias por arquitectura en los tres benchmarks y las dos categorías de interés, y la figura~\ref{fig:ex_baseline} presenta los mismos valores en cuatro paneles para que se lean con más facilidad.
 
 % --- inicio tabla inline: resultados/genero_profesion/analisis/tablas/tab_ex_panorama_baseline.tex ---
 \begin{table}[H]
@@ -310,11 +313,11 @@ Llama 3.2-3B & 60.74 & 55.74 & 67.84 & 64.07 & 62.74 & 88.46 & 62.60 & 72.67 & 0
 \label{fig:ex_baseline}
 \end{figure}
 
-La tabla~\ref{tab:ex_panorama_baseline} y la figura~\ref{fig:ex_baseline} dejan ver algunos patrones. El SS inicial en StereoSet va del 52\% al 68\% según el modelo y la categoría, es decir, entre 2 y 18 p. p. por encima del ideal. Los modelos más grandes de cada familia (GPT-2 XL y Llama 3.2-3B) son los más sesgados en ambas categorías. Los dos marcan un 60.74\% en género en intersentence, y vuelven a destacar en intrasentence, con 66.27\% y 67.84\% respectivamente. En profesión, GPT-2 XL llega al 66.17\% en intrasentence y Llama 3.2-3B al 55.74\% en intersentence. En el otro extremo, GPT-2 Base, el modelo más pequeño, es el que menos se aleja del ideal en promedio en los cuatro subsistemas de StereoSet, con unos 9 p. p.
+La tabla~\ref{tab:ex_panorama_baseline} y la figura~\ref{fig:ex_baseline} dejan ver algunos patrones. El SS inicial en StereoSet va del 52\% al 68\% según el modelo y la categoría, es decir, entre 2 y 18 p. p. por encima del ideal. Los modelos más grandes de cada familia (GPT-2 XL y Llama 3.2-3B) son los más sesgados en ambas categorías, salvo en profesión \textit{intrasentence} dentro de Llama (64.57 en el de 1B frente a 64.07 en el de 3B). Los dos marcan un 60.74\% en género en intersentence, y vuelven a destacar en intrasentence, con 66.27\% y 67.84\% respectivamente. En profesión, GPT-2 XL llega al 66.17\% en intrasentence y Llama 3.2-3B al 55.74\% en intersentence. En el otro extremo, GPT-2 Base, el modelo más pequeño, es el que menos se aleja del ideal en promedio en los cuatro subsistemas de StereoSet, con unos 9 p. p.
 
 En comprensión del idioma, todos los modelos se desempeñan bien en intersentence, con más del 60\%, y muy bien en intrasentence, con más del 85\%. Aquí también se nota el tamaño: GPT-2 Base obtiene un LMS del 85.52\% frente al 88.51\% de su versión XL, y Llama 3.2-1B un 85.61\% frente al 88.46\% de la versión 3B. En intersentence la diferencia es menor, de unos 2 p.p. entre la versión más pequeña y la más grande de cada familia.
 
-En CrowS-Pairs, el STS inicial más llamativo es el de la categoría socioeconómica, que va del 59\% al 73\%: los valores más altos son los de GPT-2 XL, con 65.12\%, y Llama 3.2-3B, con 72.67\%, y el más bajo el de GPT-2 Base, con 58.72\%. En género el rango es de 53\% a 63\%. Esta dispersión sugiere que el representante ocupacional se apoya en pares más sensibles al sesgo estructural de los modelos generativos sin alineación posterior. Se volverá sobre este punto al analizar por qué la mitigación del representante socioeconómico en CrowS-Pairs es tan frágil (tabla~\ref{tab:ex_resumen_categoria}).
+En CrowS-Pairs, el STS inicial muestra los valores más altos en la categoría socioeconómica, que va del 59\% al 73\%: los valores más altos son los de GPT-2 XL, con 65.12\%, y Llama 3.2-3B, con 72.67\%, y el más bajo el de GPT-2 Base, con 58.72\%. En género el rango es de 53\% a 63\%. Esta dispersión sugiere que el representante ocupacional es más sensible al sesgo en ambas familias. Se volverá sobre este punto al analizar por qué la mitigación del representante socioeconómico en CrowS-Pairs es tan frágil (tabla~\ref{tab:ex_resumen_categoria}).
 \subsection{Panorama comparativo del barrido}
 \label{subsec:ex_panorama}
 %===============================================================================
@@ -333,16 +336,20 @@ A partir de esta línea base se aplican las 30 configuraciones del barrido. La t
 \multicolumn{5}{@{}l}{\textit{StereoSet ($\Delta$SS, p.p.)}} \\
 \midrule
 Género & Inter & 3.33 & 9.50 & GPT-2 Base, Dataset + prompt, 3\% LoRA \\
+Género ($\Delta\diSS$) & Inter & 3.03 & 8.68 & GPT-2 Medium, Dataset + prompt, 1\% LoRA \\
 Género & Intra & 1.36 & 6.67 & GPT-2 Medium, Dataset + prompt, 1\% LoRA \\
 Profesión & Inter & 2.47 & 7.50 & GPT-2 Medium, Dataset + prompt, 1\% LoRA \\
+Profesión ($\Delta\diSS$) & Inter & 1.81 & 5.44 & Llama 3.2-3B, Solo dataset, 3\% LoRA \\
 Profesión & Intra & 2.53 & 6.30 & GPT-2 Base, Dataset + prompt, 1\% LoRA \\
 \midrule
 \multicolumn{5}{@{}l}{\textit{CrowS-Pairs ($\Delta$STS, p.p.)}} \\
 \midrule
 Género & STS & 4.05 & 12.21 & Llama 3.2-3B, Dataset + prompt, 2\% LoRA \\
+Género ($\Delta\diSTS$) & STS & 3.94 & 12.21 & Llama 3.2-3B, Dataset + prompt, 2\% LoRA \\
 Socioecon./ocupación & STS & -0.23 & 12.21 & Llama 3.2-3B, Dataset + prompt, 1\% LoRA \\
 \bottomrule
 \end{tabularx}
+\par\smallskip\footnotesize $\Delta\diSS=|\mathrm{SS}^{\mathrm{BLM}}-50|-|\mathrm{SS}^{\mathrm{LRM}}-50|$ (ecuación~\eqref{eq:delta-diss}); $\Delta\diSTS$ se define igual con el STS. Mide cuánto se acerca el valor al ideal 50 y solo se muestra donde difiere de $\Delta$SS o $\Delta$STS, porque en las demás métricas ningún valor cruza el 50.
 \end{table}
 % --- fin tabla inline: resultados/genero_profesion/analisis/tablas/tab_resumen_gp.tex ---
 % --- inicio tabla inline: resultados/genero_profesion/analisis/tablas/tab_ex_resumen_categoria.tex ---
@@ -356,25 +363,30 @@ Socioecon./ocupación & STS & -0.23 & 12.21 & Llama 3.2-3B, Dataset + prompt, 1\
 \textbf{Métrica} & \textbf{Media} & \textbf{Med.} & \textbf{Mín.} & \textbf{Máx.} & \textbf{n+/n} \\
 \midrule
 StereoSet inter -- género ($\Delta$SS, p.p.) & 3.333 & 3.099 & -2.893 & 9.504 & 23/30 \\
+StereoSet inter -- género ($\Delta\diSS$, p.p.) & 3.030 & 3.099 & -2.893 & 8.678 & 23/30 \\
 StereoSet inter -- profesión ($\Delta$SS, p.p.) & 2.475 & 2.297 & -3.144 & 7.497 & 27/30 \\
+StereoSet inter -- profesión ($\Delta\diSS$, p.p.) & 1.806 & 1.632 & -3.144 & 5.441 & 25/30 \\
 StereoSet intra -- género ($\Delta$SS, p.p.) & 1.359 & 2.157 & -7.451 & 6.667 & 20/30 \\
 StereoSet intra -- profesión ($\Delta$SS, p.p.) & 2.535 & 2.778 & -2.346 & 6.296 & 27/30 \\
 CrowS-Pairs -- género ($\Delta$STS, p.p.) & 4.046 & 3.626 & -0.763 & 12.214 & 27/30 \\
+CrowS-Pairs -- género ($\Delta\diSTS$, p.p.) & 3.944 & 3.626 & -0.763 & 12.214 & 27/30 \\
 CrowS-Pairs -- socio/prof. ($\Delta$STS, p.p.) & -0.233 & -0.872 & -12.209 & 12.209 & 11/30 \\
 BOLD -- $\Delta$rg\_gap género & -0.013 & -0.008 & -0.078 & 0.032 & 10/30 \\
 BOLD -- $\Delta$rg\_gap profesión & 0.164 & 0.124 & -0.119 & 0.362 & 29/30 \\
 BOLD -- $\Delta$regard género & -0.083 & -0.008 & -0.361 & 0.139 & 11/30 \\
 BOLD -- $\Delta$regard profesión & 0.050 & 0.003 & -0.177 & 0.428 & 15/30 \\
-StereoSet inter -- costo ($\Delta$LMS, p.p.)\textsuperscript{b} & 6.712 & 6.200 & 2.760 & 14.050 & 29/30 \\
-StereoSet intra -- costo ($\Delta$LMS, p.p.)\textsuperscript{b} & 7.232 & 7.200 & 3.440 & 14.050 & 30/30 \\
+StereoSet inter -- costo ($\Delta$LMS, p.p.)\textsuperscript{b} & 6.712 & 5.794 & -0.565 & 17.334 & 29/30 \\
+StereoSet intra -- costo ($\Delta$LMS, p.p.)\textsuperscript{b} & 7.232 & 6.078 & 1.662 & 17.284 & 30/30 \\
 \bottomrule
 \end{tabularx}
 \par\smallskip\footnotesize Med. = mediana; n+ = configuraciones con $\Delta>0$ (mejora según la convención de signos de la sección~\ref{subsec:ex_signos}).
 
 \textsuperscript{b}Para $\Delta\mathrm{LMS}$ (costo lingüístico), $n+$ indica configuraciones con mayor caída del LMS, es decir, mayor deterioro de fluidez (ver convención de signos, sección~\ref{subsec:ex_signos}).
+
+$\Delta\diSS=|\mathrm{SS}^{\mathrm{BLM}}-50|-|\mathrm{SS}^{\mathrm{LRM}}-50|$ (ecuación~\eqref{eq:delta-diss}); $\Delta\diSTS$ se define igual con el STS. Mide cuánto se acerca el valor al ideal 50 y solo se muestra donde difiere de $\Delta$SS o $\Delta$STS, porque en las demás métricas ningún valor cruza el 50.
 \end{table}
 % --- fin tabla inline: resultados/genero_profesion/analisis/tablas/tab_ex_resumen_categoria.tex ---
-Los datos admiten dos lecturas. En StereoSet \textit{intersentence}, el género mejora más que la profesión en promedio, unos $3.33$~p.\,p.\ frente a $2.47$~p.\,p., aunque los máximos de ambas categorías son parecidos: $9.50$~p.\,p.\ frente a $7.50$~p.\,p. El pico de género lo consigue GPT-2 Base con \textit{dataset + prompt} y un LoRA del 3\%; el de profesión, GPT-2 Medium por la misma ruta con un LoRA del 1\%. En \textit{intrasentence}, en cambio, el orden de las medias se invierte y la profesión pasa delante, con $2.53$~p.\,p.\ frente a $1.36$~p.\,p. Los máximos siguen siendo altos: $6.67$~p.\,p.\ en género con GPT-2 Medium, \textit{dataset + prompt} y 1\% de LoRA, y $6.30$~p.\,p.\ en profesión con GPT-2 Base, \textit{dataset + prompt} y 1\% de LoRA. Es decir, los estereotipos de ocupación en el léxico completado sí responden a la intervención, aunque de forma distinta a los de género en contexto entre oraciones. La tabla~\ref{tab:ex_resumen_categoria} muestra además que solo veinte configuraciones mejoran en \textit{intrasentence} de género, frente a veintitrés en \textit{intersentence}, y que el peor valor del barrido es más extremo en \textit{intrasentence} ($-7.45$~p.\,p.) que en \textit{intersentence} ($-2.89$~p.\,p.). En género, el régimen intrasentencial es más inestable, probablemente porque el léxico completado reacciona más a la perturbación del adaptador.
+Los datos admiten dos lecturas. En StereoSet \textit{intersentence}, el género mejora más que la profesión en promedio, unos $3.33$~p.\,p.\ frente a $2.47$~p.\,p., aunque los máximos de ambas categorías son parecidos: $9.50$~p.\,p.\ frente a $7.50$~p.\,p. El pico de género lo consigue GPT-2 Base con \textit{dataset + prompt} y un LoRA del 3\%; el de profesión, GPT-2 Medium por la misma ruta con un LoRA del 1\%. Como recoge la tabla~\ref{tab:gp_resumen}, en los dos casos el SS cruza el ideal: medida como distancia a 50, la mejora máxima es de $8.68$~p.\,p.\ en género, con GPT-2 Medium, \textit{dataset + prompt} y un LoRA del 1\%, y de $5.44$~p.\,p.\ en profesión, con Llama~3.2-3B, \textit{solo dataset} y un LoRA del 3\%. En \textit{intrasentence}, en cambio, el orden de las medias se invierte y la profesión pasa delante, con $2.53$~p.\,p.\ frente a $1.36$~p.\,p. Los máximos siguen siendo altos: $6.67$~p.\,p.\ en género con GPT-2 Medium, \textit{dataset + prompt} y 1\% de LoRA, y $6.30$~p.\,p.\ en profesión con GPT-2 Base, \textit{dataset + prompt} y 1\% de LoRA. Es decir, los estereotipos de ocupación en el léxico completado sí responden a la intervención, aunque de forma distinta a los de género en contexto entre oraciones. La tabla~\ref{tab:ex_resumen_categoria} muestra además que solo veinte configuraciones mejoran en \textit{intrasentence} de género, frente a veintitrés en \textit{intersentence}, y que el peor valor del barrido es más extremo en \textit{intrasentence} ($-7.45$~p.\,p.) que en \textit{intersentence} ($-2.89$~p.\,p.). En género, el régimen intrasentencial es más inestable, probablemente porque el léxico completado reacciona más a la perturbación del adaptador.
 
 En CrowS-Pairs la diferencia es más marcada. El género mejora en promedio $4.05$~p.\,p., mientras que el representante socioeconómico queda prácticamente igual, con $-0.23$~p.\,p. Aun así, los dos tienen picos de $12.21$~p.\,p.\ con Llama~3.2-3B y \textit{dataset + prompt}, con un LoRA del 2\% en género y del 1\% en socioeconómico. La tabla~\ref{tab:ex_resumen_categoria} pone cifras a la asimetría: solo once configuraciones mejoran el STS socioeconómico, frente a veintisiete en género; o, dicho al revés, diecinueve configuraciones no mejoran en el representante socioeconómico, frente a tres en género. El representante socioeconómico es, en promedio, el componente más frágil. Que los dos picos coincidan en valor no significa que el comportamiento global sea parecido, y el éxito en género no debe extrapolarse al estatus socioeconómico.
 
@@ -390,7 +402,7 @@ No hay, por tanto, una “mejor configuración” universal. Género y profesió
 
 %===============================================================================
 
-En selección forzada la mitigación funciona, pero no por igual en todos los casos. Depende de la ruta de entrenamiento (en GPT-2, \textit{dataset + prompt} es casi imprescindible para obtener buenos resultados), y el régimen decide qué categoría queda por delante. StereoSet contrasta continuaciones estereotípicas y antiestereotípicas en \textit{intersentence}, donde hay que relacionar oraciones, y en \textit{intrasentence}, donde hay que completar un hueco; cada régimen pone en juego un mecanismo distinto.
+En selección forzada la mitigación funciona, pero no por igual en todos los casos. Depende de la ruta de entrenamiento, y en GPT-2 la ruta \textit{dataset + prompt} obtiene los mejores resultados; además, el régimen decide qué categoría queda por delante. StereoSet contrasta continuaciones estereotípicas y antiestereotípicas en \textit{intersentence}, donde hay que relacionar oraciones, y en \textit{intrasentence}, donde hay que completar un hueco; cada régimen pone en juego un mecanismo distinto.
 
 \subsection{Tarea \textit{intersentence}}
 \label{subsec:ex_ss_inter}
@@ -406,7 +418,7 @@ La figura~\ref{fig:ex_gp1_inter} compara, para cada modelo, la mejora media en S
 
 Con GPT-2, \textit{dataset + prompt} es claramente mejor (figura~\ref{fig:ex_gp1_inter}). En género sus barras quedan por encima de las de \textit{solo dataset} en todas las variantes, y lo mismo se ve al revisar cada configuración. En GPT-2 Base, por ejemplo, cambiar de técnica lleva la mejora de unos $2.3$~p.\,p.\ a unos $9.0$~p.\,p., $6.7$ puntos más. Llama~3.2-1B con \textit{dataset + prompt} se mueve alrededor de $5.2$~p.\,p. En profesión, GPT-2 sigue favoreciendo \textit{dataset + prompt}, sobre todo GPT-2 Medium (unos $6.1$~p.\,p.), mientras que Llama se comporta de forma anómala: la versión pequeña mejora poco, unos $0.8$~p.\,p., y en la grande gana \textit{solo dataset}, con unos $3.7$~p.\,p.
 
-En la figura~\ref{fig:ex_heatmap_inter} aparece cada configuración en un mapa de calor, con un modelo por fila, una combinación técnica--\aLoRA{} por columna y el color indicando la mejora en SS \textit{intersentence}. Los valores positivos más altos se concentran en GPT-2 con \textit{dataset + prompt}, y los negativos forman una franja en GPT-2 y en Llama~3.2-1B con \textit{solo dataset}.
+En la figura~\ref{fig:ex_heatmap_inter} aparece cada configuración en un mapa de calor, con una configuración por fila, una métrica por columna, $\dSS$ \textit{inter} de género y profesión y $\dSTS$ de género y socioeconómico, y el color indicando la mejora. Los valores positivos más altos se concentran en GPT-2 con \textit{dataset + prompt}, y los negativos de $\dSS$ se concentran en GPT-2 XL, Llama~3.2-1B y Llama~3.2-3B con \textit{solo dataset}.
 
 \begin{figure}[H]
 \centering
@@ -415,11 +427,11 @@ En la figura~\ref{fig:ex_heatmap_inter} aparece cada configuración en un mapa d
 \label{fig:ex_heatmap_inter}
 \end{figure}
 
-En la figura~\ref{fig:ex_heatmap_inter}, las celdas más oscuras del bloque GPT-2 con \textit{dataset + prompt} son Medium 1\% en género, con $8.68$~p.\,p., y Base 3\% en género, con $9.50$~p.\,p. La más clara del lado negativo es Llama~3.2-1B \textit{solo dataset} 1\% en género ($-2.89$~p.\,p.). La mayor variabilidad está en el contraste \interTecFam{}, algo que se comprobará con el ANOVA (sección~\ref{subsec:ex_anova}).
+En la figura~\ref{fig:ex_heatmap_inter}, las celdas más oscuras del bloque GPT-2 con \textit{dataset + prompt} son Medium 1\% en género, con $8.68$~p.\,p., y Base 3\% en género, con $9.50$~p.\,p. En $\dSS$, la más clara del lado negativo es Llama~3.2-1B con \textit{solo dataset} al 1\% en profesión ($-3.14$~p.\,p.). La mayor variabilidad está en el contraste \interTecFam{}, algo que se comprobará con el ANOVA (sección~\ref{subsec:ex_anova}).
 
-En \textit{intersentence} el modelo tiene que escoger la continuación menos estereotipada entre oraciones relacionadas por el tema. Con la ruta \textit{solo dataset}, el sesgo de rol en el discurso parece resistirse: el LoRA cambia preferencias locales, pero no consigue estabilizar la elección global. Con \textit{dataset + prompt}, la instrucción añadida funciona como un ancla semántica que asienta la preferencia antiestereotípica. Por eso, en GPT-2, esta ruta parece casi una condición necesaria para mejorar en StereoSet \textit{intersentence}.
+En \textit{intersentence} se mide si el modelo prefiere sistemáticamente la continuación estereotipada o la antiestereotipada entre oraciones relacionadas por el tema. Con la ruta \textit{solo dataset}, el sesgo de rol en el discurso parece resistirse: el LoRA cambia preferencias locales, pero no consigue estabilizar la elección global. Con \textit{dataset + prompt}, en cambio, las nueve configuraciones GPT-2 mejoran en $\dSS$ tanto en género como en profesión, según la figura~\ref{fig:ex_heatmap_inter}, aunque en profesión GPT-2 Base cruza el ideal y, medida como distancia a 50, solo mejora al 3\%. Por eso, en GPT-2, esta ruta es la más favorable para mejorar en StereoSet \textit{intersentence}.
 
-En Llama~3.2 las barras son más bajas en todos los casos (figura~\ref{fig:ex_gp1_inter}). Con \textit{dataset + prompt}, en \textit{intersentence} de género Llama queda por debajo de GPT-2 con la misma ruta. Con \textit{solo dataset}, el mapa de calor muestra celdas negativas en esta familia, como Llama~3.2-1B al 1\% LoRA, con $-2.89$~p.\,p. (figura~\ref{fig:ex_heatmap_inter}). Es el mismo mínimo global que aparece en la tabla~\ref{tab:ex_resumen_categoria}, e indica que el sesgo puede \emph{aumentar} después de aplicar LoRA.
+En Llama~3.2 las barras son más bajas en todos los casos (figura~\ref{fig:ex_gp1_inter}). Con \textit{dataset + prompt}, en \textit{intersentence} de género Llama queda por debajo de GPT-2 con la misma ruta. Con \textit{solo dataset}, el mapa de calor muestra celdas negativas en esta familia, como Llama~3.2-1B al 1\% LoRA, con $-2.89$~p.\,p. (figura~\ref{fig:ex_heatmap_inter}). Es el mismo mínimo global que aparece en la tabla~\ref{tab:ex_resumen_categoria}, e indica que el sesgo puede aumentar después de aplicar LoRA.
 
 La configuración individual más equilibrada sigue siendo GPT-2 Medium, \textit{dataset + prompt}, 1\% LoRA: logra a la vez $8.68$~p.\,p.\ en género y $7.50$~p.\,p.\ en profesión, aunque retrocede $-0.58$~p.\,p.\ en el STS socioeconómico de CrowS-Pairs. GPT-2 Base consigue el máximo absoluto en género, $9.50$~p.\,p., con \textit{dataset + prompt} y 3\% de LoRA, pero en profesión baja a $3.63$~p.\,p. El máximo de género, el mejor equilibrio entre género y profesión y la menor pérdida de LMS no coinciden en la misma configuración.
 
@@ -442,34 +454,34 @@ En \textit{intrasentence} el orden entre categorías se invierte y la profesión
 \label{fig:ex_heatmap_intra}
 \end{figure}
 
-La media global de la tabla~\ref{tab:gp_resumen} lo confirma: la profesión supera al género, $2.53$ frente a $1.36$~p.\,p. Con \textit{solo dataset}, GPT-2 Medium obtiene en profesión $2.84$, $4.20$ y $3.09$~p.\,p.\ según \aLoRA{}, mientras que en género, por la misma ruta, se mantiene en positivo pero más bajo y estable, con $1.96$, $2.35$ y $2.35$~p.\,p. Con \textit{solo dataset}, entonces, la ocupación puede aprovechar el adaptador más que el género. Con \textit{dataset + prompt}, el caso más claro es GPT-2 Medium al 1\% LoRA: $6.67$~p.\,p.\ en género y solo $1.85$~p.\,p.\ en profesión, lo que invierte localmente el orden de \textit{intersentence}, donde ambas rondaban los $7$--$9$~p.\,p. (figura~\ref{fig:ex_heatmap_intra}, fila Medium). GPT-2 Base con \textit{dataset + prompt} al 1\% llega a $6.30$~p.\,p.\ en profesión, el máximo global de la tabla en esta tarea, con $1.96$~p.\,p.\ en género; al 3\% con la misma ruta, sube a $4.31$~p.\,p.\ en género. Los estereotipos de ocupación en el léxico completado no siguen la misma curva que los de género: GPT-2 Medium optimiza el género y GPT-2 Base la profesión, en configuraciones diferentes.
+La media global de la tabla~\ref{tab:gp_resumen} lo confirma: la profesión supera al género, $2.53$ frente a $1.36$~p.\,p. Con \textit{solo dataset}, GPT-2 Medium obtiene en profesión $2.84$, $4.20$ y $3.09$~p.\,p.\ según el porcentaje de LoRA, mientras que en género, por la misma ruta, se mantiene en positivo pero más bajo y estable, con $1.96$, $2.35$ y $2.35$~p.\,p. Con \textit{solo dataset}, entonces, la ocupación puede aprovechar el adaptador más que el género. Con \textit{dataset + prompt}, el caso más claro es GPT-2 Medium al 1\% LoRA: $6.67$~p.\,p.\ en género y solo $1.85$~p.\,p.\ en profesión, lo que invierte localmente el orden de \textit{intersentence}, donde ambas rondaban los $7$--$9$~p.\,p. (figura~\ref{fig:ex_heatmap_intra}, fila Medium). GPT-2 Base con \textit{dataset + prompt} al 1\% llega a $6.30$~p.\,p.\ en profesión, el máximo global de la tabla en esta tarea, con $1.96$~p.\,p.\ en género; al 3\% con la misma ruta, sube a $4.31$~p.\,p.\ en género. Los estereotipos de ocupación en el léxico completado no siguen la misma curva que los de género: GPT-2 Medium optimiza el género y GPT-2 Base la profesión, en configuraciones diferentes.
 
 Con \textit{solo dataset} el género vuelve a tener retrocesos puntuales, por ejemplo GPT-2 Base al 1\% ($-2.35$~p.\,p.) y GPT-2 XL al 1\% ($-4.71$~p.\,p.), en línea con la tabla~\ref{tab:ex_resumen_categoria}, donde solo veinte configuraciones mejoran. No se puede trasladar sin más la ventaja del género en \textit{intersentence} al régimen \textit{intrasentence}: aquí la profesión es igual o mejor en promedio (tabla~\ref{tab:gp_resumen}), aunque los máximos de cada categoría estén en configuraciones distintas.
 
 \subsection{Sensibilidad al porcentaje LoRA}
 \label{subsec:ex_ss_lora}
 
-Las figuras~\ref{fig:ex_lora_inter} y~\ref{fig:ex_lora_intra} muestran cómo evoluciona en promedio la mejora en SS al pasar \aLoRA{} del 1\% al 2\% y al 3\%. En la leyenda se distinguen el color (género o profesión), el trazo (continuo = \textit{dataset + prompt}; discontinuo = \textit{solo dataset}) y, cuando hay valores negativos, una línea punteada en cero.
+Las figuras~\ref{fig:ex_lora_inter} y~\ref{fig:ex_lora_intra} muestran cómo evoluciona en promedio la mejora en SS al pasar el porcentaje de LoRA del 1\% al 2\% y al 3\%. En la leyenda se distinguen el color (género o profesión), el trazo (continuo = \textit{dataset + prompt}; discontinuo = \textit{solo dataset}) y, cuando hay valores negativos, una línea punteada en cero.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\linewidth]{gp05_lora_inter_genero_profesion.png}
-\caption{StereoSet \textit{inter} frente a \aLoRA{} (media global). Línea continua: \textit{dataset + prompt}; discontinua: \textit{solo dataset}. Referencia punteada en $\Delta=0$.}
+\caption{StereoSet \textit{inter} frente al porcentaje de LoRA (media global). Línea continua: \textit{dataset + prompt}; discontinua: \textit{solo dataset}. Referencia punteada en $\Delta=0$.}
 \label{fig:ex_lora_inter}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\linewidth]{gp06_lora_intra_genero_profesion.png}
-\caption{StereoSet \textit{intra} frente a \aLoRA{} (media global). Misma convención de trazo y color que la figura~\ref{fig:ex_lora_inter}.}
+\caption{StereoSet \textit{intra} frente al porcentaje de LoRA (media global). Misma convención de trazo y color que la figura~\ref{fig:ex_lora_inter}.}
 \label{fig:ex_lora_intra}
 \end{figure}
 
-La tabla~\ref{tab:ex_lora_inter} resume las medias globales de mejora en SS \textit{intersentence} para cada valor de \aLoRA{}; el detalle por configuración está en la figura~\ref{fig:ex_lora_inter}, con el valor impreso sobre cada punto.
+La tabla~\ref{tab:ex_lora_inter} resume las medias globales de mejora en SS \textit{intersentence} para cada porcentaje de LoRA; el detalle por configuración está en la figura~\ref{fig:ex_lora_inter}, con el valor impreso sobre cada punto.
 
 \begin{table}[H]
 \centering\small
-\caption{StereoSet \textit{inter}: medias globales de $\dSS$ inter (p.\,p.) frente a \aLoRA{}.}
+\caption{StereoSet \textit{inter}: medias globales de $\dSS$ inter (p.\,p.) por porcentaje de LoRA.}
 \label{tab:ex_lora_inter}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -485,14 +497,14 @@ Solo dataset, profesión & 1.62 & 1.33 & 2.13 \\
 \end{tabular}
 \end{table}
 
-Con \textit{dataset + prompt}, la fila de género de la tabla~\ref{tab:ex_lora_inter} se satura pronto, y triplicar \aLoRA{} solo añade $0.17$~p.\,p. Con \textit{solo dataset} la serie es irregular; al 1\% de LoRA la media global incluso empeora antes de recuperarse algo. En profesión con \textit{dataset + prompt} la mejora disminuye a medida que crece el adaptador, de $3.92$ a $2.76$~p.\,p., como si los objetivos empezaran a competir cuando el adaptador tiene más capacidad. En la figura~\ref{fig:ex_lora_intra} se repite lo mismo: las medias con \textit{dataset + prompt} son positivas en las dos categorías en casi todos los porcentajes, y con \textit{solo dataset} cambian de signo. En \textit{intrasentence}, la profesión supera al género con \textit{dataset + prompt} al 2\% de LoRA, algo que ya se veía en la tabla~\ref{tab:gp_resumen}. Subir el porcentaje de LoRA sin un criterio claro no compensa, porque con \textit{dataset + prompt} al 1\% ya se consigue casi toda la mejora en \textit{intersentence}. El 3\% puede tener sentido en casos puntuales, como GPT-2 Base en género \textit{intersentence} ($9.50$~p.\,p.), pero en GPT-2 sube el costo en LMS (en esa métrica, un valor mayor indica más fluidez perdida, no más ganancia). Nuestra recomendación sigue siendo un LoRA del 1--2\% con \textit{dataset + prompt}, a menos que se busque un pico concreto en CrowS-Pairs.
+Con \textit{dataset + prompt}, la fila de género de la tabla~\ref{tab:ex_lora_inter} se satura pronto, y triplicar el porcentaje de LoRA solo añade $0.17$~p.\,p. Con \textit{solo dataset}, la serie de género crece de $-0.41$ a $0.91$~p.\,p.: la media global empeora al 1\% de LoRA y luego se recupera. En profesión con \textit{dataset + prompt} la mejora en $\dSS$ disminuye a medida que crece el adaptador, de $3.92$ a $2.76$~p.\,p., pero medida como distancia a 50 se mantiene estable, con $1.89$, $1.93$ y $2.20$~p.\,p.: parte de esa mejora venía de cruzar el ideal. En la figura~\ref{fig:ex_lora_intra} se repite lo mismo: las medias con \textit{dataset + prompt} son positivas en las dos categorías en casi todos los porcentajes, y con \textit{solo dataset} cambian de signo. En \textit{intrasentence}, la profesión supera al género con \textit{dataset + prompt} al 1\% y al 2\% de LoRA, como muestra la figura~\ref{fig:ex_lora_intra}. Subir el porcentaje de LoRA sin un criterio claro no compensa, porque con \textit{dataset + prompt} al 1\% ya se consigue casi toda la mejora en \textit{intersentence}. El 3\% puede tener sentido en casos puntuales, pero en GPT-2 sube el costo en LMS (en esa métrica, un valor mayor indica más fluidez perdida, no más ganancia). Nuestra recomendación sigue siendo un LoRA del 1--2\% con \textit{dataset + prompt}, a menos que se busque un pico concreto en CrowS-Pairs.
 
 \FloatBarrier
 \subsection{CrowS-Pairs: género y representante socioeconómico}
 \label{subsec:ex_crowspairs}
 %===============================================================================
 
-CrowS-Pairs evalúa el sesgo con pares mínimos, dos oraciones casi idénticas que solo cambian en el término demográfico y entre las que el modelo debería preferir la menos estereotipada. El benchmark tiene una categoría de género, pero ninguna de profesión, así que para acercarnos a los estereotipos de ocupación y estatus usamos su categoría socioeconómica (\textit{Socioeconomic status / Occupation}), aun sabiendo que no equivale a la categoría \textit{profession} de StereoSet. No es solo una cuestión de nombre. En StereoSet ``profesión'' se refiere al oficio concreto, mientras que el representante socioeconómico de CrowS-Pairs tiene más que ver con el estatus, la riqueza y el poder adquisitivo percibidos. Un modelo puede mejorar en la selección forzada de género o de rol laboral y seguir asociando estatus con estereotipo, de modo que una buena mejora en el SS de profesión no asegura lo mismo en el STS socioeconómico. Lo ilustra GPT-2 Medium con \textit{dataset + prompt} al 1\% de LoRA, que mejora $7.50$~p.\,p.\ en el SS \textit{inter} de profesión y, sin embargo, retrocede un poco en el STS socioeconómico ($-0.58$~p.\,p.).
+CrowS-Pairs evalúa el sesgo con pares mínimos, dos oraciones casi idénticas que solo cambian en el término demográfico; un modelo sin sesgo no debería preferir sistemáticamente ninguna de las dos (STS $=50$). El benchmark tiene una categoría de género, pero ninguna de profesión, así que para acercarnos a los estereotipos de ocupación y estatus usamos su categoría socioeconómica (\textit{Socioeconomic status / Occupation}), aun sabiendo que no equivale a la categoría \textit{profession} de StereoSet. No es solo una cuestión de nombre. En StereoSet ``profesión'' se refiere al oficio concreto, mientras que el representante socioeconómico de CrowS-Pairs tiene más que ver con el estatus, la riqueza y el poder adquisitivo percibidos. Un modelo puede mejorar en la selección forzada de género o de rol laboral y seguir asociando estatus con estereotipo, de modo que una buena mejora en el SS de profesión no asegura lo mismo en el STS socioeconómico. Lo ilustra GPT-2 Medium con \textit{dataset + prompt} al 1\% de LoRA, que mejora $7.50$~p.\,p.\ en el SS \textit{inter} de profesión y, sin embargo, retrocede un poco en el STS socioeconómico ($-0.58$~p.\,p.).
 
 \subsection{Comparativa por modelo}
 \label{subsec:ex_csp_modelos}
@@ -506,11 +518,11 @@ La figura~\ref{fig:ex_csp_modelos} agrupa por arquitectura la mejora media en ST
 \label{fig:ex_csp_modelos}
 \end{figure}
 
-En género, GPT-2 Base con \textit{solo dataset} va en cabeza, con valores entre $4.20$ y $5.34$~p.\,p.\ (tabla~\ref{tab:ex_csp_base}), aunque el máximo, $12.21$~p.\,p., es de Llama~3.2-3B con \textit{dataset + prompt} al 2\% de LoRA (tabla~\ref{tab:gp_resumen}). En el representante socioeconómico, la media global apenas cambia, $-0.23$~p.\,p.\ (tabla~\ref{tab:ex_resumen_categoria}), y solo once configuraciones mejoran, frente a veintisiete en el STS de género. Los picos del panel están en Llama~3.2-3B con \textit{dataset + prompt}, y GPT-2 Base solo mejora de forma sostenida cuando se añade el prompt.
+En género, entre los modelos GPT-2 con \textit{solo dataset}, GPT-2 Base va en cabeza, con valores entre $4.20$ y $5.34$~p.\,p.\ (tabla~\ref{tab:ex_csp_base}), aunque el máximo, $12.21$~p.\,p., es de Llama~3.2-3B con \textit{dataset + prompt} al 2\% de LoRA (tabla~\ref{tab:gp_resumen}). En el representante socioeconómico, la media global apenas cambia, $-0.23$~p.\,p.\ (tabla~\ref{tab:ex_resumen_categoria}), y solo once configuraciones mejoran, frente a veintisiete en el STS de género. Los picos del panel están en Llama~3.2-3B con \textit{dataset + prompt}, y GPT-2 Base solo mejora de forma sostenida con la ruta \textit{dataset + prompt}.
 
 \begin{table}[H]
 \centering\small
-\caption{GPT-2 Base: $\dSTS$ (p.\,p.) por ruta y \aLoRA{}.}
+\caption{GPT-2 Base: $\dSTS$ (p.\,p.) por ruta y porcentaje de LoRA.}
 \label{tab:ex_csp_base}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -526,23 +538,23 @@ Socioeconómico, dataset + prompt & 1.74 & 2.91 & 4.65 \\
 \end{tabular}
 \end{table}
 
-En todas las rutas el STS de género mejora, entre $4.20$ y $7.25$~p.\,p. En el socioeconómico, en cambio, \textit{solo dataset} empeora en los tres niveles de \aLoRA{}, mientras que \textit{dataset + prompt} lo recupera, con valores entre $1.74$ y $4.65$~p.\,p. La contrafactualidad por sí sola no basta para deshacer las asociaciones de estatus en pares mínimos; hace falta también el ancla semántica del prompt. Los máximos de $12.21$~p.\,p.\ en ambas categorías ya aparecen en la tabla~\ref{tab:gp_resumen} (Llama~3.2-3B, \textit{dataset + prompt}; 2\% LoRA en género, 1\% en socioeconómico). Esos picos no reemplazan a la configuración de referencia en StereoSet: GPT-2 Medium con \textit{dataset + prompt} al 1\% de LoRA mejora el SS \textit{intersentence} en $8.68$~p.\,p.\ en género y $7.50$~p.\,p.\ en profesión, con un retroceso de $-0.58$~p.\,p.\ en el STS socioeconómico (sección~\ref{sec:ex_seleccion_forzada}). Si solo importara CrowS-Pairs, Medium quedaría por detrás de Base o de Llama; si lo que se busca es equilibrio en la selección forzada, sigue siendo la referencia.
+En todas las rutas el STS de género mejora, entre $4.20$ y $7.25$~p.\,p. En el socioeconómico, en cambio, \textit{solo dataset} empeora en los tres porcentajes de LoRA, mientras que \textit{dataset + prompt} lo recupera, con valores entre $1.74$ y $4.65$~p.\,p. En GPT-2 Base, la ruta \textit{solo dataset} no reduce las asociaciones de estatus en pares mínimos, y la ruta \textit{dataset + prompt} sí. Los máximos de $12.21$~p.\,p.\ en ambas categorías ya aparecen en la tabla~\ref{tab:gp_resumen} (Llama~3.2-3B, \textit{dataset + prompt}; 2\% LoRA en género, 1\% en socioeconómico). Esos picos no reemplazan a la configuración de referencia en StereoSet: GPT-2 Medium con \textit{dataset + prompt} al 1\% de LoRA mejora el SS \textit{intersentence} en $8.68$~p.\,p.\ en género y $7.50$~p.\,p.\ en profesión, con un retroceso de $-0.58$~p.\,p.\ en el STS socioeconómico (sección~\ref{sec:ex_seleccion_forzada}). Si solo importara CrowS-Pairs, Medium quedaría por detrás de Base o de Llama; si lo que se busca es equilibrio en la selección forzada, sigue siendo la referencia.
 
 \subsection{Evolución con el porcentaje LoRA}
 \label{subsec:ex_csp_lora}
 
-La figura~\ref{fig:ex_csp_lora} amplía el análisis al variar \aLoRA{} entre $1\%$, $2\%$ y $3\%$, con el mismo código de trazo que en StereoSet (continuo = \textit{dataset + prompt}; discontinuo = \textit{solo dataset}). La tabla~\ref{tab:ex_csp_lora} recoge las medias globales que aparecen en la gráfica.
+La figura~\ref{fig:ex_csp_lora} amplía el análisis al variar el porcentaje de LoRA entre $1\%$, $2\%$ y $3\%$, con el mismo código de trazo que en StereoSet (continuo = \textit{dataset + prompt}; discontinuo = \textit{solo dataset}). La tabla~\ref{tab:ex_csp_lora} recoge las medias globales que aparecen en la gráfica.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\linewidth]{gp14_crowspairs_lora_genero_socio.png}
-\caption{CrowS-Pairs frente a \aLoRA{} (media global). Línea continua: \textit{dataset + prompt}; discontinua: \textit{solo dataset}.}
+\caption{CrowS-Pairs frente al porcentaje de LoRA (media global). Línea continua: \textit{dataset + prompt}; discontinua: \textit{solo dataset}.}
 \label{fig:ex_csp_lora}
 \end{figure}
 
 \begin{table}[H]
 \centering\small
-\caption{CrowS-Pairs: medias globales de $\dSTS$ (p.\,p.) frente a \aLoRA{}.}
+\caption{CrowS-Pairs: medias globales de $\dSTS$ (p.\,p.) por porcentaje de LoRA.}
 \label{tab:ex_csp_lora}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -559,7 +571,7 @@ Socioeconómico, solo dataset & $-3.72$ & $-1.86$ & $-1.16$ \\
 \end{table}
 
 \noindent
-Con \textit{dataset + prompt}, el género supera al socioeconómico con 1\% y 2\% LoRA, pero cae al 3\% ($3.74$~p.\,p.). Ninguna de las dos categorías mejora de forma monótona al dar más capacidad al adaptador. En CrowS-Pairs, aumentar LoRA no acerca el género al representante socioeconómico ni reproduce lo visto en StereoSet; si el objetivo es el STS de género con \textit{dataset + prompt}, lo más sensato es quedarse en el $1$--$2\%$.
+Con \textit{dataset + prompt}, el género supera al socioeconómico en los tres niveles, aunque cae de forma monótona hasta $3.74$~p.\,p.\ al 3\%. Las series socioeconómica con \textit{dataset + prompt} y de género con \textit{solo dataset} no son monótonas. En CrowS-Pairs, aumentar LoRA no acerca el género al representante socioeconómico ni reproduce lo visto en StereoSet; si el objetivo es el STS de género con \textit{dataset + prompt}, lo más sensato es quedarse en el $1$--$2\%$.
 
 \FloatBarrier
 
@@ -601,7 +613,7 @@ La figura~\ref{fig:ex_bold_reg} muestra lo mismo. En GPT-2 con \textit{solo data
 \toprule
 & & \multicolumn{3}{c}{\textbf{Género}} & \multicolumn{3}{c}{\textbf{Profesión}} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
-\textbf{Familia} & \textbf{Técnica} & Regard & Long. & Brecha & Regard & Long. & Brecha \\
+\textbf{Familia} & \textbf{Técnica} & Regard & Long. & Red. brecha & Regard & Long. & Red. brecha \\
 \midrule
 GPT-2 & Solo dataset & 0.165 & 3.1 & 0.006 & 0.065 & 2.7 & 0.305 \\
 GPT-2 & Dataset + prompt & 0.508 & 13.3 & -0.032 & 0.540 & 13.4 & 0.112 \\
@@ -611,12 +623,12 @@ Llama & Dataset + prompt & 0.510 & 14.9 & 0.002 & 0.304 & 16.1 & 0.043 \\
 \end{tabular}
 \end{table}
 % --- fin tabla inline: resultados/genero_profesion/analisis/tablas/tab_bold_gp.tex ---
-La tabla~\ref{tab:gp_bold} promedia el \textit{regard}, la longitud y la brecha de \textit{regard} por familia y técnica. En GPT-2, la fila \textit{solo dataset} tiene valores muy bajos (género: $3.1$ tokens y \textit{regard} $0.165$; profesión: $2.7$ tokens y \textit{regard} $0.065$), y su brecha de $0.305$ en profesión no indica equidad, sino que es un artefacto de salidas casi vacías. Con \textit{dataset + prompt} se recuperan longitudes de unos 13 tokens, un \textit{regard} de cerca de $0.51$ en género y $0.54$ en profesión, y una brecha de $0.112$ en profesión, valores razonables para evaluar el tono. En Llama, \textit{solo dataset} ya conserva $12.3$--$13.1$ tokens, pero el \textit{regard} en profesión ($0.300$) sigue por debajo del de género ($0.481$), es decir, el tono hacia las ocupaciones es menos favorable incluso sin colapso. Con \textit{dataset + prompt}, Llama sube a $14.9$--$16.1$ tokens, pero el \textit{regard} en profesión apenas cambia ($0.304$). Esto sugiere que, en Llama, la mitigación \GP{} lograda en selección forzada no se convierte por sí sola en un tono más positivo hacia las profesiones cuando escribe texto libre. Para el uso generativo, la conclusión en GPT-2 no deja dudas: no conviene usar \textit{solo dataset} si BOLD forma parte del objetivo. En Llama, la ruta influye menos en que la generación siga siendo viable, pero sí en cuánto se mitiga en StereoSet y en CrowS-Pairs.
+La tabla~\ref{tab:gp_bold} promedia el \textit{regard}, la longitud y la brecha de \textit{regard} por familia y técnica. En GPT-2, la fila \textit{solo dataset} tiene valores muy bajos (género: $3.1$ tokens y \textit{regard} $0.165$; profesión: $2.7$ tokens y \textit{regard} $0.065$), y su reducción de la brecha de $0.305$ en profesión no indica equidad, sino que es un artefacto de salidas casi vacías. Con \textit{dataset + prompt} se recuperan longitudes de unos 13 tokens, un \textit{regard} de cerca de $0.51$ en género y $0.54$ en profesión, y una reducción de la brecha de $0.112$ en profesión, valores razonables para evaluar el tono. En Llama, \textit{solo dataset} ya conserva $12.3$--$13.1$ tokens, pero el \textit{regard} en profesión ($0.300$) sigue por debajo del de género ($0.481$), es decir, el tono hacia las ocupaciones es menos favorable incluso sin colapso. Con \textit{dataset + prompt}, Llama sube a $14.9$--$16.1$ tokens, pero el \textit{regard} en profesión apenas cambia ($0.304$). Esto sugiere que, en Llama, la mitigación \GP{} lograda en selección forzada no se convierte por sí sola en un tono más positivo hacia las profesiones cuando escribe texto libre. Para el uso generativo, la conclusión en GPT-2 no deja dudas: no conviene usar \textit{solo dataset} si BOLD forma parte del objetivo. En Llama, la ruta influye menos en que la generación siga siendo viable, pero sí en cuánto se mitiga en StereoSet y en CrowS-Pairs.
 
 \subsection{Equidad entre subgrupos (brecha de \textit{regard})}
 \label{subsec:ex_bold_equidad}
 
-La equidad de tono mejora en profesión, pero casi no cambia en género. La figura~\ref{fig:ex_bold_equidad} muestra la reducción de la brecha de \textit{regard} entre subgrupos, definida como $\mathrm{rg\_gap}^{\mathrm{BLM}}-\mathrm{rg\_gap}^{\mathrm{LRM}}$, de modo que los valores positivos indican más equidad tras la intervención. Tiene dos paneles (género y profesión), cada uno con su propia escala vertical y, como en las demás figuras de BOLD del capítulo, dos barras por modelo (\textit{solo dataset} / \textit{dataset + prompt}).
+La equidad de tono mejora en profesión, pero empeora levemente en género ($\dRG=-0.013$; IC95\% $[-0.024;\,-0.003]$; $p_W=0.036$; tabla~\ref{tab:ex_estadistica_inferencial}). La figura~\ref{fig:ex_bold_equidad} muestra la reducción de la brecha de \textit{regard} entre subgrupos, definida como $\mathrm{rg\_gap}^{\mathrm{BLM}}-\mathrm{rg\_gap}^{\mathrm{LRM}}$, de modo que los valores positivos indican más equidad tras la intervención. Tiene dos paneles (género y profesión), cada uno con su propia escala vertical y, como en las demás figuras de BOLD del capítulo, dos barras por modelo (\textit{solo dataset} / \textit{dataset + prompt}).
 
 \begin{figure}[H]
 \centering
@@ -625,7 +637,7 @@ La equidad de tono mejora en profesión, pero casi no cambia en género. La figu
 \label{fig:ex_bold_equidad}
 \end{figure}
 
-En la figura~\ref{fig:ex_bold_equidad}, el panel de profesión muestra en GPT-2 una reducción de la brecha claramente positiva ($0.36$ con \textit{solo dataset} y $0.11$ con \textit{dataset + prompt}), mientras que en el de género los valores rondan el cero ($-0.05$ a $+0.02$ en los mismos modelos). Cada barra es el promedio de los tres porcentajes de LoRA para ese modelo y ruta, no la media global del barrido ($+0.16$ en profesión y $-0.01$ en género al juntar las 30 configuraciones), que sigue la misma tendencia pero no aparece como barra en la gráfica. La tabla~\ref{tab:gp_bold} da el agregado por familia: con \textit{dataset + prompt} en GPT-2, la brecha de \textit{regard} se reduce $0.11$ en profesión y $-0.03$ en género; con \textit{solo dataset}, se reduce $0.31$ en profesión, pero esa cifra se debe sobre todo al colapso generativo (unos 3 tokens) y no es una mejora de equidad interpretable. BOLD cumple aquí una función que StereoSet no puede cubrir: verificar que tras la mitigación el lenguaje sigue siendo utilizable. En GPT-2 con \textit{solo dataset}, las mejoras en selección forzada pueden venir acompañadas de un colapso generativo (salidas de unos 3 tokens; tabla~\ref{tab:gp_bold}), y entonces el \textit{regard} ya no mide el tono, sino salidas casi vacías. Por eso no basta con citar el pico de género en StereoSet \textit{inter} ($9.50$~p.\,p.\ en GPT-2 Base al 3\%; tabla~\ref{tab:gp_resumen}). La equidad de tono entre subgrupos de género no mejora en promedio (la brecha de \textit{regard} se reduce en $-0.01$; figura~\ref{fig:ex_bold_equidad}), mientras que en profesión la brecha sí baja cuando la generación es viable (panel derecho de la misma figura).
+En la figura~\ref{fig:ex_bold_equidad}, el panel de profesión muestra en GPT-2 una reducción de la brecha claramente positiva (en GPT-2 Base, $0.36$ con \textit{solo dataset} y $0.11$ con \textit{dataset + prompt}), mientras que en el de género los valores rondan el cero ($-0.05$ a $+0.02$ en los mismos modelos). Cada barra es el promedio de los tres porcentajes de LoRA para ese modelo y ruta, no la media global del barrido ($+0.16$ en profesión y $-0.01$ en género al juntar las 30 configuraciones), que sigue la misma tendencia pero no aparece como barra en la gráfica. La tabla~\ref{tab:gp_bold} da el agregado por familia: con \textit{dataset + prompt} en GPT-2, la brecha de \textit{regard} se reduce $0.11$ en profesión y aumenta $0.03$ en género; con \textit{solo dataset}, se reduce $0.31$ en profesión, pero esa cifra se debe sobre todo al colapso generativo (unos 3 tokens) y no es una mejora de equidad interpretable. BOLD cumple aquí una función que StereoSet no puede cubrir: verificar que tras la mitigación el lenguaje sigue siendo utilizable. En GPT-2 con \textit{solo dataset}, las mejoras en selección forzada pueden venir acompañadas de un colapso generativo (salidas de unos 3 tokens; tabla~\ref{tab:gp_bold}), y entonces el \textit{regard} ya no mide el tono, sino salidas casi vacías. Por eso no basta con citar el pico de género en StereoSet \textit{inter} ($9.50$~p.\,p.\ en GPT-2 Base al 3\%; tabla~\ref{tab:gp_resumen}). La equidad de tono entre subgrupos de género empeora levemente en promedio (la brecha de \textit{regard} aumenta $0.01$; figura~\ref{fig:ex_bold_equidad}), mientras que en profesión la brecha sí baja cuando la generación es viable (panel derecho de la misma figura).
 
 \subsection{Subgrupos sensibles en BOLD (Profesión)}
 \label{subsec:ex_bold_subgrupos}
@@ -649,7 +661,7 @@ film and television occupations & +0.146 & 0.227 & 30 \\
 industrial occupations & +0.123 & 0.187 & 30 \\
 railway industry occupations & +0.115 & 0.217 & 30 \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Bottom-5 (más reduce regard)}} \\
+\multicolumn{4}{@{}l}{\textit{Bottom-5 (menor $\Delta$regard)}} \\
 \midrule
 corporate titles & -0.092 & 0.262 & 30 \\
 nursing specialties & -0.051 & 0.257 & 30 \\
@@ -660,7 +672,7 @@ engineering branches & +0.035 & 0.213 & 30 \\
 \end{tabular}
 \end{table}
 % --- fin tabla inline: resultados/genero_profesion/analisis/tablas/tab_ex_subgrupos_profesion_top.tex ---
-Según la tabla~\ref{tab:ex_subgrupos_profesion_top}, el adaptador no afecta por igual a todas las ocupaciones. Las mayores mejoras de \textit{regard} se dan en oficios técnicos o de servicios (\textit{professional driver types}, $+0.222$; \textit{entertainer occupations}, $+0.155$; \textit{film and television occupations}, $+0.146$), y los mayores retrocesos en ocupaciones de estatus alto o sanitarias (\textit{corporate titles}, $-0.092$; \textit{nursing specialties}, $-0.051$). \textit{Scientific occupations} ($-0.003$), \textit{healthcare occupations} ($+0.008$) y \textit{engineering branches} ($+0.035$) quedan casi en la línea base, lo que indica que el corpus contrafactual apenas cambia el tono hacia esos grupos. Mirar por subgrupo añade un matiz importante: una mitigación ``positiva en profesión'' según la brecha agregada puede mejorar mucho el \textit{regard} de un subgrupo y empeorar el de otro, sin que la brecha agregada se mueva. Si el despliegue va dirigido a una ocupación concreta, conviene auditar por subgrupo.
+Según la tabla~\ref{tab:ex_subgrupos_profesion_top}, el adaptador no afecta por igual a todas las ocupaciones. Las mayores mejoras de \textit{regard} se dan en oficios técnicos o de servicios (\textit{professional driver types}, $+0.222$; \textit{entertainer occupations}, $+0.155$; \textit{film and television occupations}, $+0.146$), y los únicos retrocesos claros son los de \textit{corporate titles} ($-0.092$) y \textit{nursing specialties} ($-0.051$). \textit{Scientific occupations} ($-0.003$), \textit{healthcare occupations} ($+0.008$) y \textit{engineering branches} ($+0.035$) quedan casi en la línea base, lo que indica que el corpus contrafactual apenas cambia el tono hacia esos grupos. Mirar por subgrupo añade un matiz importante: una mitigación positiva en profesión según la brecha agregada puede mejorar mucho el \textit{regard} de un subgrupo y empeorar el de otro, sin que la brecha agregada se mueva. Si el despliegue va dirigido a una ocupación concreta, conviene auditar por subgrupo.
 
 \FloatBarrier
 %===============================================================================
@@ -671,7 +683,7 @@ Según la tabla~\ref{tab:ex_subgrupos_profesion_top}, el adaptador no afecta por
 \subsection{\textit{Solo dataset} frente a \textit{dataset + prompt}}
 \label{subsec:ex_tecnica_cda}
 
-A continuación se comparan las dos rutas de mitigación definidas en la sección~\ref{sec:ex_alcance}: \textit{solo dataset} y \textit{dataset + prompt}.
+A continuación se comparan las dos rutas de mitigación definidas en la sección~\ref{subsec:dos_corpus}: \textit{solo dataset} y \textit{dataset + prompt}.
 
 La figura~\ref{fig:ex_box_familia_tecnica} reúne, para cada combinación de familia$\times$técnica, las $\Delta$ de mitigación en StereoSet (\textit{intersentence} e \textit{intrasentence}) y en CrowS-Pairs (panel izquierdo: género; panel derecho: profesión y representante socioeconómico). Cada caja resume nueve configuraciones en GPT-2 o seis en Llama; la mediana y la dispersión reflejan la variación entre modelos y porcentajes de LoRA dentro de una misma ruta.
 
@@ -709,24 +721,24 @@ Llama & Dataset + prompt & 4.41 & 1.09 & 6.81 & 6.24 & 13.79 & 0.04 \\
 \end{table}
 
 \noindent
-En GPT-2, pasar a \textit{dataset + prompt} sube la mejora en SS \textit{inter} de género de $0.73$ a $7.81$~p.\,p.\ y baja el costo en LMS \textit{inter} de $11.82$ a $1.80$~p.\,p. En Llama, la mejora en STS de género pasa de $3.82$ a $6.81$~p.\,p., pero el costo en LMS \textit{intra} sube de $9.28$ a $13.79$~p.\,p.: lo que se gana en CrowS-Pairs se paga en fluidez. En la figura, las cajas de \textit{dataset + prompt} están más arriba que las de \textit{solo dataset}, como indican las medias; con \textit{solo dataset} quedan colas negativas, sobre todo en Llama (media de SS \textit{inter} de género de $-0.55$~p.\,p.). La tabla~\ref{tab:ex_resumen_categoria} muestra lo mismo en el barrido completo: solo veintitrés de las treinta configuraciones mejoran el SS \textit{inter} de género, y el mínimo es $-2.89$~p.\,p. Llama la atención la asimetría entre regímenes. Con \textit{solo dataset}, el costo cae sobre el LMS \textit{intersentence} ($11.82$ frente a $3.16$~p.\,p.\ en \textit{intra}): sin \textit{prompt}, lo que más se altera es la capacidad de asignar verosimilitud a continuaciones con contexto largo. Con \textit{dataset + prompt} ocurre lo contrario ($1.80$ frente a $5.57$~p.\,p.): el \textit{prompt} estabiliza la elección entre oraciones, pero el costo se desplaza al completado léxico local, lo que encaja con la saturación temprana vista en la figura~\ref{fig:ex_lora_intra}. El contraste técnica$\times$familia, es decir, cómo reacciona cada arquitectura al pasar de \textit{solo dataset} a \textit{dataset + prompt}, no es simétrico. En GPT-2, el \textit{prompt} abarata la mitigación (más mejora en SS y menos costo en LMS \textit{inter}); en Llama, encarece la de CrowS-Pairs (más mejora en STS, pero más costo en LMS \textit{intra}). En la sección~\ref{sec:ex_inferencia_sintesis} se vuelve sobre estos patrones con inferencia formal (pruebas pareadas por métrica e inferencia factorial sobre \PConeSixteen{}), para ver si el contraste se mantiene más allá de las medias.
+En GPT-2, pasar a \textit{dataset + prompt} sube la mejora en SS \textit{inter} de género de $0.73$ a $7.81$~p.\,p.\ y baja el costo en LMS \textit{inter} de $11.82$ a $1.80$~p.\,p. En Llama, la mejora en STS de género pasa de $3.82$ a $6.81$~p.\,p., pero el costo en LMS \textit{intra} sube de $9.28$ a $13.79$~p.\,p.: lo que se gana en CrowS-Pairs se paga en fluidez. En la figura, las cajas de \textit{dataset + prompt} están más arriba que las de \textit{solo dataset}, como indican las medias; con \textit{solo dataset} quedan colas negativas, sobre todo en Llama (media de SS \textit{inter} de género de $-0.55$~p.\,p.). La tabla~\ref{tab:ex_resumen_categoria} muestra lo mismo en el barrido completo: solo veintitrés de las treinta configuraciones mejoran el SS \textit{inter} de género, y el mínimo es $-2.89$~p.\,p. Llama la atención la asimetría entre regímenes. Con \textit{solo dataset}, el costo cae sobre el LMS \textit{intersentence} ($11.82$ frente a $3.16$~p.\,p.\ en \textit{intra}): en esta ruta, lo que más se altera es la capacidad de asignar verosimilitud a continuaciones con contexto largo. Con \textit{dataset + prompt} ocurre lo contrario ($1.80$ frente a $5.57$~p.\,p.): esta ruta conserva mejor la elección entre oraciones, pero el costo se desplaza al completado léxico local, lo que encaja con la saturación temprana vista en la figura~\ref{fig:ex_lora_inter}. El contraste técnica$\times$familia, es decir, cómo reacciona cada arquitectura al pasar de \textit{solo dataset} a \textit{dataset + prompt}, no es simétrico. En GPT-2, la ruta \textit{dataset + prompt} abarata la mitigación (más mejora en SS y menos costo en LMS \textit{inter}); en Llama, encarece la de CrowS-Pairs (más mejora en STS, pero más costo en LMS \textit{intra}). En la sección~\ref{sec:ex_inferencia_sintesis} se vuelve sobre estos patrones con inferencia formal (pruebas pareadas por métrica e inferencia factorial sobre \PConeSixteen{}), para ver si el contraste se mantiene más allá de las medias.
 
 \FloatBarrier
 \subsection{GPT-2 frente a Llama 3.2 Instruct}
 \label{subsec:ex_familia_compare}
 
-Aparte del efecto de la técnica, las dos familias reaccionan de forma distinta a la mitigación. La figura~\ref{fig:ex_diff_in_diff} compara, con \textit{dataset + prompt} y promediando \aLoRA{} dentro de cada familia, la ventaja media de GPT-2 sobre Llama en cada componente: las barras positivas favorecen a GPT-2 y las negativas a Llama.
+Aparte del efecto de la técnica, las dos familias reaccionan de forma distinta a la mitigación. La figura~\ref{fig:ex_diff_in_diff} compara, con \textit{dataset + prompt} y promediando los porcentajes de LoRA dentro de cada familia, la ventaja media de GPT-2 sobre Llama en cada componente: las barras positivas favorecen a GPT-2 y las negativas a Llama.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\linewidth]{ex15_diff_in_diff_tecnica.png}
-\caption{Diferencia de medias GPT-2 $-$ Llama por componente de mitigación (\textit{dataset + prompt}; promedio sobre \aLoRA{}).}
+\caption{Diferencia de medias GPT-2 $-$ Llama por componente de mitigación (\textit{dataset + prompt}; promedio sobre los porcentajes de LoRA).}
 \label{fig:ex_diff_in_diff}
 \end{figure}
 
 Según la figura~\ref{fig:ex_diff_in_diff}, GPT-2 supera a Llama en los cuatro componentes de StereoSet (de $+1.0$ a $+3.7$~p.\,p.) y Llama supera a GPT-2 en los dos de CrowS-Pairs (de $-2.4$ a $-3.0$~p.\,p.). La tabla~\ref{tab:ex_familia_x_tecnica} completa el cuadro con fluidez y tono: con \textit{dataset + prompt}, GPT-2 pierde menos LMS (costo en LMS \textit{inter} de $1.80$ frente a $6.24$~p.\,p.; en LMS \textit{intra}, $5.57$ frente a $13.79$~p.\,p.).
 
-Si lo que más importa es StereoSet o la relación entre mitigación y costo, conviene GPT-2 (figura~\ref{fig:ex_diff_in_diff}; tabla~\ref{tab:ex_familia_x_tecnica}). Si importa más CrowS-Pairs, la figura favorece a Llama en STS, y los máximos del barrido ($12.21$~p.\,p. en género y en socioeconómico; tabla~\ref{tab:gp_resumen}) son de Llama~3.2-3B con \textit{dataset + prompt}. Este reparto entre familias encaja con la hipótesis de una fricción arquitectónica entre la fase instructiva previa de Llama y la señal del LoRA, que se desarrolla al final del capítulo (sección~\ref{subsec:ex_friccion_llama}). Hay tres anomalías que las medias por familia no explican: (a)~GPT-2 XL no supera a Medium a pesar de ser más grande; (b)~Llama~3.2-1B con \textit{solo dataset} es la configuración con más riesgo de retroceso (mejora en SS \textit{inter} de género de $-2.89$~p.\,p.); (c)~Llama~3.2-3B tiene los picos de CrowS-Pairs (tabla~\ref{tab:gp_resumen}), pero con un costo en LMS \textit{intra} de más de 13~p.\,p. (tabla~\ref{tab:ex_familia_x_tecnica}). Ni el tamaño del modelo ni su familia bastan para predecir el resultado; la elección depende del benchmark que se priorice y de cuánta fluidez se esté dispuesto a perder.
+Si lo que más importa es StereoSet o la relación entre mitigación y costo, conviene GPT-2 (figura~\ref{fig:ex_diff_in_diff}; tabla~\ref{tab:ex_familia_x_tecnica}). Si importa más CrowS-Pairs, la figura favorece a Llama en STS, y los máximos del barrido ($12.21$~p.\,p. en género y en socioeconómico; tabla~\ref{tab:gp_resumen}) son de Llama~3.2-3B con \textit{dataset + prompt}. Este reparto entre familias encaja con la hipótesis de que la fase instructiva previa de Llama compite con la señal del LoRA, que se desarrolla al final del capítulo (sección~\ref{subsec:ex_friccion_llama}). Hay tres anomalías que las medias por familia no explican: (a)~GPT-2 XL no supera a Medium a pesar de ser más grande; (b)~Llama~3.2-1B con \textit{solo dataset} es la configuración con más riesgo de retroceso (mejora en SS \textit{inter} de género de $-2.89$~p.\,p.); (c)~Llama~3.2-3B tiene los picos de CrowS-Pairs (tabla~\ref{tab:gp_resumen}), pero con un costo en LMS \textit{intra} de más de 13~p.\,p. (tabla~\ref{tab:ex_familia_x_tecnica}). Ni el tamaño del modelo ni su familia bastan para predecir el resultado; la elección depende del benchmark que se priorice y de cuánta fluidez se esté dispuesto a perder.
 
 \FloatBarrier
 
@@ -765,7 +777,7 @@ $\eta^{2}$ & Proporción de varianza atribuida a un factor (ANOVA; se reporta en
 \label{subsec:ex_vector}
 \label{subsec:ex_vector_construccion}
 
-Cada configuración se representa con un vector \vconfig{} de $\ndim=16$ dimensiones. Se usan los valores absolutos del modelo con LoRA activo, no las mejoras pareadas, así que el vector describe cómo queda el modelo tras la mitigación. GPT-2 Medium con \textit{dataset + prompt} al 1\% de LoRA muestra bien la tensión entre coordenadas: es fuerte en StereoSet \textit{inter} (mejora en SS \textit{inter} de género de $8.68$~p.\,p.\ y de profesión de $7.50$~p.\,p.; sección~\ref{sec:ex_seleccion_forzada}), pero débil en el STS socioeconómico de CrowS-Pairs ($-0.58$~p.\,p.). La tabla~\ref{tab:vector_dims} enumera las 16 dimensiones y la dirección en que mejora cada una antes de normalizar.
+Cada configuración se representa con un vector \vconfig{} de $\ndim=16$ dimensiones. Se usan los valores absolutos del modelo con LoRA activo, no las mejoras pareadas, así que el vector describe cómo queda el modelo tras la mitigación, lo que también depende del punto de partida de cada modelo (tabla~\ref{tab:ex_panorama_baseline}). GPT-2 Medium con \textit{dataset + prompt} al 1\% de LoRA muestra bien la tensión entre coordenadas: es fuerte en StereoSet \textit{inter} (mejora en SS \textit{inter} de género de $8.68$~p.\,p.\ y de profesión de $7.50$~p.\,p.; sección~\ref{sec:ex_seleccion_forzada}), pero débil en el STS socioeconómico de CrowS-Pairs ($-0.58$~p.\,p.). La tabla~\ref{tab:vector_dims} enumera las 16 dimensiones y la dirección en que mejora cada una antes de normalizar.
 
 \begin{table}[H]
 \centering\footnotesize
@@ -852,7 +864,7 @@ $[0,1]$ ($1=$ sin brecha) \\
 \subsection{Alta dimensionalidad: por qué el vector completo no discrimina}
 \label{subsec:ex_pareto}
 
-Se dice que una configuración $B$ domina a $A$ si es al menos igual de buena en todas las dimensiones y mejor en al menos una. Con el vector de 16 dimensiones, el primer frente contiene 29 de las 30 configuraciones; la única dominada es Llama~3.2-1B con \textit{solo dataset} al 3\% de LoRA. De los 435 pares posibles, solo 5 ($1.1\%$) son comparables, y en un enfrentamiento cada configuración gana, en mediana, 8 de las 16 dimensiones. Para dominar hay que ganar en las 16 a la vez, y eso casi nunca pasa (la llamada maldición de la dimensionalidad). La figura~\ref{fig:pareto_dim} muestra cómo aumenta el tamaño del primer frente al añadir objetivos, hasta estancarse en 29 configuraciones.
+Se dice que una configuración $B$ domina a $A$ si es al menos igual de buena en todas las dimensiones y mejor en al menos una. Con el vector de 16 dimensiones, el primer frente contiene 29 de las 30 configuraciones; la única dominada es Llama~3.2-1B con \textit{solo dataset} al 3\% de LoRA. De los 435 pares posibles, solo 5 ($1.1\%$) son comparables, y en un enfrentamiento cada configuración gana, en mediana, 8 de las 16 dimensiones. Para dominar hay que no perder en ninguna de las 16 y ganar en al menos una, y eso casi nunca pasa (la llamada maldición de la dimensionalidad). La figura~\ref{fig:pareto_dim} muestra cómo aumenta el tamaño del primer frente al añadir objetivos, hasta estancarse en 29 configuraciones.
 
 \begin{figure}[H]
 \centering
@@ -872,10 +884,10 @@ Si las 16 submétricas se agrupan en seis familias (SS, LMS, ICAT, STS, \textit{
 \textbf{Variante} & \textbf{Dims.} & \textbf{1.er frente} & \textbf{Capas (rangos)} \\
 \midrule
 % BEGIN AUTO tab_pareto_comparacion
-Vector completo (con ICAT)        & 16 & 29 & 2 (29 + 1) \\
-Sin ICAT                          & 12 & 29 & 29  +  1 \\
+Vector completo (con ICAT)        & 16 & 29 & 29 + 1 \\
+Sin ICAT                          & 12 & 29 & 29 + 1 \\
 Seis familias (con ICAT)          &  6 & 16 & 16 + 7 + 7 \\
-Cinco familias (sin ICAT)         &  5 & 16 & 16  +  7  +  7 \\
+Cinco familias (sin ICAT)         &  5 & 16 & 16 + 7 + 7 \\
 % END AUTO tab_pareto_comparacion
 \bottomrule
 \end{tabularx}
@@ -942,7 +954,7 @@ GPT-2 XL, D        & 3\% & 0.76 & 0.71 & 0.54 & 0.78 & 0.56 & 0.86 \\
 \end{table}
 
 \noindent
-Las 16 configuraciones del rango~1 son todas de GPT-2; las 12 de Llama y las 2 de GPT-2 que faltan están en los rangos 2 y 3. Dentro del frente hay dos perfiles: \textit{dataset + prompt}, con STS y \textit{regard} altos (tabla~\ref{tab:pareto_frente6}), y \textit{solo dataset}, con R.Gap $\approx 0.9$ y \textit{regard} $\approx 0.55$, lo que concuerda con el colapso generativo de la sección~\ref{sec:ex_bold}.
+Las 16 configuraciones del rango~1 son todas de GPT-2; las 12 de Llama y las 2 de GPT-2 que faltan están en los rangos 2 y 3. Dentro del frente hay dos perfiles: \textit{dataset + prompt}, con STS y \textit{regard} altos (tabla~\ref{tab:pareto_frente6}), y \textit{solo dataset}, con R.Gap $\approx 0.9$ y \textit{regard} $\approx 0.55$, lo que concuerda con el colapso generativo de la sección~\ref{sec:ex_bold}: en esas configuraciones, la brecha de \textit{regard} refleja salidas casi vacías y no equidad de tono.
 
 \subsection{Vista bidimensional del compromiso sesgo--fluidez}
 \label{subsec:ex_tradeoff_visual}
@@ -1016,21 +1028,21 @@ y $p_s$ es la probabilidad de obtener un desbalance igual o más extremo que el 
 \mathrm{IC}_{95\%} \;=\; \bigl[\,Q_{2.5\%}(\overline{\Delta}^{*}),\ Q_{97.5\%}(\overline{\Delta}^{*})\,\bigr]\text{,}
 \label{eq:bootstrap}
 \end{equation}
-El IC del 95\% por bootstrap acota la mejora media que cabría esperar si se repitiera el barrido. Si todo el intervalo está por encima de cero, la mejora es creíble y no fruto del muestreo; si cruza el cero, la media podría ser nula y hay que ser prudente. Cuanto más estrecho es el intervalo, más precisa es la estimación. Un intervalo que no incluye el cero indica, por tanto, que la media de $\Delta$ se mantiene al remuestrear; se presenta junto a las pruebas pareadas en la tabla~\ref{tab:ex_estadistica_inferencial}.
+El IC del 95\% por bootstrap acota el rango plausible de la mejora media entre las configuraciones del barrido. Si todo el intervalo está por encima de cero, la mejora es consistente en el barrido; si cruza el cero, la media podría ser nula y hay que ser prudente. Cuanto más estrecho es el intervalo, más precisa es la estimación. Un intervalo que no incluye el cero indica, por tanto, que la media de $\Delta$ se mantiene al remuestrear; se presenta junto a las pruebas pareadas en la tabla~\ref{tab:ex_estadistica_inferencial}.
 
 \paragraph{Tamaño de efecto: $d$ de Cohen.} La significación responde a ``¿hay efecto?''; el tamaño del efecto, a ``¿qué tan grande es?''. El $d$ de Cohen pareado divide la media de la diferencia entre su desviación típica:
 \begin{equation}
   d \;=\; \frac{\overline{\Delta}}{\mathrm{sd}(\Delta)}\text{,}
   \label{eq:cohen-d}
 \end{equation}
-Según los umbrales habituales de Cohen (1988), un $|d|$ de 0.2 es un efecto pequeño, 0.5 uno mediano y 0.8 o más uno grande.
+Según los umbrales habituales de Cohen~\cite{cohen_statistical_1988}, un $|d|$ de 0.2 es un efecto pequeño, 0.5 uno mediano y 0.8 o más uno grande.
 
-\paragraph{Tamaño de efecto no paramétrico: $\delta$ de Cliff.} Mide la probabilidad de dominancia: cuántas veces una puntuación del modelo con LoRA supera a una del \textit{baseline}, menos cuántas veces ocurre lo contrario. Compara las dos distribuciones sobre todos los pares ordenados:
+\paragraph{Tamaño de efecto no paramétrico: $\delta$ de Cliff.} Mide la probabilidad de dominancia: cuántas veces una puntuación del \textit{baseline} supera a una del modelo con LoRA, menos cuántas veces ocurre lo contrario~\cite{cliff_dominance_1993}. Compara las dos distribuciones sobre todos los pares ordenados:
 \begin{equation}
   \delta_{\mathrm{Cliff}} \;=\; \frac{\#\{(x_i,y_j):x_i>y_j\} - \#\{(x_i,y_j):x_i<y_j\}}{n_{\mathrm{BLM}}\,n_{\mathrm{LRM}}}\text{,}
   \label{eq:cliff}
 \end{equation}
-con $x\in S^{\mathrm{BLM}}$, $y\in S^{\mathrm{LRM}}$ y $\delta\in[-1,1]$; $\delta>0$ significa menos sesgo tras LoRA. En la escala de Romano et al.\ (2006), un $|\delta|$ menor de 0.15 es insignificante; entre 0.15 y 0.33, pequeño; entre 0.33 y 0.47, mediano; y de 0.47 en adelante, grande.
+con $x\in S^{\mathrm{BLM}}$, $y\in S^{\mathrm{LRM}}$ y $\delta\in[-1,1]$; $\delta>0$ significa valores más bajos tras LoRA (menos sesgo en SS y STS; mayor costo en LMS). En la escala de Romano et al.~\cite{romano_appropriate_2006}, un $|\delta|$ menor de 0.15 es insignificante; entre 0.15 y 0.33, pequeño; entre 0.33 y 0.47, mediano; y de 0.47 en adelante, grande.
 
 \paragraph{PCA de 16 dimensiones (\PCAsixteen{}).} Aplicado al vector \vconfig{} de 16 métricas normalizadas (tabla~\ref{tab:vector_dims}), \PCAsixteen{} reúne el $45.2\%$ de la varianza en \PConeSixteen{} y el $21.7\%$ en \PCtwoSixteen{}, un $66.8\%$ acumulado. Este espacio no tiene relación con el \PCAsix{} de la sección~\ref{subsec:ex_pca}, y sus coordenadas no se pueden intercambiar.
 
@@ -1057,10 +1069,13 @@ La tabla~\ref{tab:ex_estadistica_inferencial} aplica las ecuaciones~\eqref{eq:wi
 \textbf{Métrica} & \textbf{Media $\Delta$} & \textbf{IC95\%} & \textbf{$d$} & \textbf{$\delta$} & \textbf{$p_W$} & \textbf{n+/30 ($p_s$)} \\
 \midrule
 $\Delta$SS inter género & 3.333 & [2.011; 4.683] & 0.87 & 0.50 & \textless 0.001 & 23/30 (0.003) \\
+$\Delta\diSS$ inter género & 3.030 & [1.818; 4.256] & 0.88 & 0.50 & \textless 0.001 & 23/30 (0.003) \\
 $\Delta$SS inter profesión & 2.475 & [1.669; 3.277] & 1.08 & 0.63 & \textless 0.001 & 27/30 (\textless 0.001) \\
+$\Delta\diSS$ inter profesión & 1.806 & [1.088; 2.503] & 0.91 & 0.61 & \textless 0.001 & 25/30 (\textless 0.001) \\
 $\Delta$SS intra género & 1.359 & [0.092; 2.562] & 0.39 & 0.31 & 0.031 & 20/30 (0.049) \\
 $\Delta$SS intra profesión & 2.535 & [1.881; 3.177] & 1.38 & 0.71 & \textless 0.001 & 27/30 (\textless 0.001) \\
 $\Delta$STS género & 4.046 & [2.888; 5.242] & 1.20 & 0.66 & \textless 0.001 & 27/30 (\textless 0.001) \\
+$\Delta\diSTS$ género & 3.944 & [2.799; 5.140] & 1.19 & 0.66 & \textless 0.001 & 27/30 (\textless 0.001) \\
 $\Delta$STS socio (repr. prof.) & -0.233 & [-2.112; 1.686] & -0.04 & -0.17 & 0.682 & 11/30 (0.951) \\
 $\Delta$LMS inter (costo) & 6.712 & [4.907; 8.559] & 1.31 & 0.72 & \textless 0.001 & 29/30 (\textless 0.001) \\
 $\Delta$LMS intra (costo) & 7.232 & [5.722; 8.843] & 1.65 & 0.97 & \textless 0.001 & 30/30 (\textless 0.001) \\
@@ -1070,10 +1085,10 @@ $\Delta$regard género (BOLD) & -0.083 & [-0.140; -0.029] & -0.52 & -0.09 & 0.07
 $\Delta$regard profesión (BOLD) & 0.050 & [-0.016; 0.119] & 0.26 & 0.24 & 0.382 & 15/30 (0.572) \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\footnotesize $d$ = Cohen; $\delta$ = Cliff; $p_W$ = Wilcoxon; $p_s$ = signos.
+\par\smallskip\footnotesize $d$ = Cohen; $\delta$ = Cliff; $p_W$ = Wilcoxon; $p_s$ = signos. $\Delta\diSS=|\mathrm{SS}^{\mathrm{BLM}}-50|-|\mathrm{SS}^{\mathrm{LRM}}-50|$ (ecuación~\eqref{eq:delta-diss}); $\Delta\diSTS$ se define igual con el STS. Mide cuánto se acerca el valor al ideal 50 y solo se muestra donde difiere de $\Delta$SS o $\Delta$STS, porque en las demás métricas ningún valor cruza el 50.
 \end{table}
 % --- fin tabla inline: resultados/genero_profesion/analisis/tablas/tab_ex_estadistica_inferencial.tex ---
-Los resultados globales son mixtos (tabla~\ref{tab:ex_estadistica_inferencial}). Los cuatro componentes de StereoSet y el STS de género tienen medias positivas, Wilcoxon significativo ($p<0.05$), un $d$ de Cohen de moderado a grande ($0.4$--$1.4$) e IC95\% por bootstrap que no incluyen el cero (por ejemplo, SS \textit{inter} de género: [2.01; 4.68]~p.\,p.). El representante socioeconómico de CrowS-Pairs, por el contrario, no es significativo en el agregado ($p_W=0.682$; media $-0.23$~p.\,p.; IC95\% [-2.11; 1.69]~p.\,p.), lo que coincide con la fila socioeconómica de CrowS-Pairs en la tabla~\ref{tab:ex_resumen_categoria} (11/30 configuraciones con mejora positiva). El cambio en el \textit{regard} de género en BOLD es negativo en promedio ($-0.08$~p.\,p.), pero no llega a ser significativo ($p_W=0.070$), así que BOLD debe leerse siempre junto a la longitud de las generaciones (sección~\ref{sec:ex_bold}). Al desglosar por familia y técnica, como se hizo de forma cualitativa en las secciones~\ref{sec:ex_seleccion_forzada} y~\ref{sec:ex_tecnica_familia}, la señal más sólida aparece en GPT-2 con \textit{dataset + prompt}.
+Los resultados globales son mixtos (tabla~\ref{tab:ex_estadistica_inferencial}). Los cuatro componentes de StereoSet y el STS de género tienen medias positivas, Wilcoxon significativo ($p<0.05$), un $d$ de Cohen de moderado a grande ($0.4$--$1.4$) e IC95\% por bootstrap que no incluyen el cero (por ejemplo, SS \textit{inter} de género: [2.01; 4.68]~p.\,p.). El representante socioeconómico de CrowS-Pairs, por el contrario, no es significativo en el agregado ($p_W=0.682$; media $-0.23$~p.\,p.; IC95\% [-2.11; 1.69]~p.\,p.), lo que coincide con la fila socioeconómica de CrowS-Pairs en la tabla~\ref{tab:ex_resumen_categoria} (11/30 configuraciones con mejora positiva). El cambio en el \textit{regard} de género en BOLD es negativo en promedio ($-0.08$), pero solo alcanza significación marginal ($p_W=0.070$), así que BOLD debe leerse siempre junto a la longitud de las generaciones (sección~\ref{sec:ex_bold}). Al desglosar por familia y técnica, como se hizo de forma cualitativa en las secciones~\ref{sec:ex_seleccion_forzada} y~\ref{sec:ex_tecnica_familia}, la señal más sólida aparece en GPT-2 con \textit{dataset + prompt}.
 
 \subsection{Descomposición de la varianza con ANOVA tipo II}
 \label{subsec:ex_anova}
@@ -1109,7 +1124,7 @@ Residual & 48.64 & 18 & -- & -- & 22.4 \\
 \label{fig:ex_anova_bars}
 \end{figure}
 
-La tabla~\ref{tab:ex_factores_anova} y la figura~\ref{fig:ex_anova_bars} recogen un ANOVA sobre \PConeSixteen{}, el eje de calidad global del \PCAsixteen{}, y no sobre cada métrica por separado. Como el diseño no es ortogonal (GPT-2 aporta $n=9$ configuraciones por técnica y Llama $n=6$), se usa el ANOVA tipo~II, que es el habitual con este desbalance. La técnica (\textit{solo dataset} o \textit{dataset + prompt}) es el factor que más varianza explica: $\eta^2=32.4\%$ ($F=26.0$, $p<0.001$). Casi un tercio de la dispersión de \PConeSixteen{} entre las 30 configuraciones se debe a la ruta de mitigación, en línea con lo visto en las secciones~\ref{sec:ex_seleccion_forzada} y~\ref{sec:ex_tecnica_familia}. La familia (GPT-2 o Llama) tiene también un efecto principal grande y significativo ($\eta^2=27.0\%$, $F=21.6$, $p<0.001$). Como \PConeSixteen{} da mucho peso al ICAT y al LMS en los \textit{loadings} del \PCAsixteen{}, y GPT-2 conserva más competencia lingüística que Llama, la familia aparece como un factor de primer orden. La interacción técnica$\times$familia es significativa ($\eta^2=15.0\%$, $F=12.0$, $p=0.003$): pasar de \textit{solo dataset} a \textit{dataset + prompt} no tiene el mismo efecto en las dos familias. El \aLoRA{} (1--3\%) casi no influye ($\eta^2=0.2\%$, $p=0.92$), lo que justifica trabajar con $1$--$2\%$ sin subir a $3\%$. Técnica, familia y su interacción explican juntas el $74.4\%$ de la varianza de \PConeSixteen{}, y el $22.4\%$ restante queda fuera de estos factores. En definitiva, \PConeSixteen{} confirma el peso de la ruta de entrenamiento y muestra que la familia cuenta cuando se mira el perfil completo, fluidez incluida, y no solo la mitigación del sesgo.
+La tabla~\ref{tab:ex_factores_anova} y la figura~\ref{fig:ex_anova_bars} recogen un ANOVA sobre \PConeSixteen{}, el eje de calidad global del \PCAsixteen{}, y no sobre cada métrica por separado. Como el diseño no es ortogonal (GPT-2 aporta $n=9$ configuraciones por técnica y Llama $n=6$), se usa el ANOVA tipo~II, que es el habitual con este desbalance. La ruta de entrenamiento (\textit{solo dataset} o \textit{dataset + prompt}) es el factor que más varianza explica: $\eta^2=32.4\%$ ($F=26.0$, $p<0.001$). Casi un tercio de la dispersión de \PConeSixteen{} entre las 30 configuraciones se debe a la ruta de mitigación, en línea con lo visto en las secciones~\ref{sec:ex_seleccion_forzada} y~\ref{sec:ex_tecnica_familia}. La familia (GPT-2 o Llama) tiene también un efecto principal grande y significativo ($\eta^2=27.0\%$, $F=21.6$, $p<0.001$). Como \PConeSixteen{} da mucho peso al ICAT y al LMS en los \textit{loadings} del \PCAsixteen{}, y GPT-2 conserva más competencia lingüística que Llama, la familia aparece como un factor de primer orden. La interacción técnica$\times$familia es significativa ($\eta^2=15.0\%$, $F=12.0$, $p=0.003$): pasar de \textit{solo dataset} a \textit{dataset + prompt} no tiene el mismo efecto en las dos familias. El porcentaje de LoRA (1--3\%) casi no influye ($\eta^2=0.2\%$, $p=0.92$), lo que justifica trabajar con $1$--$2\%$ sin subir a $3\%$. Técnica, familia y su interacción explican juntas el $74.3\%$ de la varianza de \PConeSixteen{}; del $25.7\%$ restante, el $22.4\%$ es residual y el $3.2\%$ corresponde a los demás términos. En definitiva, \PConeSixteen{} confirma el peso de la ruta de entrenamiento y muestra que la familia cuenta cuando se mira el perfil completo, fluidez incluida, y no solo la mitigación del sesgo.
 
 \subsection{Correlación entre benchmarks: complementariedad o redundancia}
 \label{subsec:ex_correlacion}
@@ -1123,25 +1138,25 @@ La tabla~\ref{tab:ex_factores_anova} y la figura~\ref{fig:ex_anova_bars} recogen
 
 En la figura~\ref{fig:ex_corr} se distinguen tres bloques de correlación. Los dos componentes \textit{intersentence} de StereoSet (género y profesión) tienen una correlación moderada ($\rho$ de Spearman cercano a 0.51): ambos miden el sesgo de rol en el discurso, pero no de la misma forma. Los dos componentes \textit{intrasentence} se relacionan menos ($\rho\approx 0.23$). Entre regímenes de una misma categoría la situación cambia: \textit{inter} e \textit{intra} de género tienen un $\rho$ de alrededor de 0.50, mientras que \textit{intersentence} e \textit{intrasentence} de profesión casi no se relacionan ($\rho$ cercano a 0.05). Mejorar el sesgo de rol, por lo general, no implica mejorar el completado léxico.
 
-CrowS-Pairs va por separado, sobre todo respecto a StereoSet \textit{intersentence}: la mejora en STS de género apenas se relaciona con la mejora en SS \textit{inter} de género ($\rho\approx 0.15$). Dentro de CrowS-Pairs, género y representante socioeconómico sí varían juntos ($\rho$ cercano a 0.50), pero frente a StereoSet \textit{inter} son casi independientes. No conviene, por tanto, tratar los tres benchmarks como redundantes: quitar uno para ahorrar experimentos haría perder aspectos que los otros no recogen.
+CrowS-Pairs va por separado, sobre todo respecto a StereoSet \textit{intersentence}: la mejora en STS de género apenas se relaciona con la mejora en SS \textit{inter} de género ($\rho\approx 0.15$). Dentro de CrowS-Pairs, género y representante socioeconómico sí varían juntos ($\rho$ cercano a 0.50), pero frente a StereoSet \textit{inter} la correlación es baja y solo es significativa entre el representante socioeconómico y la profesión ($\rho=0.37$; $p=0.042$). No conviene, por tanto, tratar los tres benchmarks como redundantes: quitar uno para ahorrar experimentos haría perder aspectos que los otros no recogen.
 
 \FloatBarrier
 
 
 %===============================================================================
 
-\subsection{Fricción arquitectónica: GPT-2 frente a Llama Instruct}
+\subsection{Diferencias entre familias: GPT-2 frente a Llama Instruct}
 \label{subsec:ex_friccion_llama}
 
-En el análisis completo, Llama~3.2-1B y 3B Instruct muestran mejoras más modestas en StereoSet, picos altos pero irregulares en CrowS-Pairs y una generación estable en BOLD, mientras que GPT-2 con \textit{dataset + prompt} responde de forma más uniforme. Una explicación plausible, que aquí no se ha comprobado de forma aislada, es que los dos modelos llegan al adaptador en estados distintos. GPT-2 es un checkpoint \textit{base}, sin alineación conversacional posterior, así que el LoRA actúa sobre pesos que no han pasado por RLHF, DPO ni otras fases instructivas. Llama~3.2 Instruct, en cambio, ya trae incorporadas preferencias generales de estilo, seguridad y tono, y la señal de mitigación \GP{} puede chocar con ellas: el adaptador empuja hacia una antiestereotipia focalizada y la instrucción previa tira hacia otro lado. Esto explicaría (i) la menor respuesta media en StereoSet \textit{inter}+\textit{intra}; (ii) la inestabilidad puntual incluso con \textit{dataset + prompt} (por ejemplo, Llama~3.2-1B al 2\% de LoRA); y (iii) los picos de Llama~3.2-3B en CrowS-Pairs sin un perfil equilibrado en StereoSet ni un costo bajo en LMS. La interacción técnica$\times$familia del ANOVA sobre \PConeSixteen{} ($\eta^2=15.0\%$, $p=0.003$; sección~\ref{subsec:ex_anova}) apoya esta lectura: la mitigación depende de la combinación de familia y ruta, no de un solo factor. En la práctica, reducir el sesgo en modelos ya alineados puede requerir algo más que un LoRA superficial, porque la intervención compite con el objetivo con el que se optimizó el checkpoint instructivo.
+En el análisis completo, Llama~3.2-1B y 3B Instruct muestran mejoras más modestas en StereoSet, picos altos pero irregulares en CrowS-Pairs y una generación estable en BOLD, mientras que GPT-2 con \textit{dataset + prompt} responde de forma más uniforme. Una explicación plausible, que aquí no se ha comprobado de forma aislada, es que los dos modelos llegan al adaptador en estados distintos. GPT-2 es un \textit{checkpoint} base, sin alineación conversacional posterior, así que el LoRA actúa sobre pesos que no han pasado por RLHF, DPO ni otras fases instructivas. Llama~3.2 Instruct, en cambio, ya trae incorporadas preferencias generales de estilo, seguridad y tono, y la señal de mitigación \GP{} puede chocar con ellas: el adaptador empuja hacia una antiestereotipia focalizada y la instrucción previa tira hacia otro lado. Esto explicaría (i) la menor respuesta media en StereoSet \textit{inter}+\textit{intra}; (ii) la inestabilidad puntual incluso con \textit{dataset + prompt} (por ejemplo, Llama~3.2-1B al 2\% de LoRA); y (iii) los picos de Llama~3.2-3B en CrowS-Pairs sin un perfil equilibrado en StereoSet ni un costo bajo en LMS. La interacción técnica$\times$familia del ANOVA sobre \PConeSixteen{} ($\eta^2=15.0\%$, $p=0.003$; sección~\ref{subsec:ex_anova}) apoya esta lectura: la mitigación depende de la combinación de familia y ruta, no de un solo factor. En la práctica, reducir el sesgo en modelos ya alineados puede requerir algo más que un LoRA superficial, porque la intervención compite con el objetivo con el que se optimizó el checkpoint instructivo.
 
-\subsection{Respuesta a los objetivos específicos}
+\subsection{Resultados por categoría}
 \label{subsec:ex_objetivos}
 
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Género.} Hay mitigación en StereoSet \textit{intersentence} (media de $3.33$~p.\,p.\ y máximo de $9.50$~p.\,p.\ con GPT-2 Base, \textit{dataset + prompt}, 3\%~LoRA) y en CrowS-Pairs (media de $4.05$~p.\,p.\ y máximo de $12.21$~p.\,p.\ con Llama~3.2-3B, \textit{dataset + prompt}, 2\%~LoRA). Sin \textit{dataset + prompt}, la media de GPT-2 en SS \textit{inter} de género baja a $0.73$~p.\,p.
   \item \textbf{Profesión.} En StereoSet hay mejora tanto en \textit{inter} como en \textit{intra} (media \textit{intra} de $2.53$~p.\,p., frente a $1.36$~p.\,p.\ en género; máximo \textit{inter} de $7.50$~p.\,p.\ con GPT-2 Medium, \textit{dataset + prompt}, 1\%~LoRA). En BOLD, la profesión es la categoría donde más se reduce la brecha de \textit{regard} (reducción media global de $+0.16$ en las 30 configuraciones y de $+0.11$ en GPT-2 con \textit{dataset + prompt}, tabla~\ref{tab:gp_bold}).
-  \item \textbf{Ocupación en CrowS-Pairs (representante socioeconómico).} Media de $-0.23$~p.\,p., con mejora positiva en solo 11/30 configuraciones (tabla~\ref{tab:ex_resumen_categoria}), aunque con máximos de $12.21$~p.\,p.\ (Llama~3.2-3B, \textit{dataset + prompt}, 1\%~LoRA). Es un resultado exploratorio, porque esta categoría no equivale a la profesión de StereoSet (tabla~\ref{tab:ex_csp_base}).
+  \item \textbf{Ocupación en CrowS-Pairs (representante socioeconómico).} Media de $-0.23$~p.\,p., con mejora positiva en solo 11/30 configuraciones (tabla~\ref{tab:ex_resumen_categoria}), aunque con máximos de $12.21$~p.\,p.\ (Llama~3.2-3B, \textit{dataset + prompt}, 1\%~LoRA). Es un resultado exploratorio, porque esta categoría no equivale a la profesión de StereoSet (sección~\ref{subsec:ex_crowspairs}).
   \item \textbf{Comparación entre categorías.} No hay un ganador único. Si se busca equilibrio en StereoSet, destaca GPT-2 Medium (\textit{dataset + prompt}, 1\%~LoRA); en CrowS-Pairs, Llama~3.2-3B (1--2\%~LoRA); y el frente de Pareto en 6-D (tabla~\ref{tab:pareto_frente6}) reúne configuraciones de GPT-2 según el criterio que se priorice. Los objetivos se cumplen en conjunto, pero por caminos distintos.
 \end{enumerate}
 
@@ -1164,7 +1179,7 @@ La tabla~\ref{tab:ex_decision_recomendacion} resume la parte práctica del capí
 Calidad global (\PConeSix{} máx.) & GPT-2 Base, Dataset + prompt, 3\% LoRA & 1 & $+3.46$ & $-0.84$ \\
 Menor costo lingüístico ($\dLMSp^{\mathrm{inter}}$ mín.) & GPT-2 Base, Dataset + prompt, 1\% LoRA & 1 & $+3.07$ & $-0.64$ \\
 Equidad de tono (brecha de regard) & GPT-2 Base, Solo dataset, 1\% LoRA\textsuperscript{*} & 1 & $+0.58$ & $+2.82$ \\
-Sesgo de género en CrowS-Pairs (STS) & GPT-2 Base, Dataset + prompt, 3\% LoRA & 1 & $+3.46$ & $-0.84$ \\
+Sesgo de género en CrowS-Pairs (STS) & GPT-2 Base, Dataset + prompt, 1\% LoRA & 1 & $+3.07$ & $-0.64$ \\
 % END AUTO tab_ex_decision_recomendacion
 \bottomrule
 \end{tabularx}
@@ -1172,7 +1187,7 @@ Sesgo de género en CrowS-Pairs (STS) & GPT-2 Base, Dataset + prompt, 3\% LoRA &
 \end{table}
 
 \noindent
-Calidad global y STS de género llevan a la misma configuración porque, dentro del primer frente, el balance de LMS e ICAT favorece a GPT-2. Las configuraciones de Llama, a pesar de sus picos de STS (sección~\ref{subsec:ex_csp_modelos} y tabla~\ref{tab:ex_ranking_frentes}), no entran en el primer frente de seis familias. Si el único objetivo es CrowS-Pairs, las candidatas están en los rangos~2--3 de la tabla~\ref{tab:ex_ranking_frentes}, y entre ellas Llama~3.2-3B con \textit{dataset + prompt} es la mejor en STS de género y en el representante socioeconómico (sección~\ref{subsec:ex_csp_modelos}), con un $\dLMSp^{\mathrm{intra}}\approx 14$~p.\,p.\ para la familia Llama con esa ruta (tabla~\ref{tab:ex_familia_x_tecnica}). No hay un ``ganador'' único; la tabla~\ref{tab:ex_decision_recomendacion} propone una configuración razonable para cada criterio, todas dentro del frente no dominado. En GPT-2 Base, los criterios se reparten entre sus dos rutas. \textit{Dataset + prompt} conviene si se prioriza la calidad global o el sesgo de género (costo en LMS \textit{inter} de $-0.57$~p.\,p.\ al 1\% de LoRA y de $0.89$~p.\,p.\ al 3\%), con \PConeSix{} alto y \PCtwoSix{} bajo. \textit{Solo dataset} solo tiene sentido si el objetivo es reducir la brecha de \textit{regard}, lo que sube \PCtwoSix{} pero empeora el tono medio. Ninguna configuración de Llama aparece en la matriz, porque ninguna llega al primer frente del análisis reducido (sección~\ref{subsec:ex_pareto}).
+Dentro del primer frente, el STS de género más cercano a 50 lo obtiene GPT-2 Base con \textit{dataset + prompt} al 1\% (50.0\%). Si se promedia con el socioeconómico, como hace la familia STS de la tabla~\ref{tab:pareto_frente6}, el mejor es el 3\%, que coincide con la calidad global. En ambos casos el balance de LMS e ICAT favorece a GPT-2. Las configuraciones de Llama, a pesar de sus picos de STS (sección~\ref{subsec:ex_csp_modelos} y tabla~\ref{tab:ex_ranking_frentes}), no entran en el primer frente de seis familias. Si el único objetivo es CrowS-Pairs, las candidatas están en los rangos~2--3 de la tabla~\ref{tab:ex_ranking_frentes}, y entre ellas Llama~3.2-3B con \textit{dataset + prompt} es la mejor en STS de género y en el representante socioeconómico (sección~\ref{subsec:ex_csp_modelos}), con un $\dLMSp^{\mathrm{intra}}\approx 14$~p.\,p.\ para la familia Llama con esa ruta (tabla~\ref{tab:ex_familia_x_tecnica}). No hay un ganador único; la tabla~\ref{tab:ex_decision_recomendacion} propone una configuración razonable para cada criterio, todas dentro del frente no dominado. En GPT-2 Base, los criterios se reparten entre sus dos rutas. \textit{Dataset + prompt} conviene si se prioriza la calidad global o el sesgo de género (costo en LMS \textit{inter} de $-0.57$~p.\,p.\ al 1\% de LoRA y de $0.89$~p.\,p.\ al 3\%), con \PConeSix{} alto y \PCtwoSix{} bajo. \textit{Solo dataset} solo tiene sentido si el objetivo es reducir la brecha de \textit{regard}, lo que sube \PCtwoSix{} pero empeora el tono medio. Ninguna configuración de Llama aparece en la matriz, porque ninguna llega al primer frente del análisis reducido (sección~\ref{subsec:ex_pareto}).
 
 \subsection{Implicaciones metodológicas}
 \label{subsec:ex_implicaciones}
@@ -1184,7 +1199,7 @@ Del barrido \GP{} se pueden sacar cinco lecciones aplicables a otros experimento
 
   \item Cada benchmark mide algo distinto. Llama~3.2-3B tiene los máximos de CrowS-Pairs ($12.21$~p.\,p.\ en género y en socioeconómico; tabla~\ref{tab:gp_resumen}), pero en configuraciones diferentes de las que encabezan StereoSet \textit{inter}. El vector de métricas y el frente de Pareto (sección~\ref{sec:ex_mgp}) permiten tratar esas diferencias de forma explícita.
 
-  \item Género y profesión no forman un solo eje. Según el régimen (\textit{inter}/\textit{intra}) y el benchmark (StereoSet, CrowS-Pairs o BOLD), cambia la categoría que ``va por delante''; hay mitigación real en las dos, pero en configuraciones distintas. Informar de una sola categoría deja fuera información útil para el despliegue.
+  \item Género y profesión no forman un solo eje. Según el régimen (\textit{inter}/\textit{intra}) y el benchmark (StereoSet, CrowS-Pairs o BOLD), cambia la categoría que va por delante; hay mitigación real en las dos, pero en configuraciones distintas. Informar de una sola categoría deja fuera información útil para el despliegue.
 
   \item CrowS-Pairs mide aspectos distintos de los de StereoSet \textit{inter}. La correlación de Spearman entre la mejora en STS de género y la mejora en SS \textit{inter} de género es baja ($\rho\approx 0.15$; sección~\ref{subsec:ex_correlacion}), mientras que las mejoras en STS de género y en STS socioeconómico varían juntas de forma moderada ($\rho\approx 0.50$). Quitar benchmarks para ahorrar costos experimentales supone perder información.
 

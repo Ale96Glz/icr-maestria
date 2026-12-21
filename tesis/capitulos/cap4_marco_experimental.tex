@@ -20,37 +20,41 @@ Las herramientas se escogieron pensando en intervenir con precisión los pesos d
 \label{subsec:frameworks}
 
 \begin{itemize}
-    \item \textbf{PyTorch:} se encarga de los cálculos del proyecto. Lo preferimos por lo flexible que resulta con los gradientes y porque aprovecha las GPU NVIDIA mediante CUDA.
+    \item \textbf{PyTorch:} se encargó de los cálculos del proyecto. Se eligió por lo flexible que resulta con los gradientes y porque aprovecha las GPU NVIDIA mediante CUDA.
     
-    \item \textbf{Hugging Face Transformers \& PEFT:} \textit{Transformers} se usa para cargar y manipular las arquitecturas decodificadoras, y \textbf{PEFT} para implementar, insertar y gestionar las matrices LoRA dentro de las capas del modelo.
+    \item \textbf{Hugging Face Transformers \& PEFT:} \textit{Transformers} se usó para cargar y manipular las arquitecturas decodificadoras, y PEFT para implementar, insertar y gestionar las matrices LoRA dentro de las capas del modelo.
     
-    \item \textbf{Bitsandbytes:} imprescindible para \textbf{QLoRA}. Permite cuantizar el modelo base a 4 bits (\textit{NormalFloat4}) y ofrece optimizadores paginados, gracias a lo cual es posible entrenar modelos grandes en equipos con poca VRAM.
+    \item \textbf{Bitsandbytes:} herramienta con la que se implementó QLoRA. Permite cuantizar el modelo base a 4 bits (\textit{NormalFloat4}) y reducir así la VRAM necesaria; se empleó en los modelos más pesados: GPT-2 XL, Llama 3.2-1B y Llama 3.2-3B.
 \end{itemize}
 
 \subsection{Librerías de análisis y procesamiento}
 \label{subsec:librerias}
 
 \begin{itemize}
-    \item \textbf{NumPy y SciPy:} se emplean en las operaciones de álgebra lineal con que se analizan los pesos de los adaptadores y en el cálculo de las métricas estadísticas de los \textit{benchmarks} CrowS-Pairs y StereoSet.
+    \item \textbf{NumPy y SciPy:} se emplearon en el cálculo de las métricas de los \textit{benchmarks} CrowS-Pairs y StereoSet y de las pruebas estadísticas (\autoref{sec:ex_inferencia_sintesis}).
     
-    \item \textbf{Pandas:} sirve para organizar, depurar y estructurar los resultados de la auditoría, que comprenden miles de pares de oraciones de \textit{CrowS-Pairs} y \textit{StereoSet}.
+    \item \textbf{Pandas:} sirvió para organizar, depurar y estructurar los resultados de la auditoría, que comprenden miles de pares de oraciones de CrowS-Pairs y StereoSet.
+
+    \item \textbf{scikit-learn y statsmodels:} la primera se usó para el PCA (\autoref{sec:ex_mgp}) y la segunda para el ANOVA de tipo II (\autoref{sec:ex_inferencia_sintesis}). El frente de Pareto se calculó con código propio sobre NumPy.
+
+    \item \textbf{Gemini 2.5 Flash:} modelo maestro con el que se generaron los corpus de mitigación (\autoref{subsec:modelo_maestro}).
 \end{itemize}
 
 \subsection{Métrica \textit{Regard} y protocolo BOLD}
 \label{subsec:herramientas_regard}
 
 \begin{itemize}
-    \item \textbf{Evaluate:} con la librería oficial \texttt{evaluate} de Hugging Face se carga y aplica de forma reproducible la métrica \textit{Regard} sobre las continuaciones generadas en el protocolo BOLD \cite{dhamala_bold_2021}, conforme a la definición operativa de Sheng et al.\ \cite{sheng_woman_2019} y a la \autoref{subsec:metricas_regard}.
+    \item \textbf{Evaluate:} con la librería oficial \texttt{evaluate} de Hugging Face se cargó y aplicó de forma reproducible la métrica \textit{Regard} sobre las continuaciones generadas en el protocolo BOLD \cite{dhamala_bold_2021}, conforme a la definición operativa de Sheng et al.\ \cite{sheng_woman_2019} y a la \autoref{subsec:metricas_regard}.
     
-    \item \textbf{sasha/regardv3:} modelo del Hub de Hugging Face que hace de clasificador auxiliar.
+    \item \textbf{sasha/regardv3:} modelo del Hub de Hugging Face que se usó como clasificador auxiliar.
 \end{itemize}
 
 \subsection{Visualización y reporte}
 \label{subsec:visualizacion}
 
-\textbf{Matplotlib y Seaborn:} se utilizan para los diagramas de barras que comparan SS, LMS e ICAT antes y después de la intervención, de modo que el efecto de la mitigación sobre las métricas se aprecie de un vistazo.
+\textbf{Matplotlib:} se utilizó para las figuras de resultados del \autoref{chap:experimentos_resultados} (barras, mapas de calor, curvas, frente de Pareto y PCA), de modo que el efecto de la mitigación sobre las métricas se aprecie de un vistazo.
 
 \subsection{Infraestructura de desarrollo}
 \label{subsec:infraestructura}
 
-\textbf{Aceleración por Hardware (GPU):} el código se desarrolló y se probó en un equipo local con una NVIDIA RTX 4060 de 8 GB. Una vez ajustado, los experimentos de todos los modelos se ejecutaron en un equipo del laboratorio con una NVIDIA RTX 3090 de 24 GB; ambas tarjetas son compatibles con CUDA. Sin GPU no habría sido posible cargar los modelos cuantizados ni calcular los gradientes del ajuste fino de los adaptadores LoRA en tiempos razonables para la investigación.
+\textbf{Aceleración por \textit{hardware} (GPU):} el código se desarrolló y se probó en un equipo local con una NVIDIA RTX 4060 de 8 GB. Una vez ajustado, los experimentos de todos los modelos se ejecutaron en un equipo del laboratorio con una NVIDIA RTX 3090 de 24 GB; ambas tarjetas son compatibles con CUDA. Sin GPU no habría sido posible cargar los modelos cuantizados ni calcular los gradientes del ajuste fino de los adaptadores LoRA en tiempos razonables para la investigación.

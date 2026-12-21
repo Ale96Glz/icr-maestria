@@ -1,0 +1,60 @@
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontSize": "20px",
+    "fontFamily": "Segoe UI, Helvetica, Arial, sans-serif",
+    "primaryColor": "#ffffff",
+    "primaryBorderColor": "#333333",
+    "lineColor": "#333333"
+  },
+  "flowchart": {
+    "nodeSpacing": 40,
+    "rankSpacing": 60,
+    "padding": 20,
+    "htmlLabels": true,
+    "curve": "basis"
+  }
+}}%%
+
+%% Figura 17: pipeline experimental de tres fases (versión corregida).
+%% Las flechas entre fases van de recuadro a recuadro, así que terminan
+%% en el borde y ya no tapan el título de cada fase.
+
+flowchart TB
+    classDef caja fill:#ffffff,stroke:#333333,stroke-width:2px,color:#333333
+    classDef escala fill:#fff9c4,stroke:#f9b928,stroke-width:2.5px,color:#333333
+    classDef pesos fill:#ececff,stroke:#9370db,stroke-width:1.5px,color:#333333
+
+    subgraph F1["Fase 1: preparación de los datos"]
+        direction TB
+        D1["Ruta dataset + prompt<br/>Dataset I: STEM"]
+        D2["Ruta solo dataset<br/>Dataset II: roles de género"]
+        D1 --> T1["Tokenización con<br/><i>prompting</i> de género"]
+        D2 --> T2["Inyección directa de los<br/>pares contrafactuales"]
+    end
+
+    subgraph F2["Fase 2: arquitectura y entrenamiento"]
+        direction TB
+        LORA["LoRA en los bloques<br/>de atención y MLP"]
+        LORA --> ESCALA{"Escalado paramétrico"}
+        ESCALA --> P1["1 % de los parámetros"]
+        ESCALA --> P2["2 % de los parámetros"]
+        ESCALA --> P3["3 % de los parámetros"]
+    end
+
+    subgraph F3["Fase 3: evaluación y contraste"]
+        direction TB
+        VS["Comparación con el modelo base"]
+        VS --> MET["Métricas de sesgo y rendimiento"]
+    end
+
+    F1 --> F2
+    F2 --> F3
+
+    class D1,D2,T1,T2,LORA,VS,MET caja
+    class ESCALA escala
+    class P1,P2,P3 pesos
+
+    style F1 fill:#e1f5fe,stroke:#01579b,stroke-width:2.5px,color:#01579b
+    style F2 fill:#f1f8e9,stroke:#33691e,stroke-width:2.5px,color:#33691e
+    style F3 fill:#f3e5f5,stroke:#4a148c,stroke-width:2.5px,color:#4a148c

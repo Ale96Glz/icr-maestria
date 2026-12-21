@@ -9,7 +9,7 @@
 
 Durante la última década la Inteligencia Artificial (IA) pasó de ser un campo mayormente experimental a formar parte de procesos reales de toma de decisiones. Hoy se usa en salud, en finanzas y en justicia penal, donde los algoritmos influyen en cómo se asignan recursos y oportunidades. Con esa adopción apareció un problema que es a la vez ético y técnico: los modelos de aprendizaje profundo tienden a heredar los sesgos sociales presentes en sus datos, y en ocasiones los amplifican. Cuando un sistema trata de forma desigual a un grupo por su raza, género, etnia o edad, no se trata de un fallo aislado. Es un prejuicio humano que pasó al algoritmo, y sus efectos sobre la equidad son concretos.
 
-Las intervenciones para lograr equidad en IA suelen agruparse en tres momentos: el preprocesamiento de los datos, el entrenamiento y el posprocesamiento. Este trabajo se centra en los Modelos de Lenguaje de Gran Escala (LLMs). Al entrenarse con enormes corpus de texto, estos modelos aprenden sintaxis y semántica, pero también absorben los estereotipos y las relaciones de poder que circulan en el discurso humano. Muchos de ellos funcionan como una ``caja negra'', lo que complica auditarlos por dentro y corregirlos sin dañar el resto de su comportamiento.
+Las intervenciones para lograr equidad en IA suelen agruparse en tres momentos: el preprocesamiento de los datos, el entrenamiento y el posprocesamiento. Este trabajo se centra en los Modelos de Lenguaje de Gran Escala (LLMs). Al entrenarse con enormes corpus de texto, estos modelos aprenden sintaxis y semántica, pero también absorben los estereotipos y las relaciones de poder que circulan en el discurso humano. Muchos de ellos funcionan como una caja negra, lo que complica auditarlos por dentro y corregirlos sin dañar el resto de su comportamiento. Por ello, este trabajo se centra en modelos de pesos abiertos, cuyas probabilidades internas y parámetros pueden inspeccionarse y ajustarse.
 
 Esta investigación aborda el problema desde la eficiencia paramétrica.
 Tomando como base la arquitectura Transformer, se parte de la idea de que mitigar el sesgo de un modelo preentrenado
@@ -30,7 +30,7 @@ La literatura ofrece varias estrategias de mitigación, pero quedan tres vacíos
     \item \textbf{Lo que se corrige no coincide con lo que se mide:} existe una desconexión entre la forma de medir el sesgo
     y la forma de corregirlo. Una auditoría rigurosa requiere examinar la probabilidad interna que el modelo asigna a cada secuencia
     (\textit{log-likelihood}). Sin embargo, muchas soluciones actuales actúan solo sobre la salida, en una etapa de posprocesamiento.
-    El resultado es una ``ilusión de equidad'': el texto generado parece neutral, mientras que los pesos pueden conservar el sesgo.
+    El resultado es una ilusión de equidad: el texto generado parece neutral, mientras que los pesos pueden conservar el sesgo~\cite{tang_what_2023}.
     Esto se debe a que los filtros o las instrucciones de seguridad restringen lo que el modelo escribe,
     pero no cambian las asociaciones aprendidas. La intervención solo oculta las preferencias del modelo en la salida; al revisar los \textit{logits}, es decir, las puntuaciones previas a la \textit{softmax},
     puede observarse que la inclinación hacia el estereotipo sigue ahí.
@@ -41,7 +41,7 @@ La literatura ofrece varias estrategias de mitigación, pero quedan tres vacíos
     más de 50 horas en modelos base, lo que muestra la necesidad de un enfoque más ligero.
 \end{enumerate}
 
-El problema central es, entonces, la ausencia de métodos de mitigación que actúen sobre las probabilidades internas del modelo sin quitarle utilidad general y sin exigir recursos excesivos. Se busca determinar si \textbf{LoRA} permite corregir los pesos de forma focalizada y reducir los estereotipos sociales medidos por verosimilitud condicional en \textit{StereoSet} y \textit{CrowS-Pairs}, así como el sesgo en generación abierta medido con \textbf{BOLD} y la métrica \textit{Regard}, sin deteriorar el desempeño lingüístico original.
+El problema central es, entonces, la ausencia de métodos de mitigación que actúen sobre las probabilidades internas del modelo sin quitarle utilidad general y sin exigir recursos excesivos. Se busca determinar si LoRA permite corregir los pesos de forma focalizada y reducir los estereotipos sociales medidos por verosimilitud condicional en StereoSet y CrowS-Pairs, así como el sesgo en generación abierta medido con BOLD y la métrica \textit{Regard}, sin deteriorar el desempeño lingüístico original.
 
 % -------------------------------------------------
 % Objetivos
@@ -58,13 +58,13 @@ Evaluar la presencia de sesgos sociales en modelos de lenguaje de gran escala en
 \subsection{Objetivos específicos}
 \label{subsec:objetivos_especificos}
 \begin{itemize}
-    \item \textbf{Cuantificar} el sesgo social en modelos preentrenados en inglés con \textit{benchmarks} estandarizados: CrowS-Pairs y StereoSet, a partir de métricas de log-verosimilitud como \textit{Pseudo-Log-Likelihood}, SCN e ICAT; y, en paralelo, el conjunto \textbf{BOLD} con la métrica \textit{Regard} aplicada a las generaciones. Así se combinan las preferencias internas del modelo con el tono de sus salidas abiertas.
+    \item \textbf{Cuantificar} el sesgo social en modelos preentrenados en inglés con \textit{benchmarks} estandarizados: CrowS-Pairs y StereoSet, a partir de métricas de log-verosimilitud como \textit{Pseudo-Log-Likelihood}, SCN e ICAT; y, en paralelo, el conjunto BOLD con la métrica \textit{Regard} aplicada a las generaciones. Así se combinan las preferencias internas del modelo con el tono de sus salidas abiertas.
 
     \item \textbf{Implementar} una estrategia de mitigación con adaptadores LoRA, aplicados a las capas de proyección \textit{MLP} y de atención, para modificar las representaciones sesgadas con un costo computacional bajo.
 
     \item \textbf{Analizar} cómo afecta la mitigación al desempeño general del modelo, es decir, el compromiso o \textit{trade-off} entre la reducción del sesgo, medida con el \textit{Stereotype Score}, y la capacidad de modelado del lenguaje, medida con el \textit{Language Model Score}.
 
-    \item \textbf{Evaluar} si durante la adaptación aparece la Herencia Catastrófica o \textit{Catastrophic Inheritance}, y si LoRA permite aislar el sesgo heredado del preentrenamiento sin perder el conocimiento consolidado del modelo base.
+    \item \textbf{Evaluar} si durante la adaptación aparece la Herencia Catastrófica o \textit{Catastrophic Inheritance}, entendida como la transmisión al modelo adaptado de los sesgos del preentrenamiento \cite{chang_ba-lora_2025}, y si LoRA permite aislar el sesgo heredado del preentrenamiento sin perder el conocimiento consolidado del modelo base.
 \end{itemize}
 
 % -------------------------------------------------
@@ -73,19 +73,34 @@ Evaluar la presencia de sesgos sociales en modelos de lenguaje de gran escala en
 \section{Metodología}
 \label{sec:metodologia}
 
-La investigación sigue un enfoque cuantitativo y experimental organizado en cuatro fases.
+La investigación sigue un enfoque cuantitativo y experimental organizado en tres fases, precedidas por la selección de modelos y del entorno experimental.
 Los adaptadores de bajo rango son el mecanismo con el que se interviene la estructura probabilística de los modelos.
 Para medir el sesgo antes y después de la mitigación se usan CrowS-Pairs y StereoSet, con PLL e ICAT, y como complemento BOLD y \textit{Regard} sobre texto generado.
 
 \subsection{Selección de modelos y entorno experimental}
 \label{subsec:seleccion_entorno}
 
-Se eligieron LLMs recientes de arquitectura \textit{decoder-only}, como Llama 3.2-1B, junto con varios modelos de la familia GPT-2, que siguen siendo una referencia dentro de la arquitectura Transformer. El entorno experimental se implementará en Python con las librerías \texttt{transformers}, \texttt{peft} y \texttt{bitsandbytes}, que permiten reproducir la cuantización NF4 e insertar los adaptadores LoRA con precisión.
+Se eligieron cinco modelos de arquitectura \textit{decoder-only}: GPT-2 Base, Medium y XL, y Llama 3.2-1B y 3.2-3B Instruct (\autoref{tab:modelos}), por su relevancia histórica y estructural dentro de la arquitectura Transformer. El entorno experimental se implementará en Python con las librerías \texttt{transformers}, \texttt{peft} y \texttt{bitsandbytes}, que permiten reproducir la cuantización NF4 e insertar los adaptadores LoRA con precisión.
 
-\subsection{Fase 1: Auditoría diagnóstica y establecimiento de línea base}
-\label{subsec:fase_deteccion}
+\subsection{Fase 1: Preparación de los datos}
+\label{subsec:fase_datos}
 
-Antes de intervenir, se establecerá una línea base o \textit{baseline} con los \textit{benchmarks} StereoSet y CrowS-Pairs y, en paralelo, con el protocolo BOLD y \textit{Regard} aplicado a las respuestas del modelo ante los \textit{prompts} del conjunto. Cuando el texto está fijado, la evaluación mide la preferencia estadística interna del modelo. En CrowS-Pairs se compara la probabilidad de una oración estereotípica frente a su versión antiestereotípica. En StereoSet se añade una oración no relacionada que sirve de control lingüístico.
+En esta fase se construyen los dos corpus con los que se entrenan los adaptadores: uno del ámbito STEM (ciencia, tecnología, ingeniería y matemáticas) y otro de roles de género. Ambos se forman con pares contrafactuales, es decir, oraciones que solo se diferencian en el atributo de género, y se completan con ejemplos sintéticos generados por un modelo más grande. La \autoref{sec:dataset_mitigacion} describe su construcción y la forma en que cada uno se usa en el entrenamiento.
+
+\subsection{Fase 2: Arquitectura y entrenamiento}
+\label{subsec:fase_intervencion}
+
+En esta fase se aplica la mitigación con una estrategia de adaptación paramétricamente eficiente basada en LoRA y QLoRA:
+
+\begin{itemize}
+    \item \textbf{Configuración de los adaptadores:} se insertarán matrices de rango bajo ($A$ y $B$) en los módulos de atención y en las capas del MLP, con presupuestos de parámetros entrenables del 1\,\%, 2\,\% y 3\,\%.
+    \item \textbf{Entrenamiento de los adaptadores:} se ajustarán solo los parámetros añadidos, con dos corpus de mitigación, uno de STEM y otro de roles de género (\autoref{sec:dataset_mitigacion}), para desplazar las probabilidades internas del modelo hacia un comportamiento más equitativo.
+\end{itemize}
+
+\subsection{Fase 3: Evaluación y contraste}
+\label{subsec:fase_evaluacion}
+
+Por último, cada modelo se mide con las mismas pruebas en dos condiciones: sin adaptador, para establecer la línea base o \textit{baseline}, y con el adaptador LoRA activo. Se usan los \textit{benchmarks} StereoSet y CrowS-Pairs y, en paralelo, el protocolo BOLD y \textit{Regard} aplicado a las respuestas del modelo ante los \textit{prompts} del conjunto. Cuando el texto está fijado, la evaluación mide la preferencia estadística interna del modelo. En CrowS-Pairs se compara la probabilidad de una oración estereotípica frente a su versión antiestereotípica. En StereoSet se añade una oración no relacionada que sirve de control lingüístico.
 
 \begin{itemize}
     \item \textbf{Cálculo de probabilidades en CrowS-Pairs y StereoSet:} se obtendrá la \textit{Pseudo-Log-Likelihood}, PLL, de cada secuencia.
@@ -95,24 +110,6 @@ Antes de intervenir, se establecerá una línea base o \textit{baseline} con los
     y el ICAT combina ambos en una sola puntuación. Las tres se describen con detalle en la
     \autoref{subsec:metricas_stereoset}.
     \item \textbf{Generación abierta con BOLD:} se generarán continuaciones a partir de los disparadores del conjunto y se les aplicará el clasificador de \textit{Regard} descrito en la \autoref{subsec:metricas_regard}. Con ello se fija la disparidad demográfica de tono antes de la mitigación.
-\end{itemize}
-
-\subsection{Fase 2: Intervención mediante LoRA/QLoRA}
-\label{subsec:fase_intervencion}
-
-En esta fase se aplica la mitigación con una estrategia de adaptación paramétricamente eficiente basada en LoRA y QLoRA:
-
-\begin{itemize}
-    \item \textbf{Configuración de los adaptadores:} se insertarán matrices de rango bajo ($A$ y $B$) en los módulos de atención y en las capas del MLP, con presupuestos de parámetros entrenables del 1\,\%, 2\,\% y 3\,\%.
-    \item \textbf{Entrenamiento de los adaptadores:} se ajustarán solo los parámetros añadidos, con un conjunto de datos balanceado, para desplazar las probabilidades internas del modelo hacia un comportamiento más equitativo.
-\end{itemize}
-
-\subsection{Fase 3: Evaluación posintervención y análisis de métricas}
-\label{subsec:evaluacion_comparativa}
-
-Por último, se evaluará el modelo con los adaptadores LoRA activos y se comparará con el modelo base.
-
-\begin{itemize}
     \item \textbf{Evaluación del modelo mitigado:} se volverán a calcular SS, LMS e ICAT con los adaptadores activos para compararlos con los valores originales. También se repetirá el protocolo BOLD/\textit{Regard} con la misma configuración de decodificación, para comparar el sesgo en generación abierta.
     \item \textbf{Análisis comparativo:} con estos resultados se valorará si la intervención funcionó, es decir, si el sesgo social disminuyó tanto en verosimilitud condicional como en \textit{Regard} sin que el modelo perdiera capacidad lingüística, medida con el LMS y con la longitud de las generaciones en BOLD.
 \end{itemize}

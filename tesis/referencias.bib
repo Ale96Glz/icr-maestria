@@ -19,6 +19,8 @@
 	urldate = {2026-03-09},
 	date = {2017-04-14},
 	langid = {english},
+	year = {2017},
+	journal = {Science},
 }
 
 @inproceedings{salazar_masked_2020,
@@ -34,6 +36,8 @@
 	urldate = {2026-03-09},
 	date = {2020},
 	langid = {english},
+	year = {2020},
+	address = {Online},
 }
 
 @inproceedings{nangia_crows-pairs_2020,
@@ -50,6 +54,7 @@
 	urldate = {2025-09-29},
 	year = {2020},
 	langid = {english},
+	address = {Online},
 }
 
 @inproceedings{nadeem_stereoset_2021,
@@ -67,36 +72,23 @@
 	date = {2021},
 	year = {2021},
 	langid = {english},
+	address = {Online},
 }
 
-@misc{hu_lora_2021,
+@inproceedings{hu_lora_2021,
 	title = {{LoRA}: Low-Rank Adaptation of Large Language Models},
-	rights = {{arXiv}.org perpetual, non-exclusive license},
-	url = {https://arxiv.org/abs/2106.09685},
-	doi = {10.48550/ARXIV.2106.09685},
-	shorttitle = {{LoRA}},
-	abstract = {An important paradigm of natural language processing consists of large-scale pre-training on general domain data and adaptation to particular tasks or domains. As we pre-train larger models, full fine-tuning, which retrains all model parameters, becomes less feasible. Using {GPT}-3 175B as an example -- deploying independent instances of fine-tuned models, each with 175B parameters, is prohibitively expensive. We propose Low-Rank Adaptation, or {LoRA}, which freezes the pre-trained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture, greatly reducing the number of trainable parameters for downstream tasks. Compared to {GPT}-3 175B fine-tuned with Adam, {LoRA} can reduce the number of trainable parameters by 10,000 times and the {GPU} memory requirement by 3 times. {LoRA} performs on-par or better than fine-tuning in model quality on {RoBERTa}, {DeBERTa}, {GPT}-2, and {GPT}-3, despite having fewer trainable parameters, a higher training throughput, and, unlike adapters, no additional inference latency. We also provide an empirical investigation into rank-deficiency in language model adaptation, which sheds light on the efficacy of {LoRA}. We release a package that facilitates the integration of {LoRA} with {PyTorch} models and provide our implementations and model checkpoints for {RoBERTa}, {DeBERTa}, and {GPT}-2 at https://github.com/microsoft/{LoRA}.},
-	publisher = {{arXiv}},
 	author = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
-	urldate = {2026-01-06},
-	date = {2021},
-	note = {Version Number: 2},
-	keywords = {Computation and Language (cs.{CL}), {FOS}: Computer and information sciences, Machine Learning (cs.{LG}), Artificial Intelligence (cs.{AI})},
+	booktitle = {International Conference on Learning Representations ({ICLR})},
+	year = {2022},
+	url = {https://openreview.net/forum?id=nZeVKeeFYf9},
 }
 
-@misc{chang_ba-lora_2025,
+@inproceedings{chang_ba-lora_2025,
 	title = {{BA}-{LoRA}: Bias-Alleviating Low-Rank Adaptation to Mitigate Catastrophic Inheritance in Large Language Models},
-	rights = {{arXiv}.org perpetual, non-exclusive license},
-	url = {https://arxiv.org/abs/2408.04556},
-	doi = {10.48550/ARXIV.2408.04556},
-	shorttitle = {{BA}-{LoRA}},
-	abstract = {Parameter-efficient fine-tuning ({PEFT}) has become a de facto standard for adapting Large Language Models ({LLMs}). However, we identify a critical vulnerability within popular low-rank adaptation methods like {LoRA}: their tendency to exacerbate "Catastrophic Inheritance" - the unchecked propagation of biases, noise, and data imbalances from pre-training. This phenomenon can degrade model robustness and fairness, undermining the benefits of efficient adaptation. To address this, we introduce Bias-Alleviating Low-Rank Adaptation ({BA}-{LoRA}). Our approach is founded on a principled decomposition of Catastrophic Inheritance into three core challenges: Knowledge Drift, Representation Collapse, and Overfitting to Noise. {BA}-{LoRA} systematically mitigates these issues by incorporating a trio of targeted regularizers - consistency, diversity, and {SVD} - designed to preserve core knowledge, enforce representational richness, and promote robust, low-rank output representations. We conduct comprehensive evaluations on a suite of natural language understanding ({NLU}) and generation ({NLG}) tasks using diverse, prominent open-source language models (e.g., {LLaMA}-2-7B and {DeBERTa}-v3-base). Our results show that {BA}-{LoRA} not only outperforms state-of-the-art {LoRA} variants in terms of performance and stability, but also demonstrates quantitatively superior robustness and bias mitigation on targeted evaluations. This confirms its ability to counteract the adverse effects of Catastrophic Inheritance.},
-	publisher = {{arXiv}},
 	author = {Chang, Yupeng and Chang, Yi and Wu, Yuan},
-	urldate = {2026-01-09},
-	date = {2024},
-	note = {Version Number: 6},
-	keywords = {Computation and Language (cs.{CL}), {FOS}: Computer and information sciences, Machine Learning (cs.{LG})},
+	booktitle = {International Conference on Learning Representations ({ICLR})},
+	year = {2026},
+	url = {https://openreview.net/forum?id=q0X9SiXiRO},
 }
 
 @inproceedings{dettmers_qlora_2023,
@@ -109,6 +101,7 @@
 	author = {Dettmers, Tim and Pagnoni, Artidoro and Holtzman, Ari and Zettlemoyer, Luke},
 	editor = {Oh, A. and Naumann, T. and Globerson, A. and Saenko, K. and Hardt, M. and Levine, S.},
 	date = {2023},
+	year = {2023},
 }
 
 @article{raza_developing_2025,
@@ -126,6 +119,8 @@
 	urldate = {2026-01-09},
 	date = {2025-06},
 	langid = {english},
+	year = {2025},
+	journal = {Machine Learning},
 }
 
 @article{pratap_fine_2025,
@@ -142,6 +137,8 @@
 	urldate = {2026-01-06},
 	date = {2025-06},
 	langid = {english},
+	year = {2025},
+	journal = {Natural Language Processing Journal},
 }
 
 @article{wang_parameter-efficient_2025,
@@ -159,6 +156,8 @@
 	urldate = {2026-01-06},
 	date = {2025-05-03},
 	langid = {english},
+	year = {2025},
+	journal = {Artificial Intelligence Review},
 }
 
 @article{anisuzzaman_fine-tuning_2025,
@@ -175,6 +174,8 @@
 	urldate = {2026-01-06},
 	date = {2025-03},
 	langid = {english},
+	year = {2025},
+	journal = {Mayo Clinic Proceedings: Digital Health},
 }
 
 @article{ma_frozen_2025,
@@ -190,6 +191,8 @@
 	author = {Ma, Xiaolong and Liu, Peishun and Gao, Haojie and Yan, Zikang and Ma, Ningning and Liu, Wenqiang and Wang, Xuefang and Tang, Ruichun},
 	urldate = {2026-01-06},
 	date = {2025},
+	year = {2025},
+	journal = {{IEEE} Access},
 }
 
 @article{shah_comprehensive_2025,
@@ -207,47 +210,31 @@
 	urldate = {2025-09-29},
 	date = {2025-01},
 	langid = {english},
+	year = {2025},
+	journal = {Archives of Computational Methods in Engineering},
 }
 
-@misc{guo_bias_2024,
+@article{guo_bias_2024,
 	title = {Bias in Large Language Models: Origin, Evaluation, and Mitigation},
-	rights = {{arXiv}.org perpetual, non-exclusive license},
-	url = {https://arxiv.org/abs/2411.10915},
-	doi = {10.48550/ARXIV.2411.10915},
-	shorttitle = {Bias in Large Language Models},
-	abstract = {Large Language Models ({LLMs}) have revolutionized natural language processing, but their susceptibility to biases poses significant challenges. This comprehensive review examines the landscape of bias in {LLMs}, from its origins to current mitigation strategies. We categorize biases as intrinsic and extrinsic, analyzing their manifestations in various {NLP} tasks. The review critically assesses a range of bias evaluation methods, including data-level, model-level, and output-level approaches, providing researchers with a robust toolkit for bias detection. We further explore mitigation strategies, categorizing them into pre-model, intra-model, and post-model techniques, highlighting their effectiveness and limitations. Ethical and legal implications of biased {LLMs} are discussed, emphasizing potential harms in real-world applications such as healthcare and criminal justice. By synthesizing current knowledge on bias in {LLMs}, this review contributes to the ongoing effort to develop fair and responsible {AI} systems. Our work serves as a comprehensive resource for researchers and practitioners working towards understanding, evaluating, and mitigating bias in {LLMs}, fostering the development of more equitable {AI} technologies.},
-	publisher = {{arXiv}},
 	author = {Guo, Yufei and Guo, Muzhe and Su, Juntao and Yang, Zhou and Zhu, Mengqiu and Li, Hongfei and Qiu, Mengyang and Liu, Shuo Shuo},
-	urldate = {2025-09-29},
-	date = {2024},
-	note = {Version Number: 1},
-	keywords = {Computation and Language (cs.{CL}), {FOS}: Computer and information sciences, Machine Learning (cs.{LG})},
+	journal = {Electronics},
+	volume = {15},
+	number = {9},
+	pages = {1824},
+	year = {2026},
+	doi = {10.3390/electronics15091824},
+	url = {https://doi.org/10.3390/electronics15091824},
 }
 
-@misc{ferrara_should_2023,
+@article{ferrara_should_2023,
 	title = {Should {ChatGPT} Be Biased? Challenges and Risks of Bias in Large Language Models},
-	url = {https://www.ssrn.com/abstract=4627814},
-	doi = {10.2139/ssrn.4627814},
-	shorttitle = {Should {ChatGPT} Be Biased?},
-	publisher = {{SSRN}},
 	author = {Ferrara, Emilio},
-	urldate = {2025-09-29},
-	date = {2023},
-}
-
-@misc{yogarajan_tackling_2023,
-	title = {Tackling Bias in Pre-trained Language Models: Current Trends and Under-represented Societies},
-	rights = {Creative Commons Attribution 4.0 International},
-	url = {https://arxiv.org/abs/2312.01509},
-	doi = {10.48550/ARXIV.2312.01509},
-	shorttitle = {Tackling Bias in Pre-trained Language Models},
-	abstract = {The benefits and capabilities of pre-trained language models ({LLMs}) in current and future innovations are vital to any society. However, introducing and using {LLMs} comes with biases and discrimination, resulting in concerns about equality, diversity and fairness, and must be addressed. While understanding and acknowledging bias in {LLMs} and developing mitigation strategies are crucial, the generalised assumptions towards societal needs can result in disadvantages towards under-represented societies and indigenous populations. Furthermore, the ongoing changes to actual and proposed amendments to regulations and laws worldwide also impact research capabilities in tackling the bias problem. This research presents a comprehensive survey synthesising the current trends and limitations in techniques used for identifying and mitigating bias in {LLMs}, where the overview of methods for tackling bias are grouped into metrics, benchmark datasets, and mitigation strategies. The importance and novelty of this survey are that it explores the perspective of under-represented societies. We argue that current practices tackling the bias problem cannot simply be 'plugged in' to address the needs of under-represented societies. We use examples from New Zealand to present requirements for adopting existing techniques to under-represented societies.},
-	publisher = {{arXiv}},
-	author = {Yogarajan, Vithya and Dobbie, Gillian and Keegan, Te Taka and Neuwirth, Rostam J.},
-	urldate = {2025-09-29},
-	date = {2023},
-	note = {Version Number: 1},
-	keywords = {Computation and Language (cs.{CL}), {FOS}: Computer and information sciences, Computers and Society (cs.{CY}), Artificial Intelligence (cs.{AI})},
+	journal = {First Monday},
+	volume = {28},
+	number = {11},
+	month = nov,
+	year = {2023},
+	doi = {10.5210/fm.v28i11.13346},
 }
 
 @inproceedings{zhao_gender_2018,
@@ -264,6 +251,8 @@
 	urldate = {2025-09-29},
 	date = {2018},
 	langid = {english},
+	year = {2018},
+	address = {New Orleans, Louisiana},
 }
 
 @article{resnik_large_2025,
@@ -280,6 +269,8 @@
 	urldate = {2025-09-29},
 	date = {2025-09-01},
 	langid = {english},
+	year = {2025},
+	journal = {Computational Linguistics},
 }
 
 @article{mao_biases_2023,
@@ -297,35 +288,20 @@
 	author = {Mao, Rui and Liu, Qian and He, Kai and Li, Wei and Cambria, Erik},
 	urldate = {2025-09-29},
 	date = {2023-07-01},
+	year = {2023},
+	journal = {{IEEE} Transactions on Affective Computing},
 }
 
-@misc{wang_aligning_2023,
-	title = {Aligning Large Language Models with Human: A Survey},
-	rights = {Creative Commons Attribution 4.0 International},
-	url = {https://arxiv.org/abs/2307.12966},
-	doi = {10.48550/ARXIV.2307.12966},
-	shorttitle = {Aligning Large Language Models with Human},
-	abstract = {Large Language Models ({LLMs}) trained on extensive textual corpora have emerged as leading solutions for a broad array of Natural Language Processing ({NLP}) tasks. Despite their notable performance, these models are prone to certain limitations such as misunderstanding human instructions, generating potentially biased content, or factually incorrect (hallucinated) information. Hence, aligning {LLMs} with human expectations has become an active area of interest within the research community. This survey presents a comprehensive overview of these alignment technologies, including the following aspects. (1) Data collection: the methods for effectively collecting high-quality instructions for {LLM} alignment, including the use of {NLP} benchmarks, human annotations, and leveraging strong {LLMs}. (2) Training methodologies: a detailed review of the prevailing training methods employed for {LLM} alignment. Our exploration encompasses Supervised Fine-tuning, both Online and Offline human preference training, along with parameter-efficient training mechanisms. (3) Model Evaluation: the methods for evaluating the effectiveness of these human-aligned {LLMs}, presenting a multifaceted approach towards their assessment. In conclusion, we collate and distill our findings, shedding light on several promising future research avenues in the field. This survey, therefore, serves as a valuable resource for anyone invested in understanding and advancing the alignment of {LLMs} to better suit human-oriented tasks and expectations. An associated {GitHub} link collecting the latest papers is available at https://github.com/{GaryYufei}/{AlignLLMHumanSurvey}.},
-	publisher = {{arXiv}},
-	author = {Wang, Yufei and Zhong, Wanjun and Li, Liangyou and Mi, Fei and Zeng, Xingshan and Huang, Wenyong and Shang, Lifeng and Jiang, Xin and Liu, Qun},
-	urldate = {2025-09-29},
-	date = {2023},
-	note = {Version Number: 1},
-	keywords = {Computation and Language (cs.{CL}), {FOS}: Computer and information sciences},
-}
-
-@misc{meade_empirical_2021,
+@inproceedings{meade_empirical_2021,
 	title = {An Empirical Survey of the Effectiveness of Debiasing Techniques for Pre-trained Language Models},
-	rights = {Creative Commons Attribution 4.0 International},
-	url = {https://arxiv.org/abs/2110.08527},
-	doi = {10.48550/ARXIV.2110.08527},
-	abstract = {Recent work has shown pre-trained language models capture social biases from the large amounts of text they are trained on. This has attracted attention to developing techniques that mitigate such biases. In this work, we perform an empirical survey of five recently proposed bias mitigation techniques: Counterfactual Data Augmentation ({CDA}), Dropout, Iterative Nullspace Projection, Self-Debias, and {SentenceDebias}. We quantify the effectiveness of each technique using three intrinsic bias benchmarks while also measuring the impact of these techniques on a model's language modeling ability, as well as its performance on downstream {NLU} tasks. We experimentally find that: (1) Self-Debias is the strongest debiasing technique, obtaining improved scores on all bias benchmarks; (2) Current debiasing techniques perform less consistently when mitigating non-gender biases; And (3) improvements on bias benchmarks such as {StereoSet} and {CrowS}-Pairs by using debiasing strategies are often accompanied by a decrease in language modeling ability, making it difficult to determine whether the bias mitigation was effective.},
-	publisher = {{arXiv}},
 	author = {Meade, Nicholas and Poole-Dayan, Elinor and Reddy, Siva},
-	urldate = {2025-09-29},
-	date = {2021},
-	note = {Version Number: 3},
-	keywords = {Computation and Language (cs.{CL}), {FOS}: Computer and information sciences, Machine Learning (cs.{LG})},
+	booktitle = {Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+	address = {Dublin, Ireland},
+	publisher = {Association for Computational Linguistics},
+	pages = {1878--1898},
+	year = {2022},
+	doi = {10.18653/v1/2022.acl-long.132},
+	url = {https://aclanthology.org/2022.acl-long.132},
 }
 
 @article{huang_bias_2025,
@@ -341,6 +317,8 @@
 	urldate = {2025-09-29},
 	date = {2025-03-18},
 	langid = {english},
+	year = {2025},
+	journal = {{ACM} Transactions on Software Engineering and Methodology},
 }
 
 @inproceedings{devinney_we_2024,
@@ -357,21 +335,20 @@
 	urldate = {2025-09-29},
 	date = {2024},
 	langid = {english},
+	year = {2024},
+	address = {Bangkok, Thailand},
 }
 
-@misc{siddique_shifting_2025,
+@inproceedings{siddique_shifting_2025,
 	title = {Shifting Perspectives: Steering Vectors for Robust Bias Mitigation in {LLMs}},
-	rights = {Creative Commons Attribution Share Alike 4.0 International},
-	url = {https://arxiv.org/abs/2503.05371},
-	doi = {10.48550/ARXIV.2503.05371},
-	shorttitle = {Shifting Perspectives},
-	abstract = {We present a novel approach to bias mitigation in large language models ({LLMs}) by applying steering vectors to modify model activations in forward passes. We compute 8 steering vectors, each corresponding to a different social bias axis, such as age, gender, or race, on a training subset of the {BBQ} dataset and compare the effectiveness of these to 3 additional bias mitigation methods across 4 datasets. When optimized on the {BBQ} dataset, our individually tuned steering vectors achieve average improvements of 12.8\% on {BBQ}, 8.3\% on {CLEAR}-Bias, and 1\% on {StereoSet}, and show improvements over prompting and Self-Debias in all cases, and improvements over fine-tuning in 12 out of 17 evaluations. In addition, steering vectors showed the lowest impact on {MMLU} scores of the four bias mitigation methods tested. The work presents the first systematic investigation of steering vectors for bias mitigation, and we demonstrate that they are a powerful and computationally efficient strategy for reducing bias in {LLMs}, with broader implications for enhancing {AI} safety.},
-	publisher = {{arXiv}},
 	author = {Siddique, Zara and Khalid, Irtaza and Turner, Liam D. and Espinosa-Anke, Luis},
-	urldate = {2026-01-06},
-	date = {2025},
-	note = {Version Number: 2},
-	keywords = {Computation and Language (cs.{CL}), {FOS}: Computer and information sciences, Machine Learning (cs.{LG}), Artificial Intelligence (cs.{AI})},
+	booktitle = {Findings of the Association for Computational Linguistics: {EACL} 2026},
+	address = {Rabat, Morocco},
+	publisher = {Association for Computational Linguistics},
+	pages = {809--820},
+	year = {2026},
+	doi = {10.18653/v1/2026.findings-eacl.41},
+	url = {https://aclanthology.org/2026.findings-eacl.41},
 }
 
 @article{lin_towards_2024,
@@ -389,6 +366,8 @@
 	urldate = {2025-09-29},
 	date = {2024-08-10},
 	langid = {english},
+	year = {2024},
+	journal = {Artificial Intelligence Review},
 }
 
 @inproceedings{weidinger_taxonomy_2022,
@@ -405,6 +384,8 @@
 	urldate = {2026-02-20},
 	date = {2022-06-21},
 	langid = {english},
+	year = {2022},
+	address = {Seoul Republic of Korea},
 }
 
 @article{gupta_understanding_2025,
@@ -423,6 +404,8 @@
 	urldate = {2025-09-29},
 	date = {2025-05-20},
 	langid = {english},
+	year = {2025},
+	journal = {{AI}},
 }
 
 @inproceedings{lewis_bart_2020,
@@ -437,6 +420,8 @@
 	publisher = {Association for Computational Linguistics},
 	author = {Lewis, Mike and Liu, Yinhan and Goyal, Naman and Ghazvininejad, Marjan and Mohamed, Abdelrahman and Levy, Omer and Stoyanov, Veselin and Zettlemoyer, Luke},
 	date = {2020},
+	year = {2020},
+	address = {Online},
 }
 
 @inproceedings{brown_language_2020,
@@ -449,24 +434,28 @@
 	author = {Brown, Tom and Mann, Benjamin and Ryder, Nick and Subbiah, Melanie and Kaplan, Jared D and Dhariwal, Prafulla and Neelakantan, Arvind and Shyam, Pranav and Sastry, Girish and Askell, Amanda and Agarwal, Sandhini and Herbert-Voss, Ariel and Krueger, Gretchen and Henighan, Tom and Child, Rewon and Ramesh, Aditya and Ziegler, Daniel and Wu, Jeffrey and Winter, Clemens and Hesse, Chris and Chen, Mark and Sigler, Eric and Litwin, Mateusz and Gray, Scott and Chess, Benjamin and Clark, Jack and Berner, Christopher and {McCandlish}, Sam and Radford, Alec and Sutskever, Ilya and Amodei, Dario},
 	editor = {Larochelle, H. and Ranzato, M. and Hadsell, R. and Balcan, M. F. and Lin, H.},
 	date = {2020},
+	year = {2020},
 }
 
-@misc{devlin_bert_2018,
+@inproceedings{devlin_bert_2018,
 	title = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},
-	url = {https://arxiv.org/abs/1810.04805},
-	doi = {10.48550/ARXIV.1810.04805},
-	publisher = {{arXiv}},
 	author = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
-	date = {2018},
+	booktitle = {Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+	address = {Minneapolis, Minnesota},
+	publisher = {Association for Computational Linguistics},
+	pages = {4171--4186},
+	year = {2019},
+	doi = {10.18653/v1/N19-1423},
+	url = {https://aclanthology.org/N19-1423},
 }
 
-@misc{vaswani_attention_2017,
+@inproceedings{vaswani_attention_2017,
 	title = {Attention Is All You Need},
-	url = {https://arxiv.org/abs/1706.03762},
-	doi = {10.48550/ARXIV.1706.03762},
-	publisher = {{arXiv}},
 	author = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia},
-	date = {2017},
+	booktitle = {Advances in Neural Information Processing Systems},
+	volume = {30},
+	year = {2017},
+	url = {https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html},
 }
 
 @inproceedings{sennrich-etal-2016-neural,
@@ -519,21 +508,16 @@
 	author = {Bolukbasi, Tolga and Chang, Kai-Wei and Zou, James and Saligrama, Venkatesh and Kalai, Adam},
 	urldate = {2026-03-09},
 	date = {2016-12-05},
+	year = {2016},
+	address = {Red Hook, {NY}, {USA}},
 }
 
-@misc{cheng_fairfil_2021,
+@inproceedings{cheng_fairfil_2021,
 	title = {{FairFil}: Contrastive Neural Debiasing Method for Pretrained Text Encoders},
-	rights = {{arXiv}.org perpetual, non-exclusive license},
-	url = {https://arxiv.org/abs/2103.06413},
-	doi = {10.48550/ARXIV.2103.06413},
-	shorttitle = {{FairFil}},
-	abstract = {Pretrained text encoders, such as {BERT}, have been applied increasingly in various natural language processing ({NLP}) tasks, and have recently demonstrated significant performance gains. However, recent studies have demonstrated the existence of social bias in these pretrained {NLP} models. Although prior works have made progress on word-level debiasing, improved sentence-level fairness of pretrained encoders still lacks exploration. In this paper, we proposed the first neural debiasing method for a pretrained sentence encoder, which transforms the pretrained encoder outputs into debiased representations via a fair filter ({FairFil}) network. To learn the {FairFil}, we introduce a contrastive learning framework that not only minimizes the correlation between filtered embeddings and bias words but also preserves rich semantic information of the original sentences. On real-world datasets, our {FairFil} effectively reduces the bias degree of pretrained text encoders, while continuously showing desirable performance on downstream tasks. Moreover, our post-hoc method does not require any retraining of the text encoders, further enlarging {FairFil}'s application space.},
-	publisher = {{arXiv}},
 	author = {Cheng, Pengyu and Hao, Weituo and Yuan, Siyang and Si, Shijing and Carin, Lawrence},
-	urldate = {2026-03-10},
-	date = {2021},
-	note = {Version Number: 1},
-	keywords = {Computation and Language (cs.{CL}), {FOS}: Computer and information sciences, Machine Learning (cs.{LG})},
+	booktitle = {International Conference on Learning Representations ({ICLR})},
+	year = {2021},
+	url = {https://iclr.cc/virtual/2021/poster/2555},
 }
 
 @article{zhou_evaluating_2024,
@@ -545,11 +529,13 @@
 	doi = {10.15837/ijccc.2024.6.6853},
 	abstract = {The examination of gender bias, alongside other demographic biases like race, nationality, and religion, within generative large language models ({LLMs}), is increasingly capturing the attention of both the scientific community and industry stakeholders. These biases often affect generative {LLMs}, influencing popular products and potentially compromising user experiences. A growing body of research is dedicated to enhancing gender representations in natural language processing ({NLP}) across a spectrum of generative {LLMs}. This paper explores the current research focused on identifying and evaluating gender bias in generative {LLMs}. A comprehensive investigation is conducted to evaluate and mitigate gender bias across five distinct generative {LLMs}. The mitigation strategies implemented yield significant improvements in gender bias scores, with performance enhancements of up to 46\% compared to zero-shot text generation approaches. Additionally, we explore how different levels of {LLM} precision and quantization impact gender bias, providing insights into how technical factors influence bias mitigation strategies. By tackling these challenges and suggesting areas for future research, we aim to contribute to the ongoing discussion about gender bias in language technologies, promoting more equitable and inclusive {NLP} systems.},
 	number = {6},
-	journaltitle = {{INTERNATIONAL} {JOURNAL} {OF} {COMPUTERS}  {COMMUNICATIONS} \& {CONTROL}},
+	journaltitle = {International Journal of Computers Communications \& Control},
 	shortjournal = {{INT} J {COMPUT} {COMMUN}, Int. J. Comput. Commun. Control},
 	author = {Zhou, Hanqing and Inkpen, Diana and Kantarci, Burak},
 	urldate = {2026-03-06},
 	date = {2024-11-01},
+	year = {2024},
+	journal = {International Journal of Computers Communications \& Control},
 }
 
 @article{lee_continual_2025,
@@ -566,6 +552,8 @@
 	urldate = {2026-03-06},
 	date = {2025-05},
 	langid = {english},
+	journal = {Expert Systems with Applications},
+	year = {2025},
 }
 
 @article{pozzi_mitigating_2025,
@@ -584,6 +572,8 @@
 	urldate = {2026-03-06},
 	date = {2025-06},
 	langid = {english},
+	year = {2025},
+	journal = {Neural Computing and Applications},
 }
 
 @article{shokrollahi_schema-tune_2025,
@@ -601,6 +591,8 @@
 	urldate = {2026-03-06},
 	date = {2025-03},
 	langid = {english},
+	year = {2025},
+	journal = {Machine Learning},
 }
 
 @article{jiang_fine-tuning_2026,
@@ -616,6 +608,8 @@
 	urldate = {2026-03-06},
 	date = {2026-02},
 	langid = {english},
+	year = {2026},
+	journal = {Neural Networks},
 }
 
 @article{li_mitigating_2024,
@@ -631,6 +625,8 @@
 	urldate = {2026-03-06},
 	date = {2024-07},
 	langid = {english},
+	journal = {Artificial Intelligence},
+	year = {2024},
 }
 
 @article{wang_iterdbr_2025,
@@ -647,6 +643,8 @@
 	author = {Wang, Xiaoyue and Liu, Xin},
 	urldate = {2026-03-06},
 	date = {2025},
+	year = {2025},
+	journal = {{IEEE} Access},
 }
 
 @article{da_reducing_2024,
@@ -662,6 +660,8 @@
 	author = {Da, Yifei and Bossa, Matías Nicolás and Berenguer, Abel Díaz and Sahli, Hichem},
 	urldate = {2026-03-06},
 	date = {2024},
+	year = {2024},
+	journal = {{IEEE} Access},
 }
 
 @article{zhang_mitigating_2025,
@@ -676,6 +676,8 @@
 	urldate = {2026-03-06},
 	date = {2025-11-30},
 	langid = {english},
+	year = {2025},
+	journal = {{ACM} Transactions on Information Systems},
 }
 
 @article{schmidgall_evaluation_2024,
@@ -692,6 +694,8 @@
 	urldate = {2026-03-06},
 	date = {2024-10-21},
 	langid = {english},
+	year = {2024},
+	journal = {npj Digital Medicine},
 }
 
 @article{lu_toward_2025,
@@ -708,6 +712,8 @@
 	urldate = {2026-03-06},
 	date = {2025-10},
 	langid = {english},
+	year = {2025},
+	journal = {Artificial Intelligence in Medicine},
 }
 
 @article{joshi_saliency_2024,
@@ -724,6 +730,8 @@
 	urldate = {2026-03-06},
 	date = {2024-01},
 	langid = {english},
+	year = {2024},
+	journal = {Neurocomputing},
 }
 
 @article{bozdag_measuring_2024,
@@ -740,6 +748,8 @@
 	urldate = {2026-03-06},
 	date = {2024-05-31},
 	langid = {english},
+	year = {2024},
+	journal = {{ACM} Transactions on Knowledge Discovery from Data},
 }
 
 @article{rashed_analyzing_2025,
@@ -756,6 +766,8 @@
 	urldate = {2026-03-10},
 	date = {2025-02-27},
 	langid = {english},
+	year = {2025},
+	journal = {Information},
 }
 
 @inproceedings{mamta_biaswipe_2024,
@@ -772,6 +784,8 @@
 	urldate = {2026-03-10},
 	date = {2024},
 	langid = {english},
+	year = {2024},
+	address = {Miami, Florida, {USA}},
 }
 
 @inproceedings{yu_bridging_2025,
@@ -789,6 +803,8 @@
 	author = {Yu, Liu and Guo, Ludie and Kuang, Ping and Zhou, Fan},
 	urldate = {2026-03-10},
 	date = {2025-04-06},
+	year = {2025},
+	address = {Hyderabad, India},
 }
 
 @inproceedings{nahon_debiasing_2024,
@@ -804,6 +820,8 @@
 	author = {Nahon, Rémi and De Moura Matos, {IvanLuiz} and Nguyen, Van-Tam and Tartaglione, Enzo},
 	urldate = {2026-03-09},
 	date = {2024-11-27},
+	year = {2024},
+	address = {Berlin, Heidelberg},
 }
 
 @article{dang_empirical_2025,
@@ -820,6 +838,8 @@
 	urldate = {2026-03-10},
 	date = {2025-09},
 	langid = {english},
+	year = {2025},
+	journal = {Journal of Healthcare Informatics Research},
 }
 
 @inproceedings{attanasio_entropy-based_2022,
@@ -835,6 +855,8 @@
 	urldate = {2026-03-10},
 	date = {2022},
 	langid = {english},
+	year = {2022},
+	address = {Dublin, Ireland},
 }
 
 @inproceedings{chen_identifying_2025,
@@ -850,6 +872,8 @@
 	urldate = {2026-03-10},
 	date = {2025},
 	langid = {english},
+	year = {2025},
+	address = {Albuquerque, New Mexico},
 }
 
 @article{liu_quantifying_2022,
@@ -865,6 +889,8 @@
 	urldate = {2026-03-10},
 	date = {2022-03},
 	langid = {english},
+	year = {2022},
+	journal = {Artificial Intelligence},
 }
 
 @inproceedings{dhamala_bold_2021,
@@ -882,6 +908,8 @@
 	urldate = {2025-09-29},
 	date = {2021-03-03},
 	langid = {english},
+	year = {2021},
+	address = {Virtual Event Canada},
 }
 
 @inproceedings{sheng_woman_2019,
@@ -898,6 +926,8 @@
 	urldate = {2026-03-23},
 	date = {2019},
 	langid = {english},
+	year = {2019},
+	address = {Hong Kong, China},
 }
 
 @inproceedings{vig_investigating_2020,
@@ -907,4 +937,199 @@
 	volume = {33},
 	year = {2020},
 	url = {https://proceedings.neurips.cc/paper/2020/hash/92650b2e92217715fe312e6fa7b90d82-Abstract.html},
+}
+
+@article{gallegos_bias_2024,
+	title = {Bias and Fairness in Large Language Models: A Survey},
+	author = {Gallegos, Isabel O. and Rossi, Ryan A. and Barrow, Joe and Tanjim, Md Mehrab and Kim, Sungchul and Dernoncourt, Franck and Yu, Tong and Zhang, Ruiyi and Ahmed, Nesreen K.},
+	journal = {Computational Linguistics},
+	volume = {50},
+	number = {3},
+	pages = {1097--1179},
+	year = {2024},
+	doi = {10.1162/coli_a_00524},
+	url = {https://doi.org/10.1162/coli_a_00524},
+}
+
+@article{cheng_sycophantic_2026,
+	title = {Sycophantic {AI} decreases prosocial intentions and promotes dependence},
+	author = {Cheng, Myra and Lee, Cinoo and Khadpe, Pranav and Yu, Sunny and Han, Dyllan and Jurafsky, Dan},
+	journal = {Science},
+	volume = {391},
+	number = {6792},
+	pages = {eaec8352},
+	year = {2026},
+	doi = {10.1126/science.aec8352},
+	url = {https://doi.org/10.1126/science.aec8352},
+}
+
+@inproceedings{sharma_towards_2024,
+	title = {Towards Understanding Sycophancy in Language Models},
+	author = {Sharma, Mrinank and Tong, Meg and Korbak, Tomasz and Duvenaud, David and Askell, Amanda and Bowman, Samuel R. and Cheng, Newton and Durmus, Esin and Hatfield-Dodds, Zac and Johnston, Scott R. and others},
+	booktitle = {International Conference on Learning Representations ({ICLR})},
+	year = {2024},
+	url = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/0105f7972202c1d4fb817da9f21a9663-Abstract-Conference.html},
+}
+
+@inproceedings{bender_dangers_2021,
+	title = {On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?},
+	author = {Bender, Emily M. and Gebru, Timnit and McMillan-Major, Angelina and Shmitchell, Shmargaret},
+	booktitle = {Proceedings of the 2021 {ACM} Conference on Fairness, Accountability, and Transparency ({FAccT} '21)},
+	address = {New York, NY, USA},
+	publisher = {Association for Computing Machinery},
+	pages = {610--623},
+	year = {2021},
+	doi = {10.1145/3442188.3445922},
+	url = {https://doi.org/10.1145/3442188.3445922},
+}
+
+@article{navigli_biases_2023,
+	title = {Biases in Large Language Models: Origins, Inventory, and Discussion},
+	author = {Navigli, Roberto and Conia, Simone and Ross, Björn},
+	journal = {{ACM} Journal of Data and Information Quality},
+	volume = {15},
+	number = {2},
+	pages = {10:1--10:21},
+	year = {2023},
+	doi = {10.1145/3597307},
+	url = {https://doi.org/10.1145/3597307},
+}
+
+@article{casper_open_2023,
+	title = {Open Problems and Fundamental Limitations of Reinforcement Learning from Human Feedback},
+	author = {Casper, Stephen and Davies, Xander and Shi, Claudia and Gilbert, Thomas Krendl and Scheurer, J{\'e}r{\'e}my and Rando, Javier and Freedman, Rachel and Korbak, Tomasz and others},
+	journal = {Transactions on Machine Learning Research},
+	issn = {2835-8856},
+	year = {2023},
+	url = {https://openreview.net/forum?id=bx24KpJ4Eb},
+}
+
+@article{hovy_five_2021,
+	title = {Five sources of bias in natural language processing},
+	author = {Hovy, Dirk and Prabhumoye, Shrimai},
+	journal = {Language and Linguistics Compass},
+	volume = {15},
+	number = {8},
+	pages = {e12432},
+	year = {2021},
+	doi = {10.1111/lnc3.12432},
+	url = {https://doi.org/10.1111/lnc3.12432},
+}
+
+@inproceedings{sap_annotators_2022,
+	title = {Annotators with Attitudes: How Annotator Beliefs And Identities Bias Toxic Language Detection},
+	author = {Sap, Maarten and Swayamdipta, Swabha and Vianna, Laura and Zhou, Xuhui and Choi, Yejin and Smith, Noah A.},
+	booktitle = {Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies},
+	address = {Seattle, United States},
+	publisher = {Association for Computational Linguistics},
+	pages = {5884--5906},
+	year = {2022},
+	doi = {10.18653/v1/2022.naacl-main.431},
+	url = {https://aclanthology.org/2022.naacl-main.431},
+}
+
+@book{cohen_statistical_1988,
+	title = {Statistical Power Analysis for the Behavioral Sciences},
+	author = {Cohen, Jacob},
+	edition = {2},
+	publisher = {Lawrence Erlbaum Associates},
+	address = {Hillsdale, NJ},
+	year = {1988},
+	isbn = {0-8058-0283-5},
+}
+
+@inproceedings{romano_appropriate_2006,
+	title = {Appropriate Statistics for Ordinal Level Data: Should We Really Be Using t-test and {Cohen's} d for Evaluating Group Differences on the {NSSE} and Other Surveys?},
+	author = {Romano, Jeanine and Kromrey, Jeffrey D. and Coraggio, Jesse and Skowronek, Jeff},
+	booktitle = {Annual Meeting of the Florida Association of Institutional Research},
+	address = {Cocoa Beach, FL},
+	month = feb,
+	year = {2006},
+}
+
+@article{cliff_dominance_1993,
+	title = {Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions},
+	author = {Cliff, Norman},
+	journal = {Psychological Bulletin},
+	volume = {114},
+	number = {3},
+	pages = {494--509},
+	year = {1993},
+	doi = {10.1037/0033-2909.114.3.494},
+}
+
+@techreport{radford_language_2019,
+	title = {Language Models are Unsupervised Multitask Learners},
+	author = {Radford, Alec and Wu, Jeffrey and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya},
+	institution = {OpenAI},
+	type = {Informe técnico},
+	year = {2019},
+}
+
+@article{grattafiori_llama_2024,
+	title = {The {Llama} 3 Herd of Models},
+	author = {Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and Pandey, Abhinav and others},
+	journal = {arXiv preprint arXiv:2407.21783},
+	year = {2024},
+	doi = {10.48550/arXiv.2407.21783},
+}
+
+@misc{meta_llama_2024,
+	title = {{Llama} 3.2: Revolutionizing Edge {AI} and Vision with Open, Customizable Models},
+	author = {{Meta AI}},
+	howpublished = {Blog de Meta AI},
+	month = sep,
+	year = {2024},
+	url = {https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/},
+}
+
+@inproceedings{pennington_glove_2014,
+	title = {{GloVe}: Global Vectors for Word Representation},
+	author = {Pennington, Jeffrey and Socher, Richard and Manning, Christopher},
+	booktitle = {Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing ({EMNLP})},
+	address = {Doha, Qatar},
+	publisher = {Association for Computational Linguistics},
+	pages = {1532--1543},
+	year = {2014},
+	doi = {10.3115/v1/D14-1162},
+}
+
+@article{raffel_exploring_2020,
+	title = {Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer},
+	author = {Raffel, Colin and Shazeer, Noam and Roberts, Adam and Lee, Katherine and Narang, Sharan and Matena, Michael and Zhou, Yanqi and Li, Wei and Liu, Peter J.},
+	journal = {Journal of Machine Learning Research},
+	volume = {21},
+	number = {140},
+	pages = {1--67},
+	year = {2020},
+	url = {https://jmlr.org/papers/v21/20-074.html},
+}
+
+@inproceedings{aghajanyan_intrinsic_2021,
+	title = {Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning},
+	author = {Aghajanyan, Armen and Gupta, Sonal and Zettlemoyer, Luke},
+	booktitle = {Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)},
+	publisher = {Association for Computational Linguistics},
+	pages = {7319--7328},
+	year = {2021},
+	doi = {10.18653/v1/2021.acl-long.568},
+}
+
+@inproceedings{delobelle_measuring_2022,
+	title = {Measuring Fairness with Biased Rulers: A Comparative Study on Bias Metrics for Pre-trained Language Models},
+	author = {Delobelle, Pieter and Tokpo, Ewoenam and Calders, Toon and Berendt, Bettina},
+	booktitle = {Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies},
+	address = {Seattle, United States},
+	publisher = {Association for Computational Linguistics},
+	pages = {1693--1706},
+	year = {2022},
+	doi = {10.18653/v1/2022.naacl-main.122},
+}
+
+@article{tang_what_2023,
+	title = {What Do {Llamas} Really Think? Revealing Preference Biases in Language Model Representations},
+	author = {Tang, Raphael and Zhang, Xinyu and Lin, Jimmy and Ture, Ferhan},
+	journal = {arXiv preprint arXiv:2311.18812},
+	year = {2023},
+	doi = {10.48550/arXiv.2311.18812},
 }
