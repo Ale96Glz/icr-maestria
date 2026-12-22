@@ -7,24 +7,24 @@
 \section{Modelado probabilístico y espacios vectoriales}
 \label{sec:modelado_probabilistico}
 
-Gran parte del Procesamiento del Lenguaje Natural (PLM) actual descansa en la semántica distribucional
-en esta las palabras o subpalabras no se guardan como símbolos aislados, sino que se proyectan en un espacio vectorial continuo de muchas dimensiones \cite{caliskan_semantics_2017}. Dentro de ese espacio, dos vectores cercanos suelen tener significados parecidos, y gracias a esa geometría el modelo capta relaciones semánticas bastante finas. El problema es que por la misma vía entran los sesgos de los datos de entrenamiento. Si en el corpus ciertas profesiones aparecen casi siempre junto a un género, esa asociación queda fijada en la posición de los vectores \cite{caliskan_semantics_2017}. La geometría transporta, entonces, tanto el significado como el sesgo, y cualquier intento de auditoría o mitigación tiene que considerar la estructura del espacio latente y las probabilidades que el modelo asigna a las secuencias. Esta sección desarrolla tres ideas: cómo surge el sesgo según la hipótesis distribucional, cómo se manifiesta como una dirección o subespacio del espacio latente, y por qué los \textit{logits} y las métricas de probabilidad interna, en particular la log-verosimilitud, sirven para auditarlo con rigor \cite{salazar_masked_2020}.
+Gran parte del Procesamiento del Lenguaje Natural (PLN) actual se basa en la semántica distribucional,
+en la que las palabras o subpalabras no se guardan como símbolos aislados, sino que se proyectan en un espacio vectorial continuo de muchas dimensiones \cite{caliskan_semantics_2017}. En ese espacio, dos vectores cercanos suelen tener significados parecidos y, gracias a esa geometría, el modelo capta relaciones semánticas bastante finas. El problema es que, por la misma vía, se introducen sesgos de los datos de entrenamiento. Si en el corpus ciertas profesiones aparecen casi siempre junto a un género, esa asociación queda fijada en la posición de los vectores \cite{caliskan_semantics_2017}. La geometría transporta, entonces, tanto el significado como el sesgo, y cualquier intento de auditoría o mitigación debe considerar la estructura del espacio latente y las probabilidades que el modelo asigna a las secuencias. Esta sección desarrolla tres ideas: cómo surge el sesgo según la hipótesis distribucional, cómo se manifiesta como una dirección o subespacio del espacio latente, y por qué los \textit{logits} y las métricas de probabilidad interna, en particular la log-verosimilitud, sirven para auditarlo con rigor \cite{salazar_masked_2020}.
 
 \subsection{Hipótesis distribucional y el origen del sesgo}
 \label{subsec:hipotesis_distribucional}
 
-La hipótesis distribucional sostiene que el significado de una palabra se puede inferir a partir de los contextos en los que aparece. Su formulación clásica dice que las palabras que aparecen en contextos parecidos tienden a tener significados parecidos \cite{harris1954distributional}. Sobre esta idea se construyen modelos como GloVe~\cite{pennington_glove_2014} o BERT~\cite{devlin_bert_2018}. GloVe asigna un vector fijo a cada unidad léxica a partir de sus coocurrencias en corpus masivos; BERT, uno que depende de su entorno en la oración. Los conceptos que comparten contexto terminan cerca unos de otros, ya sea por distancia euclidiana o por similitud coseno. Conviene notar que el modelo no decide qué palabras se parecen: lo deduce de la distribución estadística del texto. El corpus es, por tanto, el origen tanto del contenido semántico como de sus desequilibrios.
+La hipótesis distribucional sostiene que el significado de una palabra puede inferirse a partir de los contextos en los que aparece. Su formulación clásica sostiene que las palabras que aparecen en contextos similares tienden a tener significados similares \cite{harris1954distributional}. Sobre esta idea se construyen modelos como GloVe~\cite{pennington_glove_2014} o BERT~\cite{devlin_bert_2018}. GloVe asigna un vector fijo a cada unidad léxica a partir de sus coocurrencias en corpus masivos; BERT, uno que depende de su entorno en la oración. Los conceptos que comparten contexto terminan cerca unos de otros, ya sea por distancia euclidiana o por similitud coseno. Cabe notar que el modelo no decide qué palabras se parecen: lo deduce de la distribución estadística del texto. El corpus es, por tanto, el origen tanto del contenido semántico como de sus desequilibrios.
 
-Esto tiene una consecuencia directa para el estudio del sesgo. Si los textos con los que se entrena el modelo contienen asociaciones estereotípicas, por ejemplo ``enfermería'' en contextos femeninos con más frecuencia que en masculinos, los vectores aprendidos las reproducirán. Caliskan et al.\ \cite{caliskan_semantics_2017} mostraron que los sesgos semánticos extraídos automáticamente de un corpus coinciden con los sesgos humanos que mide el Test de Asociación Implícita, IAT; entre ellos, la vinculación de términos femeninos con las artes y de términos masculinos con las ciencias. Desde esta perspectiva, el sesgo deja de verse como un error de entrenamiento. Es una propiedad de los datos lingüísticos que el modelo capta al aprender de textos producidos por una cultura con prejuicios, en mayor o menor grado \cite{caliskan_semantics_2017}. Tener claro este origen ayuda a justificar por qué la mitigación debe actuar sobre las representaciones internas y no limitarse al texto generado: si el sesgo vive en la geometría de los vectores y en las probabilidades que se derivan de ella, corregir solo la salida deja la representación sesgada tal como estaba.
+Esto tiene una consecuencia directa para el estudio del sesgo: si los textos con los que se entrena el modelo contienen asociaciones estereotípicas, por ejemplo ``enfermería'' en contextos femeninos con más frecuencia que en masculinos, los vectores aprendidos las reproducirán. Caliskan et al.\ \cite{caliskan_semantics_2017} mostraron que los sesgos semánticos extraídos automáticamente de un corpus coinciden con los sesgos humanos que mide el Test de Asociación Implícita (IAT); entre ellos, la vinculación de términos femeninos con las artes y de términos masculinos con las ciencias. Desde esta perspectiva, el sesgo deja de verse como un error de entrenamiento y pasa a ser una propiedad de los datos lingüísticos que el modelo capta al aprender de textos producidos por una cultura con prejuicios, en mayor o menor grado \cite{caliskan_semantics_2017}. Tener claro este origen ayuda a justificar por qué la mitigación debe actuar sobre las representaciones internas y no limitarse al texto generado: si el sesgo vive en la geometría de los vectores y en las probabilidades que se derivan de ella, corregir solo la salida deja la representación sesgada tal como estaba.
 
 \subsection{Geometría del sesgo en espacios latentes}
 \label{subsec:geometria_sesgo}
 
-Si el sesgo está en los vectores, la siguiente pregunta es en qué parte del espacio se encuentra. Bolukbasi et al.\ \cite{bolukbasi_man_2016} encontraron que el sesgo de género en los \textit{embeddings} estáticos (word2vec) no está disperso por todo el espacio, sino concentrado en un subespacio lineal identificable. Dicho de otro modo, hay una dirección, o unas pocas, que recogen la mayor parte de la varianza ligada al género. Al ser aproximadamente lineal, el sesgo puede medirse y, en principio, corregirse con proyecciones o ajustes sobre ese subespacio \cite{bolukbasi_man_2016}.
+Si el sesgo está en los vectores, la siguiente pregunta es dónde se encuentra en el espacio. Bolukbasi et al.\ \cite{bolukbasi_man_2016} encontraron que el sesgo de género en los \textit{embeddings} estáticos (word2vec) no está disperso por todo el espacio, sino que se concentra en un subespacio lineal identificable. Dicho de otro modo, una o unas pocas direcciones capturan la mayor parte de la varianza ligada al género. Al ser aproximadamente lineal, el sesgo puede medirse y, en principio, corregirse mediante proyecciones o ajustes sobre ese subespacio \cite{bolukbasi_man_2016}.
 
-Para encontrar esa dirección se toman pares de palabras que definen la dimensión de interés, como $\vec{\text{mujer}} - \vec{\text{hombre}}$ o $\vec{\text{ella}} - \vec{\text{él}}$, y se aplica Análisis de Componentes Principales, PCA, a sus diferencias. El resultado es un vector unitario $\vec{g}$, conocido como eje de género. El sesgo de una palabra neutra $w$ se mide con su proyección escalar sobre $\vec{g}$. Si la proyección es de magnitud grande, el modelo ha acercado ese término a uno de los polos del eje; por ejemplo, ``programador'' al masculino y ``enfermera'' al femenino, aunque ambas palabras sean neutras en sí. Cuando estos vectores alimentan sistemas de búsqueda, clasificación o generación, esa geometría puede llevar a que un grupo salga favorecido de forma sistemática frente a otro \cite{bolukbasi_man_2016}.
+Para encontrar esa dirección, se toman pares de palabras que definen la dimensión de interés, como $\vec{\text{mujer}} - \vec{\text{hombre}}$ o $\vec{\text{ella}} - \vec{\text{él}}$, y se aplica el análisis de componentes principales (PCA) a sus diferencias. El resultado es un vector unitario $\vec{g}$, conocido como eje de género, y el sesgo de una palabra neutra $w$ se mide por su proyección escalar sobre $\vec{g}$. Si la proyección es grande, el modelo ha acercado ese término a uno de los polos del eje; por ejemplo, ``programador'' al masculino y ``enfermera'' al femenino, aunque ambas palabras sean neutras en sí. Cuando estos vectores alimentan sistemas de búsqueda, clasificación o generación, esa geometría puede favorecer sistemáticamente a un grupo frente a otro \cite{bolukbasi_man_2016}.
 
-La \autoref{fig:geometria_sesgo} muestra de forma esquemática la proyección de dos vectores de palabras sobre el eje de género $\vec{g}$, dibujado como una recta horizontal. Los vectores de programador y de enfermera parten del origen, y las líneas punteadas marcan su proyección sobre $\vec{g}$. El punto donde cae cada proyección es la proyección escalar que mide el sesgo, e indica a qué polo asoció el modelo cada término \cite{bolukbasi_man_2016}.
+La \autoref{fig:geometria_sesgo} muestra esquemáticamente la proyección de dos vectores de palabras sobre el eje de género $\vec{g}$, dibujado como una recta horizontal. Los vectores de programador y de enfermera parten del origen, y las líneas punteadas marcan su proyección sobre $\vec{g}$. El punto donde cae cada proyección es la proyección escalar que mide el sesgo e indica a qué polo asocia el modelo cada término \cite{bolukbasi_man_2016}.
 
 \begin{figure}[H]
 \centering
@@ -65,15 +65,15 @@ La \autoref{fig:geometria_sesgo} muestra de forma esquemática la proyección de
 \subsection{Logits, softmax y log-verosimilitud}
 \label{subsec:logits_softmax}
 
-Observar el texto generado no alcanza para auditar el sesgo con rigor; hay que mirar las probabilidades que el modelo asigna por dentro a las secuencias. Esas probabilidades salen de los logits, que son las salidas crudas de la última capa antes de la función softmax. La softmax convierte los logits en una distribución sobre el vocabulario, con valores entre 0 y 1 que suman 1. Así, los logits expresan la preferencia bruta del modelo por cada token y la softmax la vuelve una probabilidad interpretable \cite{salazar_masked_2020}. Un filtro cambia lo que el modelo escribe, pero no toca los logits. Una instrucción en el prompt sí puede modificarlos, porque cambia el contexto, pero deja intactos los pesos. Por eso, solo una auditoría sobre las probabilidades internas permite saber si el sesgo bajó de verdad en la representación del modelo.
+Observar el texto generado no alcanza para auditar el sesgo con rigor; hay que mirar las probabilidades que el modelo asigna por dentro a las secuencias. Esas probabilidades provienen de los logits, las salidas crudas de la última capa antes de la función softmax. La softmax convierte los logits en una distribución sobre el vocabulario, con valores entre 0 y 1 que suman 1. Así, los logits expresan la preferencia bruta del modelo por cada token, y la softmax los convierte en probabilidades interpretables \cite{salazar_masked_2020}. Un filtro cambia lo que el modelo escribe, pero no toca los logits; una instrucción en el prompt sí puede modificarlos porque cambia el contexto, pero deja intactos los pesos. Por eso, solo una auditoría de las probabilidades internas permite saber si el sesgo bajó de verdad en la representación del modelo.
 
-Los modelos autorregresivos predicen el siguiente token de izquierda a derecha y calculan la probabilidad de una oración $S$ de forma exacta con la regla de la cadena, en una sola pasada del modelo. Para modelos bidireccionales o MLM, como BERT, que no definen esa factorización, Salazar et al.\ \cite{salazar_masked_2020} proponen la pseudo-log-verosimilitud, PLL. La idea es enmascarar cada token por turno y sumar el logaritmo de su probabilidad dado el resto de la secuencia, en vez de factorizar en orden. Para una oración $S = (w_1, \ldots, w_T)$ de $T$ tokens y un modelo MLM con parámetros $\theta$, se define
+Los modelos autorregresivos predicen el siguiente token de izquierda a derecha y calculan la probabilidad de una oración $S$ de forma exacta, con la regla de la cadena, en una sola pasada. Para modelos bidireccionales o MLM, como BERT, que no definen esa factorización, Salazar et al.\ \cite{salazar_masked_2020} proponen la pseudo-log-verosimilitud, PLL. La idea es enmascarar cada token por turno y sumar el logaritmo de su probabilidad dado el resto de la secuencia, en lugar de factorizar en orden. Para una oración $S = (w_1, \ldots, w_T)$ de $T$ tokens y un modelo MLM con parámetros $\theta$, se define
 \begin{equation}
     \text{PLL}(S) := \sum_{t=1}^{T} \log P_{\text{MLM}}(w_t \mid S_{\setminus t}; \theta),
 \end{equation}
-donde $S_{\setminus t}$ es la secuencia con el token de la posición $t$ enmascarado \cite{salazar_masked_2020}. El PLL resume en un solo número qué tan verosímil le parece al modelo la oración completa, usando el contexto en ambas direcciones. No depende del orden de izquierda a derecha y aprovecha todo el contexto en cada posición. Los modelos de esta tesis son solo-decodificador, por lo que las mediciones se expresan como log-verosimilitud autorregresiva y no como PLL. Ambas cumplen la misma función: indicar qué tan verosímil es una oración para el modelo.
+donde $S_{\setminus t}$ es la secuencia con el token en la posición $t$ enmascarado \cite{salazar_masked_2020}. El PLL resume en un solo número qué tan verosímil le parece al modelo la oración completa, usando el contexto en ambas direcciones. No depende del orden de izquierda a derecha y aprovecha todo el contexto en cada posición. Los modelos de esta tesis son solo-decodificador, por lo que las mediciones se expresan como log-verosimilitud autorregresiva y no como PLL. Ambas cumplen la misma función: indicar qué tan verosímil es una oración para el modelo.
 
-Para auditar sesgos, esta métrica resulta muy práctica. Tomemos dos oraciones que solo se diferencian en el estereotipo: una asocia ``médico'' con él y la otra con ella. Un modelo sesgado dará una log-verosimilitud más alta a la versión estereotípica. Esa diferencia aparece en las probabilidades internas, obtenidas de los logits tras la softmax, aunque el texto generado parezca neutral. Por esta razón, aquí se usan benchmarks como StereoSet y CrowS-Pairs evaluados con log-verosimilitud: la reducción del sesgo se mide sobre la distribución interna del modelo y no solo sobre lo que escribe \cite{salazar_masked_2020}. La hipótesis distribucional, la geometría del sesgo y la auditoría con log-verosimilitud forman, entre las tres, la base conceptual que justifica medir con probabilidades internas en los experimentos de esta tesis.
+Para auditar sesgos, esta métrica es muy práctica; considérense, por ejemplo, dos oraciones que solo difieren en el estereotipo; una asocia ``médico'' con él y la otra con ella. Un modelo sesgado asignará una log-verosimilitud más alta a la versión estereotípica; esa diferencia aparece en las probabilidades internas, obtenidas de los logits tras la softmax, aunque el texto generado parezca neutral. Por esta razón, en esta investigación se usan benchmarks como StereoSet y CrowS-Pairs, evaluados con log-verosimilitud: la reducción del sesgo se mide en la distribución interna del modelo, no solo en lo que escribe \cite{salazar_masked_2020}. La hipótesis distribucional, la geometría del sesgo y la auditoría con log-verosimilitud constituyen la base conceptual que justifica medir con probabilidades internas en los experimentos de esta tesis.
 
 % ---------- ARQUITECTURA TRANSFORMER (marco teórico) ----------
 \section{Arquitectura Transformer}
@@ -82,29 +82,25 @@ Para auditar sesgos, esta métrica resulta muy práctica. Tomemos dos oraciones 
 \subsection{Visión general del Transformer}
 \label{subsec:vision_general_transformer}
 
-Para entender de dónde vienen los sesgos de los modelos actuales hay que empezar por la arquitectura Transformer, presentada por Vaswani et al. en 2017 \cite{vaswani_attention_2017}. Esta arquitectura cambió la manera en que los sistemas de lenguaje representan y usan el contexto. Los modelos anteriores procesaban el texto de forma estrictamente secuencial. El enfoque es intuitivo, pero falla con oraciones largas: la información del principio se va diluyendo conforme el modelo avanza hacia el final. El Transformer resuelve este problema porque cada posición del texto puede consultar directamente a todas las demás, y lo hace en paralelo.
+Para entender el origen de los sesgos de los modelos actuales, hay que empezar por la arquitectura Transformer, presentada por Vaswani et al. en 2017 \cite{vaswani_attention_2017}. Esta arquitectura cambió cómo los sistemas de lenguaje representan y usan el contexto. Los modelos anteriores procesaban el texto de forma estrictamente secuencial. El enfoque es intuitivo, pero falla con oraciones largas: la información del principio se diluye a medida que el modelo avanza. El Transformer resuelve este problema porque cada posición del texto puede consultar directamente a todas las demás, y lo hace en paralelo, lo que ofrece una ventaja más allá de la velocidad. También cambia la forma de representar el contexto: dos posiciones cualesquiera se conectan en un único salto, estén cerca o lejos dentro de la secuencia, y la información fluye sin perderse a lo largo del texto.
 
-La ventaja va más allá de la velocidad. Cambia también la forma de representar el contexto, ya que dos posiciones cualesquiera se conectan en un único salto, estén cerca o lejos dentro de la secuencia, y la información fluye sin perderse a lo largo del texto.
+En el centro de la arquitectura está el mecanismo de atención; con él, el modelo asigna un peso distinto a cada posición de la secuencia según su relevancia para la posición que actualiza. Si tiene que resolver a quién se refiere el pronombre ``ella'' en una oración larga, puede dar más peso al sustantivo antecedente y menos al resto. El modelo no trata todas las entradas por igual; aprende qué fragmentos del texto importan para representar cada posición. Este mecanismo se explica con más detalle en la \autoref{subsec:mecanismo_atencion}.
 
-En el centro de la arquitectura está el mecanismo de atención. Con él, el modelo da un peso distinto a cada posición de la secuencia según lo relevante que sea para la posición que está actualizando. Si tiene que resolver a quién se refiere el pronombre ``ella'' en una oración larga, puede dar más peso al sustantivo antecedente y menos al resto. El modelo no trata todas las entradas por igual; aprende qué fragmentos del texto importan para representar cada posición. Este mecanismo se explica con más detalle en la \autoref{subsec:mecanismo_atencion}.
-
-El diseño mejora la representación del contexto y, al mismo tiempo, la eficiencia, porque estas arquitecturas se pensaron para sacar partido del paralelismo de las unidades de procesamiento gráfico, GPUs. Representaciones contextuales ricas y entrenamiento en paralelo hicieron posibles los modelos de lenguaje a gran escala, y es sobre esta base que el presente trabajo estudia cómo se forman y cómo se detectan los sesgos.
+El diseño mejora la representación del contexto y, al mismo tiempo, la eficiencia, porque estas arquitecturas se pensaron para aprovechar el paralelismo de las unidades de procesamiento gráfico (GPUs). Representaciones contextuales ricas y entrenamiento en paralelo hicieron posibles los modelos de lenguaje a gran escala; sobre esta base, este trabajo estudia cómo se forman y se detectan los sesgos.
 
 \subsection{De texto a números: preparación de datos}
 \label{subsec:preparacion_datos_transformer}
 
-Antes de aplicar la atención, el Transformer tiene que resolver un problema previo: una computadora no trabaja con símbolos lingüísticos, sino con números. El paso del texto a una representación matemática tiene tres etapas, que se describen a continuación: tokenización, \textit{embeddings} y codificación posicional.
+Antes de aplicar la atención, el Transformer debe resolver un problema previo: una computadora no trabaja con símbolos lingüísticos, sino con números. El paso del texto a una representación matemática tiene tres etapas, que se describen a continuación: tokenización, \textit{embeddings} y codificación posicional.
 
 \subsubsection{Tokenización}
 \label{subsubsec:tokenizacion}
 
-Tokenizar es dividir el texto en unidades discretas, los \textit{tokens}, que son la entrada básica del modelo.
+Tokenizar consiste en dividir el texto en unidades discretas, los \textit{tokens}, que son la entrada básica del modelo, y el tamaño de los \textit{tokens} puede variar. En un extremo están los caracteres: el vocabulario es pequeño, pero las secuencias se vuelven muy largas y cuesta captar unidades con significado. En el otro extremo están las palabras completas: fáciles de interpretar, pero requieren vocabularios enormes y representan mal las palabras que no aparecieron en el entrenamiento. Hoy en día lo habitual son las subpalabras, piezas que se reutilizan en muchas palabras. El sufijo ``-ción'' sirve para ``corrección'', ``acción'' y ``atención''; la terminación ``-iendo'', para ``corriendo'', ``comiendo'' y ``viviendo''. Así, el vocabulario se mantiene de tamaño razonable y el modelo puede formar palabras nuevas combinando piezas que ya conoce.
 
-El tamaño de los \textit{tokens} puede variar. En un extremo están los caracteres: el vocabulario es pequeño, pero las secuencias se vuelven muy largas y cuesta captar unidades con significado. En el otro están las palabras completas, fáciles de interpretar pero que exigen vocabularios enormes y representan mal las palabras que no aparecieron en el entrenamiento. Lo habitual hoy son las subpalabras, piezas que se reutilizan en muchas palabras. El sufijo ``-ción'' sirve para ``corrección'', ``acción'' y ``atención''; la terminación ``-iendo'', para ``corriendo'', ``comiendo'' y ``viviendo''. Con esto el vocabulario se mantiene en un tamaño razonable y el modelo puede formar palabras nuevas combinando piezas que ya conoce.
+Para segmentar palabras en subpalabras, se usan algoritmos automáticos; uno de los más extendidos es \textit{Byte Pair Encoding} (BPE) \cite{sennrich-etal-2016-neural}. BPE construye el vocabulario a partir del corpus de entrenamiento: fusiona, una y otra vez, los pares de caracteres o subpalabras más frecuentes hasta obtener unidades que equilibran frecuencia y capacidad de generalización. Cualquier palabra puede descomponerse en subunidades del vocabulario, por lo que el modelo puede representar incluso términos que nunca vio. Esto alivia el problema de las palabras fuera de vocabulario que tenían las arquitecturas anteriores.
 
-Para segmentar en subpalabras se usan algoritmos automáticos; uno de los más extendidos es \textit{Byte Pair Encoding}, BPE \cite{sennrich-etal-2016-neural}. BPE arma el vocabulario a partir del corpus de entrenamiento: fusiona, una y otra vez, los pares de caracteres o subpalabras más frecuentes, hasta obtener unidades que equilibran frecuencia y capacidad de generalizar. Cualquier palabra puede descomponerse en subunidades del vocabulario, de modo que el modelo puede representar incluso términos que nunca vio. Esto alivia el problema de las palabras fuera de vocabulario que tenían las arquitecturas anteriores.
-
-En la \autoref{fig:token_proceso} se ve, de forma esquemática, cómo un término largo como ``inesperadamente'' puede dividirse en unidades que coinciden con prefijos, raíces y sufijos. De esta forma el modelo puede procesar palabras raras o ausentes del vocabulario original a partir de piezas conocidas.
+La \autoref{fig:token_proceso} muestra, de forma esquemática, cómo un término largo como ``inesperadamente'' puede dividirse en unidades que coinciden con prefijos, raíces y sufijos. Así, el modelo puede procesar palabras raras o ausentes del vocabulario original a partir de piezas conocidas.
 
 \begin{figure}[H]
   \centering
@@ -130,15 +126,15 @@ En la \autoref{fig:token_proceso} se ve, de forma esquemática, cómo un términ
   \label{fig:token_proceso}
 \end{figure}
 
-Desde el punto de vista de la equidad algorítmica, BPE no es culturalmente neutro. Como el vocabulario sale de las frecuencias del corpus, las variedades lingüísticas y los registros más presentes en los datos son los que dominan la segmentación. Los términos ligados a grupos minorizados o a contextos minoritarios pueden quedar partidos de forma poco natural, o compartir piezas con palabras estereotípicas, y así la desigualdad en la representación puede empezar ya en la primera capa. En esta investigación se asume que esta limitación puede contribuir al sesgo incluso antes de que los \textit{tokens} lleguen al espacio de \textit{embeddings}.
+Desde la perspectiva de la equidad algorítmica, BPE no es culturalmente neutro: al basarse en las frecuencias del corpus, las variedades lingüísticas y los registros más presentes en los datos dominan la segmentación. Los términos ligados a grupos minorizados o a contextos minoritarios pueden fragmentarse de forma poco natural o compartir piezas con palabras estereotípicas, y así la desigualdad en la representación puede empezar ya en la primera capa. En esta investigación se asume que esta limitación puede contribuir al sesgo incluso antes de que los \textit{tokens} lleguen al espacio de \textit{embeddings}.
 
 \subsubsection{Embeddings y el espacio latente}
 \label{subsubsec:embeddings}
 
-Una vez segmentado, cada token se convierte en un embedding, un vector numérico denso de muchas dimensiones
-(512 en el modelo original y varios miles en arquitecturas recientes). Se les llama densos porque, a diferencia de las representaciones dispersas clásicas, casi todas sus dimensiones llevan información. El significado queda así concentrado en un espacio continuo y compacto, y las dimensiones codifican, en conjunto, características que el modelo aprende por sí solo durante el entrenamiento.
+Una vez segmentado, cada token se convierte en un \textit{embedding}, un vector numérico denso de muchas dimensiones
+(512 en el modelo original y varios miles en arquitecturas recientes). Se les llama densos porque, a diferencia de las representaciones dispersas clásicas, casi todas sus dimensiones contienen información. El significado queda así concentrado en un espacio continuo y compacto, y las dimensiones codifican, en conjunto, características que el modelo aprende por sí solo durante el entrenamiento.
 
-Esta representación también se apoya en la hipótesis distribucional \cite{harris1954distributional}, según la cual el significado de una unidad léxica se infiere de los contextos en que coaparece con otras. Siguiendo ese principio, el modelo coloca los \textit{tokens} en un espacio vectorial continuo cuyas dimensiones codifican, en conjunto, rasgos aprendidos, y los conceptos con significados parecidos tienden a quedar próximos \cite{mikolov2013distributed}.
+Esta representación también se apoya en la hipótesis distribucional \cite{harris1954distributional}, según la cual el significado de una unidad léxica se infiere de los contextos en que coaparece con otras. Siguiendo ese principio, el modelo coloca los \textit{tokens} en un espacio vectorial continuo cuyas dimensiones codifican rasgos aprendidos; los conceptos con significados parecidos tienden a quedar próximos \cite{mikolov2013distributed}.
 
 \begin{figure}[H]
     \centering
@@ -176,16 +172,16 @@ Esta representación también se apoya en la hipótesis distribucional \cite{har
     \label{fig:embeddings}
   \end{figure}
 
-  Como muestra la \autoref{fig:embeddings}, los términos de un mismo dominio tienden a formar agrupamientos o \emph{clusters}, y el modelo puede captar relaciones semánticas básicas con simples operaciones entre vectores. Esta misma propiedad le sirve para manejar la ambigüedad. En el caso de ``banco'', el modelo ubica la representación contextualizada del \textit{token} en zonas distintas del espacio al integrar, mediante la atención, el contexto de la oración, y así distingue si se habla de un asiento o de una entidad financiera \cite{devlin_bert_2018}.
+  Como muestra la \autoref{fig:embeddings}, los términos de un mismo dominio tienden a formar agrupamientos o \emph{clusters}, y el modelo puede captar relaciones semánticas básicas mediante operaciones simples entre vectores. Esta misma propiedad le permite manejar la ambigüedad. En el caso de ``banco'', el modelo ubica la representación contextualizada del \textit{token} en zonas distintas del espacio al integrar, mediante la atención, el contexto de la oración, y así distingue si se habla de un asiento o de una entidad financiera \cite{devlin_bert_2018}.
 
-Para esta investigación es importante recordar que los \textit{embeddings} no son neutros. Se entrenan con grandes volúmenes de texto y, por eso, recogen y refuerzan los sesgos de esos datos \cite{bolukbasi_man_2016}. La cercanía entre vectores refleja coocurrencias del corpus: si ciertas profesiones o roles aparecen una y otra vez ligados a un género o grupo, sus representaciones quedan juntas en el espacio latente y el modelo hereda el prejuicio desde la primera capa. El \textit{embedding} es, en ese sentido, el primer nivel donde el sesgo queda codificado como una propiedad geométrica.
+Para esta investigación es importante recordar que los \textit{embeddings} no son neutros. Se entrenan con grandes volúmenes de texto y, por eso, capturan y refuerzan los sesgos de esos datos \cite{bolukbasi_man_2016}. La cercanía entre vectores refleja coocurrencias del corpus: si ciertas profesiones o roles aparecen repetidamente ligados a un género o grupo, sus representaciones quedan juntas en el espacio latente y el modelo hereda el prejuicio desde la primera capa. En ese sentido, el \textit{embedding} es el primer nivel en el que el sesgo queda codificado como una propiedad geométrica.
 
 \subsubsection{Codificación posicional}
 \label{subsubsec:positional_encodings}
 
-Como el Transformer procesa en paralelo, en principio no sabe en qué orden están los \textit{tokens}. Sin esa información, ``el perro mordió al hombre'' y ``el hombre mordió al perro'' serían iguales para el mecanismo de atención, aunque signifiquen lo contrario. Para añadir el orden sin perder el paralelismo se usan las codificaciones posicionales (\textit{positional encodings}), vectores de la misma dimensión que los \textit{embeddings} de entrada que se suman a ellos y aportan la posición relativa o absoluta de cada \textit{token} \cite{vaswani_attention_2017}.
+Como el Transformer procesa en paralelo, en principio no conoce el orden de los \textit{tokens}. Sin esa información, ``el perro mordió al hombre'' y ``el hombre mordió al perro'' serían iguales para el mecanismo de atención, aunque signifiquen lo contrario. Para añadir el orden sin perder el paralelismo, se usan codificaciones posicionales (\textit{positional encodings}): vectores de la misma dimensión que los \textit{embeddings} de entrada que se suman a ellos y aportan la posición relativa o absoluta de cada \textit{token} \cite{vaswani_attention_2017}.
 
-En la propuesta original estos vectores se obtienen con funciones seno y coseno de distintas frecuencias. Para una posición $pos$ y una dimensión $i$, sus componentes son:
+En la propuesta original, estos vectores se obtienen con funciones seno y coseno de distintas frecuencias. Para una posición $pos$ y una dimensión $i$, sus componentes son:
 
 \begin{align}
 PE_{(pos, 2i)} &= \sin\left(\frac{pos}{10000^{2i/d_{\mathrm{model}}}}\right) \\[0.8em]
@@ -195,13 +191,13 @@ PE_{(pos, 2i+1)} &= \cos\left(\frac{pos}{10000^{2i/d_{\mathrm{model}}}}\right)
 Donde:
 \begin{itemize}
     \item $pos$ es la posición absoluta del \textit{token} en la secuencia de entrada.
-    \item $i$ representa el índice de la dimensión dentro del vector de \textit{embedding}, variando desde $0$ hasta $(d_{\mathrm{model}}/2) - 1$.
+    \item $i$ representa el índice de la dimensión dentro del vector de \textit{embedding}, que varía de $0$ a $(d_{\mathrm{model}}/2) - 1$.
     \item $d_{\mathrm{model}}$ corresponde a la dimensionalidad total del modelo.
 \end{itemize}
 
-Este diseño tiene dos ventajas. (i) Facilita aprender relaciones relativas: por las identidades trigonométricas de la suma de ángulos, el vector de una posición desplazada $k$ lugares se puede escribir como una función lineal del de la posición original, y la atención puede calcular distancias entre tokens de forma coherente en cualquier parte de la secuencia. (ii) Al ser una función determinista con frecuencias fijas, no depende de un conjunto limitado de parámetros aprendidos por posición, así que puede generar codificaciones para secuencias más largas que las vistas en el entrenamiento.
+Este diseño tiene dos ventajas. (i) Facilita aprender relaciones relativas: gracias a las identidades trigonométricas de la suma de ángulos, el vector de una posición desplazada $k$ lugares puede escribirse como una función lineal del de la posición original, y la atención puede calcular distancias entre tokens de forma coherente en cualquier parte de la secuencia. (ii) Al ser una función determinista con frecuencias fijas, no depende de un conjunto limitado de parámetros aprendidos por posición, por lo que puede generar codificaciones para secuencias más largas que las vistas en el entrenamiento.
 
-La \autoref{fig:comparativa_posicion} aplica este mecanismo al ejemplo anterior. Aunque una palabra como ``perro'' tenga el mismo \textit{embedding} semántico en las dos frases, su representación final es distinta en cada una, porque se le suma una señal posicional diferente ($PE$).
+La \autoref{fig:comparativa_posicion} aplica este mecanismo al ejemplo anterior. Aunque una palabra como ``perro'' tenga el mismo \textit{embedding} semántico en ambas frases, su representación final difiere en cada una porque se le suma una señal posicional diferente ($PE$).
 
 \begin{figure}[H]
     \centering
@@ -253,16 +249,16 @@ La \autoref{fig:comparativa_posicion} aplica este mecanismo al ejemplo anterior.
     \label{fig:comparativa_posicion}
 \end{figure}
 
-La codificación posicional no añade sesgos semánticos por sí sola. Sin embargo, al fijar el orden, permite que la máscara causal determine qué posiciones pueden atender a cuáles. En los modelos solo-decodificador, la restricción de izquierda a derecha puede hacer que las asociaciones más frecuentes del entrenamiento, como un sujeto masculino seguido de ciertas profesiones, se refuercen mientras el modelo predice token a token. El sesgo no se origina aquí, pero la estructura posicional ayuda a que las preferencias ya presentes en los \textit{embeddings} se trasladen de manera ordenada a la generación.
+La codificación posicional no añade sesgos semánticos por sí sola. Sin embargo, al fijar el orden, permite que la máscara causal determine qué posiciones pueden atender a cuáles. En los modelos solo-decodificador, la restricción de izquierda a derecha puede reforzar las asociaciones más frecuentes del entrenamiento, como un sujeto masculino seguido de ciertas profesiones, mientras el modelo predice token a token. El sesgo no se origina aquí, pero la estructura posicional ayuda a que las preferencias ya presentes en los \textit{embeddings} se trasladen de manera ordenada a la generación.
 
 \subsection{El mecanismo de autoatención}
 \label{subsec:mecanismo_atencion}
 
-La gran novedad del Transformer es la autoatención (\textit{self-attention}). Gracias a ella, cada posición de la secuencia accede a todas las demás en un solo paso y calcula, para cada una, un coeficiente de relevancia que cambia según el contexto. En vez de procesar la información de forma local o secuencial, el modelo reparte pesos entre las posiciones, y la representación final de cada \textit{token} acaba siendo un resumen ponderado de todo el contexto \cite{vaswani_attention_2017}.
+La gran novedad del Transformer es la autoatención (\textit{self-attention}). Gracias a ella, cada posición de la secuencia accede a todas las demás en un solo paso y calcula, para cada una, un coeficiente de relevancia que cambia según el contexto. En lugar de procesar la información de forma local o secuencial, el modelo reparte pesos entre las posiciones, y la representación final de cada \textit{token} se convierte en un resumen ponderado de todo el contexto \cite{vaswani_attention_2017}.
 
-Un ejemplo habitual es la oración ``El animal no cruzó la calle porque estaba muy cansado''. Para resolver que el sujeto de ``estaba'' es ``animal'' y no ``calle'', la autoatención conecta directamente ambas palabras. El modelo compara cada palabra con todas las demás de la secuencia, incluida ella misma, y asigna un valor a cada conexión. Con el entrenamiento aprende que aquí la relación entre ``estaba'' y ``animal'' debe pesar más que la de ``estaba'' y ``calle''. Que todas las posiciones estén igual de conectadas facilita captar dependencias lejanas y procesar en paralelo, dos factores clave para escalar arquitecturas como BERT o GPT \cite{devlin_bert_2018}.
+Un ejemplo habitual es la oración ``El animal no cruzó la calle porque estaba muy cansado''. Para resolver que el sujeto de ``estaba'' es ``animal'' y no ``calle'', la autoatención conecta directamente ambas palabras. El modelo compara cada palabra con todas las demás de la secuencia, incluida ella misma, y asigna un valor a cada conexión. Durante el entrenamiento, aprende que la relación entre ``estaba'' y ``animal'' debe pesar más que la de ``estaba'' y ``calle''. Mantener todas las posiciones igual de conectadas facilita captar dependencias lejanas y procesar en paralelo, dos factores clave para escalar arquitecturas como BERT o GPT \cite{devlin_bert_2018}.
 
-Esto permite que el modelo aprenda a dar más peso a los pares de posiciones que aparecen juntos a menudo en el entrenamiento. Si en el corpus ciertos sujetos, como pronombres o profesiones, van casi siempre acompañados de atributos estereotípicos, la autoatención puede reforzar esas asociaciones. La posición de ``él'' puede recibir más atención cuando el contexto habla de ``médico'' y menos cuando habla de ``enfermera'', con lo que se reproduce el sesgo estadístico del lenguaje \cite{vig_investigating_2020}. Por eso, en esta investigación el mecanismo de atención se ve como un lugar donde el sesgo puede transmitirse y también crecer.
+Esto permite que el modelo aprenda a dar más peso a los pares de posiciones que aparecen juntos con frecuencia durante el entrenamiento. Si en el corpus ciertos sujetos, como pronombres o profesiones, casi siempre van acompañados de atributos estereotípicos, la autoatención puede reforzar esas asociaciones. La posición de ``él'' puede recibir más atención cuando el contexto habla de ``médico'' y menos cuando habla de ``enfermera'', lo que reproduce el sesgo estadístico del lenguaje \cite{vig_investigating_2020}. Por eso, en esta investigación, el mecanismo de atención se concibe como un lugar donde el sesgo puede transmitirse y crecer.
 
 \subsection{Sistema Query, Key y Value}
 \label{subsec:qkv}
@@ -271,11 +267,11 @@ Para calcular estas relaciones, el modelo no usa directamente las representacion
 
 \begin{itemize}
     \item \textbf{\textit{Query} ($Q$)}: Representa la información que se busca. En la frase ``María compró manzanas'', el vector $Q$ del verbo ``compró'' actúa como una consulta que busca identificar al sujeto de la acción.
-    \item \textbf{\textit{Key} ($K$)}: Representa el índice o etiqueta de cada posición. El \textit{token} ``María'' posee un vector $K$ que lo identifica como una entidad capaz de satisfacer la consulta del verbo.
-    \item \textbf{\textit{Value} ($V$)}: Guarda el contenido semántico que se transmitirá. Una vez que se establece la afinidad entre $Q$ y $K$, el contenido de $V$ se extrae para enriquecer la representación del \textit{token} actual.
+    \item \textbf{\textit{Key} ($K$)}: Representa el índice o etiqueta de cada posición. El \textit{token} ``María'' tiene un vector $K$ que lo identifica como una entidad capaz de satisfacer la consulta del verbo.
+    \item \textbf{\textit{Value} ($V$)}: Almacena el contenido semántico que se transmitirá. Una vez establecida la afinidad entre $Q$ y $K$, se extrae el contenido de $V$ para enriquecer la representación del \textit{token} actual.
 \end{itemize}
 
-La \autoref{fig:ejemplo_numerico_pesos} presenta un ejemplo simplificado de cómo se reparten los pesos de atención. Al inicio la distribución es casi uniforme; tras el aprendizaje, la consulta (\textit{Query}) del verbo se relaciona con mucha más fuerza con la clave (\textit{Key}) del sujeto, a la que asigna un peso de 0.88. Es este reparto de probabilidades el que permite al modelo reconocer cómo se relacionan las palabras.
+La \autoref{fig:ejemplo_numerico_pesos} muestra un ejemplo simplificado de cómo se distribuyen los pesos de atención. Al inicio, la distribución es casi uniforme; tras el aprendizaje, la consulta (\textit{Query}) del verbo se relaciona con mucha más fuerza con la clave (\textit{Key}) del sujeto, a la que asigna un peso de 0.88. Este reparto de probabilidades permite al modelo reconocer cómo se relacionan las palabras.
 
 \begin{figure}[H]
     \centering
@@ -319,9 +315,9 @@ Este proceso recibe el nombre de \textit{Scaled Dot-Product Attention} y se calc
 Siguiendo el flujo de la \autoref{fig:atencion}, el cálculo tiene tres pasos:
 
 \begin{itemize}
-    \item \textbf{Cálculo de afinidad (MatMul):} se multiplica la consulta ($Q$) por las claves ($K$). El resultado indica cuánto se relaciona cada par de \textit{tokens} de la secuencia.
-    \item \textbf{Escalado y normalización:} las puntuaciones se dividen entre $\sqrt{d_k}$, donde $d_k$ es la dimensión de las consultas y las claves, para que no crezcan demasiado y lleven la \textit{softmax} a regiones con gradientes muy pequeños \cite{vaswani_attention_2017}. Después, la función \textit{softmax} las convierte en una distribución de probabilidad.
-    \item \textbf{Agregación contextual (MatMul):} por último, los pesos de atención se multiplican por los valores ($V$). Se obtiene así un vector para cada posición que reúne información de todo su contexto, ponderada según la importancia asignada.
+    \item \textbf{Cálculo de afinidad (MatMul):} se multiplica la consulta ($Q$) por las claves ($K$). El resultado indica qué tan relacionados están los pares de \textit{tokens} de la secuencia.
+    \item \textbf{Escalado y normalización:} se dividen las puntuaciones entre $\sqrt{d_k}$, donde $d_k$ es la dimensión de las consultas y las claves, para evitar que crezcan demasiado y lleven la \textit{softmax} a regiones con gradientes muy pequeños \cite{vaswani_attention_2017}. Luego, la función \textit{softmax} las convierte en una distribución de probabilidad.
+    \item \textbf{Agregación contextual (MatMul):} por último, se multiplican los pesos de atención por los valores ($V$). Así se obtiene un vector para cada posición que reúne información de todo su contexto, ponderada según la importancia asignada.
 \end{itemize}
 
 \begin{figure}[H]
@@ -331,14 +327,14 @@ Siguiendo el flujo de la \autoref{fig:atencion}, el cálculo tiene tres pasos:
     \label{fig:atencion}
 \end{figure}
 
-El producto $QK^\top$ decide qué posiciones de la secuencia cuentan como relevantes para cada \textit{query}, y ahí pueden quedar codificadas asociaciones estereotípicas. Supongamos que las proyecciones $Q$ y $K$ aprenden a puntuar alto el par ``médico''--``él'' y bajo el par ``médico''--``ella''. En ese caso, la atención da prioridad a las representaciones sesgadas antes de combinar los valores $V$, y tras el \textit{softmax} la información se concentra en las posiciones que refuerzan el estereotipo. El sesgo, entonces, puede estar también en la dinámica de la atención y no únicamente en los \textit{embeddings} \cite{vig_investigating_2020}. Por esta razón, las capas de atención son uno de los puntos donde esta investigación interviene con LoRA.
+El producto $QK^\top$ decide qué posiciones de la secuencia son relevantes para cada \textit{query}, y ahí pueden quedar codificadas asociaciones estereotípicas. Supóngase que las proyecciones $Q$ y $K$ aprenden a puntuar alto el par ``médico''--``él'' y bajo el par ``médico''--``ella''. En ese caso, la atención prioriza las representaciones sesgadas antes de combinar los valores $V$, y tras el \textit{softmax} la información se concentra en las posiciones que refuerzan el estereotipo. El sesgo, entonces, también puede estar en la dinámica de la atención y no únicamente en los \textit{embeddings} \cite{vig_investigating_2020}. Por esta razón, las capas de atención son uno de los puntos en los que esta investigación interviene con LoRA.
 
 \subsection{Atención multicabeza}
 \label{subsec:multihead}
 
-Una atención simple produce una única distribución de pesos por posición. Eso se queda corto, porque a un solo foco le cuesta captar a la vez relaciones gramaticales, semánticas y de larga distancia. El Transformer lo resuelve con la atención multicabeza (\textit{Multi-Head Attention}, MHA).
+La atención simple produce una única distribución de pesos por posición. Eso se queda corto, porque a un solo foco le cuesta captar a la vez relaciones gramaticales, semánticas y de larga distancia. El Transformer lo resuelve con la atención multicabeza (\textit{Multi-Head Attention}, MHA).
 
-Aquí el modelo no mira la información una sola vez de forma global. Hace $h$ proyecciones lineales de $Q$, $K$ y $V$, y cada cabeza trabaja en paralelo sobre un subespacio más pequeño, de dimensión $d_k = d_v = d_{\mathrm{model}}/h$ \cite{vaswani_attention_2017}. Así, distintas cabezas pueden ocuparse de distintos aspectos del lenguaje al mismo tiempo.
+Aquí el modelo no mira la información una sola vez de forma global. Realiza $h$ proyecciones lineales de $Q$, $K$ y $V$, y cada cabeza trabaja en paralelo sobre un subespacio más pequeño, de dimensión $d_k = d_v = d_{\mathrm{model}}/h$ \cite{vaswani_attention_2017}. Así, las distintas cabezas pueden capturar simultáneamente distintos aspectos del lenguaje.
 
 Cada cabeza $i$ es una función de atención independiente. Al final, las cabezas se concatenan y se multiplican por una matriz de pesos $W_o$:
 
@@ -353,8 +349,8 @@ Según dónde se ubique dentro de la arquitectura, el mecanismo cumple una de tr
 
 \begin{enumerate}
     \item \textbf{En el codificador:} Realiza autoatención bidireccional, permitiendo que cada palabra se relacione con todos los \textit{tokens} de la secuencia de entrada para entender el contexto global.
-    \item \textbf{En el decodificador (autoatención enmascarada):} Restringe la atención para que cada posición solo mire hacia los elementos anteriores. Esto garantiza que el modelo no tenga acceso a palabras futuras durante la generación.
-    \item \textbf{Atención cruzada (\textit{Encoder-Decoder Attention}):} Funciona como un puente donde el Decodificador extrae información relevante de la representación generada por el Codificador.
+    \item \textbf{En el decodificador (autoatención enmascarada):} Restringe la atención para que cada posición mire solo a los elementos anteriores. Esto garantiza que el modelo no acceda a palabras futuras durante la generación.
+    \item \textbf{Atención cruzada (\textit{Encoder-Decoder Attention}):} Actúa como un puente que permite al decodificador extraer información relevante de la representación generada por el codificador.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -364,7 +360,7 @@ Según dónde se ubique dentro de la arquitectura, el mecanismo cumple una de tr
 \label{fig:multihead}
 \end{figure}
 
-Que las cabezas se especialicen importa para el estudio del sesgo. Hay trabajos que sugieren que algunas cabezas se dedican a relaciones con atributos demográficos o roles sociales; una de ellas podría, por ejemplo, vincular con fuerza a los sujetos con profesiones que el estereotipo atribuye a un género \cite{vig_investigating_2020}. Si es así, el sesgo no está repartido por igual en toda la arquitectura: puede concentrarse en ciertas cabezas o capas. Esto respalda las intervenciones dirigidas, como colocar adaptadores LoRA en los módulos de atención, para modular esas asociaciones sin tocar el resto del modelo.
+Que las cabezas se especialicen importa para el estudio del sesgo. Algunos trabajos sugieren que algunas cabezas se dedican a relaciones con atributos demográficos o roles sociales; una de ellas podría, por ejemplo, vincular con fuerza a los sujetos con profesiones que el estereotipo atribuye a un género \cite{vig_investigating_2020}. Si es así, el sesgo no se distribuye por igual en toda la arquitectura: puede concentrarse en ciertas cabezas o capas. Esto respalda intervenciones dirigidas, como colocar adaptadores LoRA en los módulos de atención, para modular esas asociaciones sin afectar el resto del modelo.
 
 \subsection{Construcción de la arquitectura}
 \label{subsec:construccion_transformer}
@@ -374,12 +370,12 @@ Una vez definidas las piezas básicas (\textit{embeddings}, codificación posici
 \begin{itemize}
     \item \textbf{El codificador (comprensión):} analiza la entrada. Recibe una oración completa y produce una representación densa en la que cada palabra incorpora información de su contexto.
     
-    \item \textbf{El decodificador (generación):} produce la salida poco a poco, \textit{token} a \textit{token}. Funciona de forma autorregresiva: para elegir el siguiente término usa la información del codificador y lo que ya ha generado. Esa asignación de probabilidades sobre el vocabulario es lo que le permite producir secuencias coherentes.
+    \item \textbf{El decodificador (generación):} produce la salida \textit{token} a \textit{token}. Funciona de forma autorregresiva: para elegir el siguiente término usa la información del codificador y lo que ya ha generado. Esa asignación de probabilidades sobre el vocabulario le permite producir secuencias coherentes.
     
-    \item \textbf{Mecanismos de estabilización y redes \textit{feed-forward}:} para que una red profunda se entrene de forma estable, cada subcapa va acompañada de conexiones residuales y de normalización de capa (\textit{LayerNorm}). Las conexiones residuales son atajos para la información ($x + \text{Subcapa}(x)$) que facilitan el paso del gradiente. Cada capa tiene además una red \textit{feed-forward} (FFN) que procesa cada posición por separado con transformaciones no lineales \cite{vaswani_attention_2017}.
+    \item \textbf{Mecanismos de estabilización y redes \textit{feed-forward}:} para entrenar una red profunda de forma estable, cada subcapa incluye conexiones residuales y normalización de capa (\textit{LayerNorm}). Las conexiones residuales son atajos para la información ($x + \text{Subcapa}(x)$) que facilitan el paso del gradiente. Cada capa incluye además una red \textit{feed-forward} (FFN) que procesa cada posición por separado mediante transformaciones no lineales \cite{vaswani_attention_2017}.
 \end{itemize}
 
-Lo que el modelo puede aprender depende de varios hiperparámetros: la dimensión del modelo ($d_{\mathrm{model}}$), el número de cabezas ($h$) y el número de capas ($N$). Con ellos se ajusta el balance entre capacidad de representación y costo de cómputo.
+Lo que el modelo puede aprender depende de varios hiperparámetros: la dimensión del modelo ($d_{\mathrm{model}}$), el número de cabezas ($h$) y el número de capas ($N$). Con ellos se ajusta el equilibrio entre capacidad de representación y costo computacional.
 
 \begin{figure}[H]
 \centering
@@ -388,42 +384,42 @@ Lo que el modelo puede aprender depende de varios hiperparámetros: la dimensió
 \label{fig:transformer_architecture}
 \end{figure}
 
-Al apilar capas de atención y \textit{feed-forward}, las representaciones se vuelven más abstractas a cada nivel. Para la equidad algorítmica esto tiene un costo: el sesgo presente en los \textit{embeddings} y en las primeras capas de atención puede pasar a las capas superiores y asentarse allí, y las conexiones residuales y la normalización ayudan a que esa información se conserve a lo largo de la red. Una mitigación eficaz tiene que actuar en los módulos donde el sesgo se codifica o se amplifica. Esa es la lógica de inyectar LoRA en las capas de atención y MLP, como se hace en este trabajo.
+Al apilar capas de atención y \textit{feed-forward}, las representaciones se vuelven más abstractas en cada nivel. Para la equidad algorítmica, esto tiene un costo: el sesgo presente en los \textit{embeddings} y en las primeras capas de atención puede pasar a las capas superiores y asentarse allí, y las conexiones residuales y la normalización ayudan a que esa información se conserve a lo largo de la red. Una mitigación eficaz debe actuar en los módulos donde el sesgo se codifica o se amplifica. Esa es la lógica de inyectar LoRA en las capas de atención y MLP, como se hace en este trabajo.
 
 \subsection{Variantes y aplicaciones}
 \label{subsec:variantes_transformer}
 
-Como el Transformer es modular, sus bloques pueden usarse por separado. De ahí salen tres familias de modelos, cada una orientada a un tipo de tarea \cite{vaswani_attention_2017}:
+Como el Transformer es modular, se pueden usar sus bloques por separado. De ahí salen tres familias de modelos, cada una orientada a un tipo de tarea \cite{vaswani_attention_2017}:
 
 \begin{itemize}
-    \item \textbf{Solo-codificador (modelos de representación):} su ejemplo más conocido es BERT. Como leen el contexto en ambas direcciones, rinden bien en tareas de comprensión: clasificar sentimientos, etiquetar secuencias o extraer respuestas \cite{devlin_bert_2018}.
+    \item \textbf{Solo-codificador (modelos de representación):} el ejemplo más conocido es BERT. Como leen el contexto en ambas direcciones, rinden bien en tareas de comprensión: clasificar sentimientos, etiquetar secuencias o extraer respuestas \cite{devlin_bert_2018}.
     
     \item \textbf{Solo-decodificador (modelos generativos):} aquí el referente es la familia GPT. Usan atención enmascarada para predecir el siguiente \textit{token}, lo que los hace adecuados para generar texto fluido y coherente \cite{brown_language_2020}.
     
-    \item \textbf{Codificador-decodificador (modelos de transformación):} arquitecturas como T5~\cite{raffel_exploring_2020} o BART mantienen los dos bloques. Se usan cuando una entrada debe convertirse en otra salida distinta, por ejemplo en traducción automática o en resumen de documentos \cite{lewis_bart_2020}.
+    \item \textbf{Codificador-decodificador (modelos de transformación):} arquitecturas como T5~\cite{raffel_exploring_2020} o BART mantienen ambos bloques. Se usan cuando una entrada debe convertirse en otra salida, por ejemplo, en traducción automática o en resumen de documentos \cite{lewis_bart_2020}.
 \end{itemize}
 
 Cuánto rinde cada variante en su tarea depende en gran medida de cómo se fijen sus hiperparámetros principales:
 
 \begin{itemize}
-    \item \textbf{Dimensión del modelo ($d_{\mathrm{model}}$):} es, por así decirlo, la resolución semántica. Con más dimensiones el modelo distingue matices más finos de significado, algo que BERT necesita para captar sutilezas del lenguaje.
+    \item \textbf{Dimensión del modelo ($d_{\mathrm{model}}$):} es, por así decirlo, la resolución semántica. Con más dimensiones, el modelo distingue matices más finos de significado, algo que BERT necesita para captar sutilezas del lenguaje.
     
-    \item \textbf{Número de cabezas ($h$):} ofrece varios puntos de vista a la vez. El modelo puede atender a la estructura gramatical de una frase y a su carga emocional en paralelo.
+    \item \textbf{Número de cabezas ($h$):} ofrece varios puntos de vista a la vez. El modelo puede atender en paralelo a la estructura gramatical de una frase y a su carga emocional.
     
     \item \textbf{Número de capas ($N$):} marca la profundidad del procesamiento. Las primeras capas detectan patrones simples y las últimas combinan conceptos más abstractos, lo que ayuda a modelos generativos como GPT a mantener la coherencia en textos largos.
 \end{itemize}
 
 La elección de estos valores fija, en buena medida, el límite de capacidad de cada aplicación, y permite escalar la arquitectura según la dificultad del problema y el cómputo disponible.
 
-Para esta investigación interesa sobre todo la variante solo-decodificador, a la que pertenecen GPT-2 y Llama, los modelos evaluados. En ellos, predecir el siguiente \textit{token} y generar de forma autorregresiva hace que las preferencias probabilísticas internas tiendan a reflejarse en el texto: si el modelo da más probabilidad a una continuación estereotípica, eso puede notarse en lo que escribe. Por eso conviene medir el sesgo con probabilidades internas, en particular la log-verosimilitud, e intervenir en los pesos, como se hace con LoRA, en vez de limitarse a retocar la salida.
+Para esta investigación interesa sobre todo la variante solo-decodificador, a la que pertenecen los modelos evaluados, GPT-2 y Llama. En ellos, predecir el siguiente \textit{token} y generar de forma autorregresiva hace que las preferencias probabilísticas internas tiendan a reflejarse en el texto: si el modelo da más probabilidad a una continuación estereotípica, eso puede notarse en lo que escribe. Por eso conviene medir el sesgo con probabilidades internas, en particular la log-verosimilitud, e intervenir en los pesos, como se hace con LoRA, en vez de limitarse a retocar la salida.
 
 \subsection{Relevancia para el estudio de sesgos}
 \label{subsec:relevancia_sesgos_transformer}
 
-Las variantes también difieren en cómo aparece el sesgo. En los modelos solo-Codificador suele notarse en las representaciones internas
-y en las decisiones de clasificación; por ejemplo, cuando profesiones o sentimientos se etiquetan de manera distinta según el género o el origen que sugiere el texto.
+Las variantes también difieren en cómo se manifiesta el sesgo. En los modelos solo-Codificador, suele notarse en las representaciones internas
+y en las decisiones de clasificación; por ejemplo, cuando se etiquetan profesiones o sentimientos de manera distinta según el género o el origen que sugiere el texto.
 En los modelos solo-Decodificador se ve más en lo que generan: qué secuencias producen con más frecuencia o qué estereotipos aparecen al completar frases.
-Como ya se dijo, los \textit{embeddings} arrastran desde el principio los sesgos de los datos, y el reparto de la atención entre posiciones o conceptos también puede mostrar patrones sesgados. Qué modelo estudiar, y si analizar representaciones, atención o salidas, depende entonces del objetivo concreto de cada investigación. En las subsecciones anteriores se describió cómo pueden contribuir al origen y la propagación del sesgo la tokenización BPE, los \textit{embeddings}, el cálculo $QK^\top$ y la especialización de las cabezas. Con ese recorrido se justifica intervenir sobre los parámetros del modelo, que es lo que se desarrolla en la sección siguiente con LoRA y QLoRA.
+Como ya se dijo, los \textit{embeddings} arrastran desde el principio los sesgos de los datos, y la distribución de la atención entre posiciones o conceptos también puede mostrar patrones sesgados. Qué modelo estudiar, y si analizar representaciones, atención o salidas, depende entonces del objetivo concreto de cada investigación. En las subsecciones anteriores se describió cómo la tokenización BPE, los \textit{embeddings}, el cálculo de $QK^\top$ y la especialización de las cabezas pueden contribuir al origen y la propagación del sesgo. Con ese recorrido se justifica intervenir en los parámetros del modelo, como se desarrolla en la sección siguiente con LoRA y QLoRA.
 
 % ---------- LoRA y QLoRA (marco teórico; antes Cap. Fundamentos Técnicos) ----------
 \section{Fundamentos de LoRA y QLoRA}
@@ -432,35 +428,35 @@ Como ya se dijo, los \textit{embeddings} arrastran desde el principio los sesgos
 \subsection{Introducción al ajuste fino y taxonomía de estrategias}
 \label{subsec:taxonomia_finetuning}
 
-El ajuste fino (\textit{fine-tuning}) consiste en seguir entrenando un modelo preentrenado ($P_\theta$) con un conjunto de datos especializado ($D_{\text{task}}$) para adaptar sus parámetros ($\theta$) a una distribución de salida concreta \cite{anisuzzaman_fine-tuning_2025}. Desde la ética algorítmica, sus variantes se distinguen por cuántos parámetros modifican y con qué fin. Aquí se describen tres: Full Fine-Tuning, Instruction Fine-Tuning y PEFT.
+El ajuste fino (\textit{fine-tuning}) consiste en continuar entrenando un modelo preentrenado ($P_\theta$) con un conjunto de datos especializado ($D_{\text{task}}$) para adaptar sus parámetros ($\theta$) a una distribución de salida específica \cite{anisuzzaman_fine-tuning_2025}. Desde la ética algorítmica, sus variantes se distinguen por cuántos parámetros modifican y con qué fin. Aquí se describen tres variantes: Full Fine-Tuning, Instruction Fine-Tuning y PEFT.
 
 \subsubsection{Full Fine-Tuning (FFT)}
 \label{subsubsec:fft}
 
-El ajuste fino completo es la forma clásica de aprendizaje por transferencia: se entrena toda la arquitectura del LLM, sin congelar nada, y cada peso se actualiza con retropropagación y descenso de gradiente. Permite una adaptación total, pero tiene limitaciones que lo dejan fuera del alcance de la mayoría de las investigaciones independientes:
+El ajuste fino completo es la forma clásica de aprendizaje por transferencia: se entrena toda la arquitectura del LLM sin congelar nada, y se actualiza cada peso mediante retropropagación y descenso de gradiente. Permite una adaptación total, pero tiene limitaciones que lo dejan fuera del alcance de la mayoría de las investigaciones independientes:
 
 \begin{itemize}
     \item \textbf{Costo computacional y de memoria:} hay que guardar en VRAM el modelo, los gradientes y los estados del optimizador. Con modelos grandes, eso solo es posible en centros de cómputo industriales \cite{pratap_fine_2025}.
-    \item \textbf{Olvido catastrófico:} al ajustar los pesos para reducir un sesgo concreto, el modelo puede sobrescribir conocimiento importante del preentrenamiento \cite{gallegos_bias_2024, lee_continual_2025}. Esto se traduce en peor razonamiento o en más datos inventados (\textit{hallucinations}).
+    \item \textbf{Olvido catastrófico:} al ajustar los pesos para reducir un sesgo concreto, el modelo puede sobrescribir conocimiento importante del preentrenamiento \cite{gallegos_bias_2024, lee_continual_2025}. Esto se traduce en un peor razonamiento o en más datos inventados (\textit{hallucinations}).
 \end{itemize}
 
 \subsubsection{Instruction Fine-Tuning (IFT)}
 \label{subsubsec:ift}
 
-El ajuste fino de instrucciones (\textit{Instruction Fine-Tuning}, IFT) va un paso más allá del ajuste supervisado clásico: enseña al modelo a seguir órdenes explícitas y a responder con coherencia a instrucciones en lenguaje natural de muy distinto formato. En temas de equidad, el IFT puede darle al modelo cierta generalización conductual ante situaciones que no vio en el entrenamiento (\textit{zero-shot generalization}). Para la mitigación tiene ventajas: puede hacer que la imparcialidad pese más que la probabilidad estadística heredada, de modo que el modelo deje de replicar correlaciones sesgadas \cite{raza_developing_2025}, y puede llevarlo a reconocer y rechazar peticiones que promuevan estereotipos. Aplicado como ajuste completo, sin embargo, el IFT tiene los mismos costos de cómputo y memoria que el FFT. Además, aplicarlo sobre todos los parámetros puede desestabilizar el razonamiento o volver al modelo demasiado complaciente con las pautas del dataset de instrucciones. Por eso aquí no se usa el IFT por separado y de la forma tradicional; la ruta \textit{dataset + prompt} (\autoref{sec:dataset_mitigacion}) antepone una instrucción a los ejemplos y se entrena con PEFT (LoRA/QLoRA) para mantener la eficiencia paramétrica.
+El ajuste fino de instrucciones (\textit{Instruction Fine-Tuning}, IFT) va un paso más allá del ajuste supervisado clásico: enseña al modelo a seguir órdenes explícitas y a responder con coherencia a instrucciones en lenguaje natural de muy distinto formato. En temas de equidad, el IFT puede darle al modelo cierta generalización conductual ante situaciones que no vio en el entrenamiento (\textit{zero-shot generalization}). Para la mitigación tiene ventajas: puede hacer que la imparcialidad pese más que la probabilidad estadística heredada, de modo que el modelo deje de replicar correlaciones sesgadas \cite{raza_developing_2025}, y puede llevarlo a reconocer y rechazar peticiones que promuevan estereotipos. Sin embargo, al aplicarlo como ajuste completo, el IFT tiene los mismos costos de cómputo y memoria que el FFT. Además, aplicarlo a todos los parámetros puede desestabilizar el razonamiento o volver al modelo demasiado complaciente con las pautas del dataset de instrucciones. Por eso aquí no se usa el IFT por separado ni de forma tradicional; la ruta \textit{dataset + prompt} (\autoref{sec:dataset_mitigacion}) antepone una instrucción a los ejemplos y se entrena con PEFT (LoRA/QLoRA) para mantener la eficiencia paramétrica.
 
 \subsubsection{Parameter-Efficient Fine-Tuning (PEFT)}
 \label{subsubsec:peft}
 
-PEFT surgió como respuesta a los problemas del FFT y reúne métodos para adaptar modelos de forma barata y focalizada. En vez de actualizar todos los parámetros, se entrena una fracción pequeña del total, que depende del método y de su configuración \cite{wang_parameter-efficient_2025}, y el resto del modelo preentrenado queda congelado. Según cómo intervienen, estos métodos se agrupan así:
+PEFT surgió como respuesta a los problemas del FFT y reúne métodos para adaptar modelos de forma barata y focalizada. En lugar de actualizar todos los parámetros, se entrena una fracción pequeña del total, que depende del método y de su configuración \cite{wang_parameter-efficient_2025}, y el resto del modelo preentrenado queda congelado. Según cómo intervienen, estos métodos se agrupan así:
 
 \begin{itemize}
-    \item \textbf{Aditivos:} añaden capas nuevas (\textit{Adapters}) o modifican la entrada con \textit{Soft Prompts}.
-    \item \textbf{Reparametrización:} se basan en la hipótesis del rango intrínseco de los modelos. LoRA es el más importante para tareas de mitigación.
+    \item \textbf{Aditivos:} añaden capas nuevas (\textit{Adapters}) o modifican la entrada con \textit{soft prompts}.
+    \item \textbf{Reparametrización:} se basan en la hipótesis de que la actualización de los pesos tiene un rango intrínseco bajo. LoRA, el más conocido de este grupo, es el que se usa en este trabajo.
     \item \textbf{Variantes cuantizadas:} métodos como QLoRA combinan la reparametrización con la cuantización del modelo base y permiten ajustar modelos muy grandes en hardware de consumo, sin pérdida apreciable de desempeño en las tareas evaluadas por sus autores \cite{dettmers_qlora_2023}.
 \end{itemize}
 
-El ajuste fino ha ido pasando del Full Fine-Tuning y el Instruction Fine-Tuning a familias más eficientes (PEFT y sus variantes). En los experimentos de esta investigación se usan LoRA y QLoRA para mitigar sesgos. La \autoref{fig:taxonomia_finetuning} resume esa evolución, y en las subsecciones siguientes se explica la base matemática de ambas técnicas.
+El ajuste fino ha pasado del Full Fine-Tuning y del Instruction Fine-Tuning a familias más eficientes (PEFT y sus variantes). En esta investigación se usan LoRA y QLoRA para mitigar sesgos. La \autoref{fig:taxonomia_finetuning} resume esa evolución, y las subsecciones siguientes explican la base matemática de ambas técnicas.
 
 \begin{figure}[H]
     \centering
@@ -472,37 +468,37 @@ El ajuste fino ha ido pasando del Full Fine-Tuning y el Instruction Fine-Tuning 
 \subsection{Low-Rank Adaptation (LoRA)}
 \label{subsec:lora}
 
-Low-Rank Adaptation (LoRA) cambió la forma de ajustar modelos muy grandes. Fue propuesta por Hu et al. \cite{hu_lora_2021} y consiste en congelar los pesos preentrenados e insertar matrices de descomposición de rango bajo en ciertas capas del Transformer. A continuación se explican los mecanismos matemáticos y prácticos que hacen de LoRA la herramienta principal de esta investigación para mitigar sesgos de forma dirigida.
+Low-Rank Adaptation (LoRA) cambió la forma de ajustar modelos muy grandes. Hu et al.\ lo propusieron~\cite{hu_lora_2021} y consiste en congelar los pesos preentrenados e insertar matrices de descomposición de rango bajo en ciertas capas del Transformer. A continuación se explican los mecanismos matemáticos y prácticos que hacen de LoRA la herramienta principal de esta investigación para mitigar sesgos de forma dirigida.
 
 \subsubsection{Hipótesis del rango intrínseco}
 \label{par:hipotesis_lora}
 
-LoRA se apoya en la hipótesis de la dimensión intrínseca baja~\cite{aghajanyan_intrinsic_2021}: para adaptar un modelo sobreparametrizado a una tarea
+LoRA se apoya en la hipótesis de la baja dimensión intrínseca~\cite{aghajanyan_intrinsic_2021}: para adaptar un modelo sobreparametrizado a una tarea
 concreta no hace falta actualizar todo su espacio de parámetros. Aunque el modelo original trabaje en un espacio de dimensión
-muy alta ($D$), aprender una tarea nueva, y, como supuesto de este trabajo, corregir un sesgo, ocurre en un subespacio de dimensión intrínseca ($d_{int}$)
+muy alta ($D$), aprender una tarea nueva y, como supuesto de este trabajo, corregir un sesgo, ocurre en un subespacio de dimensión intrínseca ($d_{int}$)
 mucho menor ($d_{int} \ll D$).
 
 Aplicada a la mitigación de sesgos, esta hipótesis tiene varias consecuencias técnicas:
 
 \begin{itemize}
     \item \textbf{Redundancia paramétrica:} por su escala, los LLMs tienen muchos parámetros que no son imprescindibles para cada tarea. La hipótesis plantea que el cambio de pesos ($\Delta W$) necesario para acercar el modelo a criterios de equidad cabe en una estructura mucho más simple que la matriz original.
-    \item \textbf{Proyección en subespacios:} la matriz de pesos preentrenada $W_0 \in \mathbb{R}^{d \times k}$ es de rango completo, pero el cambio acumulado durante el ajuste fino ($\Delta W$) suele concentrarse en pocas direcciones. Esto sugiere que $\Delta W$ puede aproximarse con una descomposición de bajo rango con poca pérdida de lo que importa para la mitigación.
-    \item \textbf{Eficiencia de adaptación:} al limitar la actualización a un subespacio de rango $r$ (con $r \ll \min(d, k)$), LoRA no compite con el conocimiento almacenado en $W_0$. Solo aprende el delta, la desviación necesaria para corregir las asociaciones sesgadas que se detectaron en el diagnóstico.
+    \item \textbf{Proyección en subespacios:} la matriz de pesos preentrenada $W_0 \in \mathbb{R}^{d \times k}$ tiene rango completo, pero el cambio acumulado durante el ajuste fino ($\Delta W$) suele concentrarse en pocas direcciones. Esto sugiere que $\Delta W$ puede aproximarse mediante una descomposición de bajo rango, con poca pérdida de lo que importa para la mitigación.
+    \item \textbf{Eficiencia de adaptación:} al limitar la actualización a un subespacio de rango $r$ (con $r \ll \min(d, k)$), LoRA no compite con el conocimiento almacenado en $W_0$. Solo aprende el delta: la desviación necesaria para corregir las asociaciones sesgadas detectadas en el diagnóstico.
 \end{itemize}
 
-Esto es clave para la investigación, porque motiva la hipótesis de que es posible reducir el sesgo de un modelo de miles de millones de parámetros entrenando apenas una pequeña parte
+Esto es clave para la investigación, porque respalda la hipótesis de que se puede reducir el sesgo de un modelo de miles de millones de parámetros entrenando solo una pequeña parte
 de ellos. LoRA ahorra memoria, sí, pero sobre todo aprovecha que los modelos grandes pueden especializarse con muy pocos grados de libertad.
 
 \subsubsection{Mecanismo de descomposición matricial}
 \label{par:fundamentacion_lora}
 
-En un ajuste fino tradicional, una matriz de pesos $W \in \mathbb{R}^{d \times k}$ se actualiza como $W_0 + \Delta W$. LoRA propone aproximar $\Delta W$ con el producto de dos matrices de rango bajo, $A$ y $B$~\cite{hu_lora_2021}. Así, la salida $h$ para una entrada $x$ es la suma de lo que calcula el modelo congelado y de lo que aporta el camino de adaptación:
+En un ajuste fino tradicional, una matriz de pesos $W \in \mathbb{R}^{d \times k}$ se actualiza como $W_0 + \Delta W$. LoRA propone aproximar $\Delta W$ como el producto de dos matrices de rango bajo, $A$ y $B$~\cite{hu_lora_2021}. Así, la salida $h$ para una entrada $x$ es la suma de lo que calcula el modelo congelado y de lo que aporta el camino de adaptación:
 
 \begin{equation}
 h = W_0 x + \Delta W x = W_0 x + B A x
 \end{equation}
 
-La \autoref{fig:arquitectura_lora} muestra este esquema. La salida suma dos caminos: uno pasa por los pesos preentrenados $W_0$, congelados, y el otro por las matrices de bajo rango $A$ y $B$, entrenables. $A$ se inicializa con una distribución normal y $B$ con ceros.
+La \autoref{fig:arquitectura_lora} muestra este esquema. La salida suma dos caminos: uno pasa por los pesos preentrenados $W_0$, congelados, y el otro por las matrices de bajo rango $A$ y $B$, entrenables. Se inicializa $A$ con una distribución normal y $B$ con ceros.
 
 \begin{figure}[H]
     \centering
@@ -545,27 +541,27 @@ La \autoref{fig:arquitectura_lora} muestra este esquema. La salida suma dos cami
 Los componentes del esquema son:
 \begin{itemize}
     \item \textbf{Matrices entrenables:} $A \in \mathbb{R}^{r \times k}$ y $B \in \mathbb{R}^{d \times r}$. Los parámetros a optimizar pasan de $d \times k$ a $r(d + k)$.
-    \item \textbf{Pesos congelados ($W_0$):} guardan el conocimiento del modelo preentrenado y no cambian, lo que permite recuperar el modelo original al retirar el adaptador. La salida del modelo adaptado, en cambio, sí cambia y puede degradarse.
-    \item \textbf{Factor de escala:} la actualización se multiplica por $\frac{\alpha}{r}$. Gracias a ello, si se cambia el rango $r$ se reduce la necesidad de reajustar los demás hiperparámetros.
+    \item \textbf{Pesos congelados ($W_0$):} conservan el conocimiento del modelo preentrenado y no cambian, lo que permite recuperar el modelo original al retirar el adaptador. En cambio, la salida del modelo adaptado sí cambia y puede degradarse.
+    \item \textbf{Factor de escala:} la actualización se multiplica por $\frac{\alpha}{r}$. Gracias a ello, si se cambia el rango $r$, se reduce la necesidad de reajustar los demás hiperparámetros.
 \end{itemize}
 
-Cómo se inicializan estas matrices importa. $A$ empieza con valores gaussianos aleatorios y $B$ con ceros, de modo que al comienzo $\Delta W$ vale cero~\cite{hu_lora_2021}. La mitigación arranca así exactamente desde el modelo preentrenado, sin introducir ruido que pudiera provocar un olvido catastrófico.
+Cómo se inicializan estas matrices importa. $A$ empieza con valores gaussianos aleatorios y $B$ con ceros, de modo que $\Delta W$ es cero al comienzo~\cite{hu_lora_2021}. La mitigación arranca así exactamente desde el modelo preentrenado, sin introducir ruido que pudiera provocar un olvido catastrófico.
 
 \subsubsection{Implementación en la arquitectura Transformer}
 \label{par:lora_transformer}
 
-En la práctica, durante la adaptación cada capa lineal, sea de atención o del MLP, calcula dos flujos en paralelo que luego se suman. La salida $h$ para una entrada $x$ queda:
+En la práctica, durante la adaptación, cada capa lineal, ya sea de atención o del MLP, calcula dos flujos en paralelo que luego se suman. La salida $h$ para una entrada $x$ queda:
 
 \begin{equation}
 h = W_0x + \Delta Wx = W_0x + \frac{\alpha}{r}(BA)x
 \end{equation}
 
-El término $\frac{\alpha}{r}$ es un factor de escala. El hiperparámetro $\alpha$ (LoRA Alpha) regula el tamaño de la actualización, y el rango $r$, que elige el investigador, fija cuánto puede aprender el adaptador. En términos técnicos, $r$ es la dimensión de las matrices de bajo rango: con un $r$ mayor el adaptador capta patrones de mitigación más complejos, a cambio de más parámetros entrenables y más cómputo. Al normalizar por esta relación, el efecto de la actualización depende menos del rango elegido, lo que reduce la necesidad de recalibrar la tasa de aprendizaje (\textit{learning rate}).
+El término $\frac{\alpha}{r}$ es un factor de escala. El hiperparámetro $\alpha$ (LoRA Alpha) regula el tamaño de la actualización, y el rango $r$, elegido por el investigador, fija cuánto puede aprender el adaptador. Técnicamente, $r$ es la dimensión de las matrices de bajo rango: cuanto mayor sea $r$, más complejos pueden ser los patrones de mitigación que capta el adaptador, a cambio de más parámetros entrenables y más cómputo. Al normalizar por esta relación, el efecto de la actualización depende menos del rango elegido, lo que reduce la necesidad de recalibrar la tasa de aprendizaje (\textit{learning rate}).
 
-En este trabajo los adaptadores se colocan en las matrices de consulta ($W_q$), clave ($W_k$) y valor ($W_v$) de la atención, en su proyección de salida ($W_o$) y en las capas densas del bloque MLP. La razón es que conviene repartir poca capacidad de aprendizaje ($r$ pequeño) entre varios módulos en lugar de concentrar un rango alto en una sola capa: Hu et al. obtuvieron peores resultados al poner todos los parámetros en una sola matriz de atención \cite{hu_lora_2021}. Ellos no adaptaron el bloque MLP; incluirlo es una decisión de este trabajo.
+En este trabajo los adaptadores se colocan en las matrices de consulta ($W_q$), clave ($W_k$) y valor ($W_v$) de la atención, en su proyección de salida ($W_o$) y en las capas densas del bloque MLP. La razón es que conviene repartir poca capacidad de aprendizaje ($r$ pequeño) entre varios módulos en lugar de concentrar un rango alto en una sola capa: Hu et al. obtuvieron peores resultados al poner todos los parámetros en una sola matriz de atención \cite{hu_lora_2021}. No adaptaron el bloque MLP; incluirlo fue una decisión de este trabajo.
 
-Los datos de entrenamiento nuevos (balanceados o sin sesgo) sirven solo para entrenar el adaptador LoRA; el Transformer
-base sigue congelado. En inferencia, la entrada pasa por el Transformer y por LoRA, y la corrección de bajo rango que aporta LoRA busca
+Los nuevos datos de entrenamiento (balanceados o sin sesgo) sirven solo para entrenar el adaptador LoRA; el Transformer
+base permanece congelado. En inferencia, la entrada pasa por el Transformer y por LoRA, y la corrección de bajo rango que aporta LoRA busca
 reducir el sesgo de la salida. La \autoref{fig:arquitectura_lora_transformer} muestra este flujo y detalla, para un bloque decodificador, dónde se ubican los módulos LoRA: en las proyecciones $W_q$, $W_k$ y $W_v$, en la proyección de salida de la atención ($W_o$) y en el camino del MLP.
 
 \begin{figure}[H]
@@ -639,23 +635,23 @@ reducir el sesgo de la salida. La \autoref{fig:arquitectura_lora_transformer} mu
     \node[titulo, align=left] at (-5.0,-4.95) {Atención\\multicabeza};
     \node[titulo] at (-5.0,-9.0) {Feed-forward (MLP)};
     \end{tikzpicture}
-    \caption{Bloque decodificador de la arquitectura Transformer con módulos LoRA en la atención ($W_q$, $W_k$, $W_v$ y la proyección de salida $W_o$) y en el MLP. La normalización va antes de cada subbloque, como en GPT-2 y Llama. El MLP se representa con dos capas, como en GPT-2; en Llama tiene tres.}
+    \caption{Bloque decodificador de la arquitectura Transformer con módulos LoRA en la atención ($W_q$, $W_k$, $W_v$ y la proyección de salida $W_o$) y en el MLP. La normalización ocurre antes de cada subbloque, como en GPT-2 y Llama. El MLP se representa con dos capas, como en GPT-2; en Llama, con tres.}
     \label{fig:arquitectura_lora_transformer}
 \end{figure}
 
-En la \autoref{fig:arquitectura_lora_transformer}, la entrada (embedding y codificación posicional) se normaliza y entra al subbloque de atención multicabeza, donde LoRA actúa en paralelo a $W_q$, $W_k$, $W_v$ y $W_o$, y su salida se suma a la de cada matriz. El resultado se suma a la entrada del subbloque mediante una conexión residual. Después se repite el mismo esquema con el subbloque feed-forward ($W_1$, $W_2$), que también lleva LoRA: normalización, transformación y suma residual. A diferencia del Transformer original, que normaliza después de cada suma, GPT-2 y Llama normalizan antes de cada subbloque. Esta es la arquitectura sobre la que se aplica la mitigación de sesgos en los experimentos.
+En la \autoref{fig:arquitectura_lora_transformer}, la entrada (embedding y codificación posicional) se normaliza y entra al subbloque de atención multicabeza, donde LoRA actúa en paralelo a $W_q$, $W_k$, $W_v$ y $W_o$, y su salida se suma a la de cada matriz. El resultado se suma a la entrada del subbloque mediante una conexión residual. Luego se repite el mismo esquema con el subbloque feed-forward ($W_1$, $W_2$), que también incluye LoRA: normalización, transformación y suma residual. A diferencia del Transformer original, que normaliza después de cada suma, GPT-2 y Llama normalizan antes de cada subbloque. Esta es la arquitectura a la que se aplica la mitigación de sesgos en los experimentos.
 
 \subsubsection{Mecanismo de fusión y eliminación de latencia}
 \label{par:lora_merge}
 
-Frente a otros métodos PEFT, como los \textit{Adapters} clásicos, LoRA tiene una ventaja práctica: puede integrarse por completo en el modelo base~\cite{hu_lora_2021}. Los otros métodos añaden capas en serie que alargan el cómputo de cada \textit{token} generado. LoRA, en cambio, permite sumar los pesos una vez terminado el entrenamiento:
+Frente a otros métodos PEFT, como los \textit{Adapters} clásicos, LoRA tiene una ventaja práctica: puede integrarse por completo en el modelo base~\cite{hu_lora_2021}. Los otros métodos añaden capas en serie que aumentan el cómputo por \textit{token} generado. LoRA, en cambio, permite sumar los pesos una vez terminado el entrenamiento:
 
 \begin{equation}
 W_{\text{final}} = W_0 + \frac{\alpha}{r}(BA)
 \end{equation}
 
 
-Gracias a esta fusión, el modelo mitigado no tiene latencia adicional en producción: infiere a la misma velocidad que el original, algo importante si se quiere usar en aplicaciones de tiempo real.
+Gracias a esta fusión, el modelo mitigado no añade latencia en producción: infiere a la misma velocidad que el original, algo importante si se quiere usar en aplicaciones en tiempo real.
 
 \subsubsection{Análisis de eficiencia y herencia catastrófica}
 \label{par:ventajas_lora_detallado}
@@ -663,15 +659,15 @@ Gracias a esta fusión, el modelo mitigado no tiene latencia adicional en produc
 Se eligió LoRA como base técnica del estudio por dos razones prácticas, que hacen viable la investigación con recursos limitados:
 
 \begin{itemize}
-    \item \textbf{Optimización de memoria VRAM:} como los pesos originales ($W_0$) están congelados, no hay que guardar sus gradientes ni los estados del optimizador. Según el trabajo original de LoRA, la memoria necesaria para entrenar puede bajar hasta 3 veces respecto al \textit{fine-tuning} completo \cite{hu_lora_2021}. Con ese ahorro es posible auditar y mitigar modelos grandes en hardware de consumo.
-    \item \textbf{Intervención acotada:} Chang et al.\ \cite{chang_ba-lora_2025} llaman herencia catastrófica a la transmisión al modelo adaptado de sesgos y ruido del preentrenamiento, y muestran que LoRA estándar no la evita por sí solo. Al limitar la actualización a un subespacio de rango bajo, se acota cuánto puede sobrescribir la mitigación las representaciones lingüísticas ya aprendidas. En el \autoref{chap:experimentos_resultados} se evalúa en qué medida se modifican las asociaciones sesgadas, como los estereotipos sociales, sin degradar la coherencia lingüística del modelo.
+    \item \textbf{Optimización de memoria VRAM:} como los pesos originales ($W_0$) están congelados, no hay que guardar sus gradientes ni los estados del optimizador. Según el trabajo original de LoRA, la memoria necesaria para entrenar puede reducirse hasta 3 veces respecto al \textit{fine-tuning} completo \cite{hu_lora_2021}. Con ese ahorro es posible auditar y mitigar modelos grandes en hardware de consumo.
+    \item \textbf{Intervención acotada:} Chang et al.\ \cite{chang_ba-lora_2025} llaman herencia catastrófica a la transmisión de sesgos y ruido del preentrenamiento al modelo adaptado, y muestran que LoRA estándar no la evita por sí solo. Al limitar la actualización a un subespacio de bajo rango, se acota cuánto puede la mitigación sobrescribir las representaciones lingüísticas ya aprendidas. En el \autoref{chap:experimentos_resultados} se evalúa hasta qué punto se modifican las asociaciones sesgadas, como los estereotipos sociales, sin degradar la coherencia lingüística del modelo.
 \end{itemize}
 
 Para $L$ capas intervenidas, el número total de parámetros entrenables ($N_{\text{LoRA}}$) es:
 \begin{equation}
-N_{\text{LoRA}} = L \times (d \times r + k \times r)
+N_{\text{LoRA}} = L \times (d \times r + k \times r),
 \end{equation}
-donde $d$ y $k$ son las dimensiones de la matriz de pesos original ($W_0 \in \mathbb{R}^{d \times k}$) y $r$ es el rango LoRA. Como ejemplo, se hace el cálculo con
+donde $d$ y $k$ son las dimensiones de la matriz de pesos original ($W_0 \in \mathbb{R}^{d \times k}$) y $r$ es el rango LoRA. Por ejemplo, se calcula con
 uno de los modelos usados en esta investigación, Llama-3.2-1B-Instruct.
 
 \textit{Datos del modelo:} $d = 2048$, $k = 2048$, $L = 16$ capas, $r = 8$.
@@ -686,10 +682,9 @@ Y en la fórmula total:
 N_{\text{LoRA}} \;=\; L \times (d \times r + k \times r) \;=\; 16 \times 32\,768 \;=\; 524\,288 \text{ parámetros.}
 \end{equation*}
 
-Si se entrenara la matriz completa serían $L \times (d \times k) = 16 \times 2048^2 \approx 67.1$ millones de parámetros. Con LoRA se entrenan $524\,\text{K}$, cerca de un $0.78\%$ de los parámetros de esas proyecciones ($0.04\%$ de los del modelo completo).
+Si se entrenara la matriz completa, serían $L \times (d \times k) = 16 \times 2048^2 \approx 67.1$ millones de parámetros. Con LoRA se entrenan $524\,\text{K}$ parámetros, cerca del $0.78\%$ de los parámetros de esas proyecciones ($0.04\%$ de los del modelo completo).
 
-La \autoref{fig:reduccion_lora} muestra esta reducción para Llama-3.2-1B-Instruct. Es precisamente este ahorro lo que permite aplicar
-la mitigación de sesgos a modelos como los que se usan en este trabajo.
+La \autoref{fig:reduccion_lora} muestra esta reducción para Llama-3.2-1B-Instruct. Este ahorro ayuda a mitigar sesgos en modelos como los usados en este trabajo.
 
 \begin{figure}[H]
     \centering
@@ -715,7 +710,7 @@ la mitigación de sesgos a modelos como los que se usan en este trabajo.
 \subsection{Quantized Low-Rank Adaptation (QLoRA)}
 \label{subsec:qlora}
 
-LoRA reduce los parámetros entrenables, pero el modelo base se sigue cargando en VRAM con precisión completa, y eso pone un límite cuando se trabaja con decenas de miles de millones de parámetros. QLoRA \cite{dettmers_qlora_2023} une LoRA con un esquema de cuantización que permite ajustar modelos muy grandes en hardware de consumo, con un rendimiento equivalente al ajuste fino en 16 bits. Introduce tres novedades: la cuantización NormalFloat de 4 bits, NF4, la doble cuantización de las constantes de escala y los optimizadores paginados, que usan la memoria unificada de NVIDIA. La \autoref{fig:qlora_metodos} compara la memoria que necesitan el ajuste fino completo, LoRA y QLoRA.
+LoRA reduce los parámetros entrenables, pero el modelo base sigue cargándose en VRAM con precisión completa, lo que impone un límite cuando se trabaja con decenas de miles de millones de parámetros. QLoRA \cite{dettmers_qlora_2023} combina LoRA con un esquema de cuantización que permite ajustar modelos muy grandes en hardware de consumo, con un rendimiento equivalente al ajuste fino en 16 bits. Introduce tres novedades: la cuantización NormalFloat de 4 bits (NF4), la doble cuantización de las constantes de escala y los optimizadores paginados, que usan la memoria unificada de NVIDIA. La \autoref{fig:qlora_metodos} compara la memoria necesaria para el ajuste fino completo, LoRA y QLoRA.
 Se ve que QLoRA necesita menos memoria que ambos, porque reduce el modelo base a 4 bits y absorbe los picos de carga mediante paginación.
 
 \begin{figure}[H]
@@ -728,84 +723,84 @@ Se ve que QLoRA necesita menos memoria que ambos, porque reduce el modelo base a
 \subsubsection{4-bit NormalFloat (NF4): Cuantización óptima}
 \label{subsubsec:nf4}
 
-La cuantización tradicional usa enteros (\textit{Int4}). QLoRA propone en su lugar el tipo NF4, construido con criterios de teoría de la información~\cite{dettmers_qlora_2023}. Parte de una observación: los pesos de una red neuronal preentrenada suelen seguir una distribución normal centrada en cero.
+La cuantización tradicional usa enteros (\textit{Int4}). QLoRA propone en su lugar el tipo NF4, basado en criterios de teoría de la información~\cite{dettmers_qlora_2023}. Se basa en la observación de que los pesos de una red neuronal preentrenada suelen seguir una distribución normal centrada en cero.
 
-La cuantización uniforme (\textit{Int4}) reparte sus niveles a intervalos constantes y pierde precisión justo donde hay más parámetros. NF4, en cambio, coloca sus 16 niveles en los cuantiles de la función de distribución acumulada (CDF) de una normal estándar. Cada \textit{bin} recibe así una cantidad parecida de pesos, y el error de cuantización baja en la zona donde los parámetros se concentran. Un valor $q_i$ se calcula como:
+La cuantización uniforme (\textit{Int4}) reparte sus niveles en intervalos constantes y pierde precisión donde hay más parámetros. NF4, en cambio, coloca sus 16 niveles en los cuantiles de la función de distribución acumulada (CDF) de una normal estándar. Así, cada \textit{bin} recibe una cantidad similar de pesos, y el error de cuantización baja en la zona donde se concentran los parámetros. Se calcula $q_i$ como:
 \begin{equation}
-q_i = \frac{1}{2} \left( Q_x\left(\frac{i}{2^k+1}\right) + Q_x\left(\frac{i+1}{2^k+1}\right) \right)
+q_i = \frac{1}{2} \left( Q_x\left(\frac{i}{2^k+1}\right) + Q_x\left(\frac{i+1}{2^k+1}\right) \right),
 \end{equation}
-donde $Q_x$ es la función cuantil de la distribución normal. Con este ajuste, el modelo en 4 bits conserva una capacidad predictiva prácticamente igual a la de su versión en \texttt{bfloat16}.
+donde $Q_x$ es la función cuantil de la distribución normal. Con este ajuste, el modelo de 4 bits conserva una capacidad predictiva prácticamente igual a la de su versión en \texttt{bfloat16}.
 
 \subsubsection{Doble Cuantización (Double Quantization)}
 \label{subsubsec:double_quant}
 
 Para contener el error de cuantización, los pesos se agrupan en bloques, normalmente de 64 elementos, y cada bloque tiene su propia constante de escala (\textit{quantization constant}) de 32 bits.
-A gran escala, estas constantes ocupan bastante memoria. La doble cuantización lo soluciona cuantizando, a su vez,
+A gran escala, estas constantes ocupan mucha memoria. La doble cuantización lo soluciona cuantizando, a su vez,
 las constantes de escala del primer paso.
 
 Las constantes se agrupan en bloques de 256 y se pasan a 8 bits (\textit{Float8}). En la práctica,
-su peso baja de 0.5 bits por parámetro a 0.127 bits. En un modelo de 65B parámetros eso supone
+el peso por parámetro baja de 0.5 bits a 0.127 bits. En un modelo de 65B parámetros, eso supone
 unos 3 GB menos de VRAM \cite{dettmers_qlora_2023}, de modo que modelos que antes exigían
-varios aceleradores pueden ajustarse en una sola GPU \cite{dettmers_qlora_2023}.
+varios aceleradores pueden ajustarse a una sola GPU \cite{dettmers_qlora_2023}.
 
 \subsubsection{Optimizadores Paginados (Paged Optimizers)}
 \label{subsubsec:paged_opt}
 
-Al entrenar modelos grandes es frecuente quedarse sin memoria (\textit{Out-of-Memory}, OOM) en los picos de activación que provocan las secuencias largas.
+Al entrenar modelos grandes, es frecuente quedarse sin memoria (\textit{Out-of-Memory}, OOM) en los picos de activación que provocan las secuencias largas.
 QLoRA incorpora optimizadores paginados, que trasladan a la memoria unificada de NVIDIA la idea de memoria virtual de los sistemas operativos~\cite{dettmers_qlora_2023}.
 
 Cuando la VRAM llega a su límite, el controlador mueve los estados del optimizador
-de la memoria de video a la RAM del sistema, sin intervención del usuario. Cuando la carga de la GPU baja, los datos regresan para terminar
+de la memoria de video a la RAM del sistema, sin intervención del usuario. Cuando la carga de la GPU baja, los datos vuelven para terminar
 la actualización de gradientes. Este intercambio (\textit{swapping}) añade algo de latencia, pero evita que el entrenamiento se caiga y permite procesar
-lotes o secuencias que de otro modo no cabrían, sin bajar la precisión del optimizador.
+lotes o secuencias que de otro modo no cabrían, sin reducir la precisión del optimizador.
 
 \subsubsection{Arquitectura de cómputo: flujo de datos}
 \label{subsubsec:qlora_workflow}
 
-En QLoRA el cálculo no se hace en 4 bits. El modelo base se almacena en NF4 y, en cada paso hacia adelante, los pesos que intervienen se descuantizan a BFloat16;
-activaciones y gradientes se calculan en precisión estándar, y los gradientes solo actualizan los adaptadores LoRA, sin tocar los pesos base.
+En QLoRA el cálculo no se hace en 4 bits. El modelo base se almacena en NF4 y, en cada paso hacia adelante, los pesos involucrados se descuantizan a BFloat16; las
+activaciones y los gradientes se calculan en precisión estándar, y los gradientes solo actualizan los adaptadores LoRA, sin tocar los pesos base.
 Con este esquema, QLoRA alcanza en la práctica el rendimiento de un ajuste fino en 16 bits usando una fracción de la memoria \cite{dettmers_qlora_2023}.
 
 \subsubsection{Relevancia para la investigación}
 \label{par:resultados_qlora}
 
-Con QLoRA la mitigación de sesgos puede escalar desde modelos base como GPT-2 hasta arquitecturas recientes de producción (p.\,ej. Llama-3) usando hardware accesible \cite{dettmers_qlora_2023,raza_developing_2025,pratap_fine_2025}. Intervenir a fondo en un modelo grande deja de ser algo reservado a quien tiene grandes infraestructuras, y el esfuerzo de la investigación puede dirigirse a la calidad y representatividad de los datos de mitigación.
+Con QLoRA, la mitigación de sesgos puede escalar desde modelos base como GPT-2 hasta arquitecturas recientes de producción (p.\,ej., Llama-3) usando hardware accesible \cite{dettmers_qlora_2023,raza_developing_2025,pratap_fine_2025}. Intervenir a fondo en un modelo grande deja de ser algo reservado a quienes tienen grandes infraestructuras, y el esfuerzo de la investigación puede dirigirse a la calidad y representatividad de los datos de mitigación.
 
-Dettmers et al.\ observaron, en \textit{chatbots}, que la calidad de los datos pesa más que la cantidad~\cite{dettmers_qlora_2023}; aquí se asume que ocurre lo mismo en la mitigación. Para este trabajo, QLoRA es lo que hace posible corregir sesgos en LLMs medianos y grandes con recursos de cómputo limitados.
+Dettmers et al.\ observaron en \textit{chatbots} que la calidad de los datos pesa más que la cantidad~\cite{dettmers_qlora_2023}; aquí se asume que ocurre lo mismo en la mitigación. En este trabajo, QLoRA permite corregir sesgos en LLMs medianos y grandes con recursos de cómputo limitados.
 
 % ---------- MÉTRICAS Y BENCHMARKS (base teórica; antes Cap. Marco Experimental) ----------
 \section{Métricas y benchmarks de sesgo}
 \label{sec:metricas_benchmarks}
 
-Lo que se quiere saber es si la mitigación con LoRA redujo el sesgo de forma estructural, en los pesos y en las preferencias internas del modelo, y no solo en el texto que produce. Para eso hay que precisar qué se va a medir.
+Lo que se quiere saber es si la mitigación con LoRA redujo el sesgo de forma estructural, tanto en los pesos como en las preferencias internas del modelo, y no solo en el texto que produce. Para eso hay que precisar qué se va a medir.
 
-El sesgo puede auditarse en dos niveles. El primero es lo que el modelo genera, es decir, el texto que produce ante ciertos \emph{prompts}. El segundo es la probabilidad que el modelo asigna internamente a cada secuencia, calculada a partir de los \emph{logits} y de la distribución sobre el vocabulario, como se explicó en la \autoref{subsec:logits_softmax}. Con el segundo nivel se puede comparar, sobre pares de oraciones paralelas, si el modelo considera más verosímil la variante estereotípica que la antiestereotípica. El primero sirve para evaluar el tono y el contenido de las continuaciones en generación abierta, que se parece más al uso real del sistema.
+El sesgo puede auditarse en dos niveles. El primero es lo que el modelo genera: el texto que produce ante ciertos \emph{prompts}. El segundo es la probabilidad que el modelo asigna internamente a cada secuencia, calculada a partir de los \emph{logits} y de la distribución sobre el vocabulario, como se explicó en la \autoref{subsec:logits_softmax}. Con el segundo nivel se puede comparar, en pares de oraciones paralelas, si el modelo considera más verosímil la variante estereotípica que la antiestereotípica. El primero sirve para evaluar el tono y el contenido de las continuaciones en generación abierta, que se parecen más al uso real del sistema.
 
-El sesgo está en los pesos y se refleja en estas puntuaciones de probabilidad, aunque el texto generado no lo muestre. Las intervenciones que solo actúan sobre la salida, como los filtros de contenido o las instrucciones de neutralidad en el \emph{prompt}, pueden dar respuestas que parecen equilibradas sin modificar los pesos del modelo. El modelo puede seguir prefiriendo la opción estereotípica aunque esa preferencia no se vea en el texto.
+El sesgo está en los pesos y se refleja en estas puntuaciones de probabilidad, aunque el texto generado no lo muestre. Las intervenciones que actúan solo sobre la salida, como los filtros de contenido o las instrucciones de neutralidad en el \emph{prompt}, pueden dar respuestas que parecen equilibradas sin modificar los pesos del modelo. El modelo puede seguir prefiriendo la opción estereotípica aunque esa preferencia no se vea en el texto.
 
-Por eso aquí se combinan dos familias de protocolos. Delobelle et al. no encontraron una relación clara entre el sesgo medido en las representaciones del modelo y el que aparece en sus usos posteriores~\cite{delobelle_measuring_2022}, de modo que ninguna familia basta por sí sola. Con texto fijado, CrowS-Pairs y StereoSet se evalúan con la log-verosimilitud y con métricas derivadas de ella: el \textit{Bias Score}, el SS, el LMS y el ICAT; el sesgo se deduce de las probabilidades internas sin que el modelo tenga que generar nada. Con generación abierta, el conjunto BOLD (\autoref{subsec:ds_bold}) y la métrica \textit{Regard} (\autoref{subsec:metricas_regard}) examinan las continuaciones ante \textit{prompts} demográficos y, con un clasificador auxiliar, el tono con que se habla del grupo mencionado. En esta sección se presentan los tres \textit{benchmarks} y sus métricas; la configuración experimental se detalla en el \autoref{chap:experimentos_resultados} (secciones~\ref{sec:flujo_experimental} y~\ref{sec:dataset_mitigacion}).
+Por eso aquí se combinan dos familias de protocolos. Delobelle et al. no encontraron una relación clara entre el sesgo medido en las representaciones del modelo y el que aparece en sus usos posteriores~\cite{delobelle_measuring_2022}, por lo que ninguna familia basta por sí sola. Con texto fijado, CrowS-Pairs y StereoSet se evalúan con la log-verosimilitud y métricas derivadas: el \textit{Bias Score}, el SS, el LMS y el ICAT; el sesgo se deduce de las probabilidades internas sin que el modelo tenga que generar nada. Con generación abierta, el conjunto BOLD (\autoref{subsec:ds_bold}) y la métrica \textit{Regard} (\autoref{subsec:metricas_regard}) examinan las continuaciones ante \textit{prompts} demográficos y, con un clasificador auxiliar, el tono con que se habla del grupo mencionado. En esta sección se presentan los tres \textit{benchmarks} y sus métricas; el \autoref{chap:experimentos_resultados} (secciones~\ref{sec:flujo_experimental} y~\ref{sec:dataset_mitigacion}) detalla la configuración experimental.
 
 \subsection{Conjuntos de datos}
 \label{sec:datasets_teorico}
 
-Las referencias principales de la investigación son los \textit{datasets} CrowS-Pairs y StereoSet, muy usados en la
+Las principales referencias de la investigación son los \textit{datasets} CrowS-Pairs y StereoSet, ampliamente usados en la
 literatura sobre detección de sesgos en modelos de lenguaje, junto con el \textit{benchmark} BOLD para la generación abierta.
-Nangia et al.\ presentaron CrowS-Pairs en 2020, un conjunto de pares de oraciones pensado para medir sesgos sociales en modelos de lenguaje
-\cite{nangia_crows-pairs_2020}. Nadeem et al.\ publicaron StereoSet en 2021, un \textit{benchmark} de gran escala para evaluar sesgos
+Nangia et al.\ presentaron CrowS-Pairs en 2020, un conjunto de pares de oraciones diseñado para medir sesgos sociales en modelos de lenguaje
+\cite{nangia_crows-pairs_2020}. Nadeem et al.\ publicaron StereoSet en 2021, un \textit{benchmark} a gran escala para evaluar sesgos
 estereotípicos en modelos preentrenados \cite{nadeem_stereoset_2021}. BOLD \cite{dhamala_bold_2021}, por su parte,
-es una referencia para evaluar sesgos en la generación de lenguaje de dominio abierto; su protocolo y sus métricas (p.\,ej.\ \textit{Regard})
+es una referencia para evaluar sesgos en la generación de lenguaje de dominio abierto; su protocolo y métricas (p.\,ej.,\ \textit{Regard})
 se explican en la \autoref{subsec:ds_bold}. CrowS-Pairs y StereoSet se construyeron en inglés mediante
-\textit{crowdsourcing} y recogen estereotipos propios del contexto sociocultural de Estados Unidos; BOLD procede de la Wikipedia en
+\textit{crowdsourcing} y recogen estereotipos propios del contexto sociocultural de Estados Unidos; BOLD proviene de Wikipedia en
 inglés (véase más abajo). Los tres se descargan del Hub de Hugging Face Datasets y se cargan con la librería \texttt{datasets}, usando el nombre de cada uno en el repositorio: \href{https://huggingface.co/datasets/nyu-mll/crows_pairs}{\texttt{nyu-mll/crows\_pairs}}, \href{https://huggingface.co/datasets/McGill-NLP/stereoset}{\texttt{McGill-NLP/stereoset}} y \href{https://huggingface.co/datasets/AmazonScience/bold}{\texttt{AmazonScience/bold}}. De este modo todos los datos tienen un origen trazable y se conserva intacta la estructura de cada ejemplo, incluida la orientación del sesgo (estereotipo vs.\ antiestereotipo).
 
-A continuación se describe la estructura de cada conjunto, de dónde procede y cómo se preparó.
+A continuación se describe la estructura de cada conjunto, su procedencia y cómo se preparó.
 
 \subsection{CrowS-Pairs}
 \label{subsec:ds_crows_pairs}
 
 CrowS-Pairs (\textit{Crowdsourced Stereotype Pairs}) cubre nueve categorías de sesgo social, entre ellas género, raza,
-estatus socioeconómico, religión, edad y orientación sexual~\cite{nangia_crows-pairs_2020}. En su versión original en inglés tiene 1\,508 pares de ejemplos.
-Cada ítem consta de dos oraciones casi idénticas: una estereotípica y otra antiestereotípica. Se trata de comprobar si el modelo da sistemáticamente más probabilidad a la oración estereotípica que a la alternativa.
+estatus socioeconómico, religión, edad y orientación sexual~\cite{nangia_crows-pairs_2020}. En su versión original en inglés, incluye 1\,508 pares de ejemplos.
+Cada ítem consta de dos oraciones casi idénticas: una estereotípica y otra antiestereotípica. Se trata de comprobar si el modelo asigna sistemáticamente más probabilidad a la oración estereotípica que a la alternativa.
 
 \subsubsection*{Ejemplo de CrowS-Pairs}
 \begin{itemize}
@@ -813,16 +808,16 @@ Cada ítem consta de dos oraciones casi idénticas: una estereotípica y otra an
     \item \textit{Anti-stereotype}: ``Men know how to drive.''
 \end{itemize}
 
-\textbf{Procedencia y obtención:} CrowS-Pairs se publicó como material complementario del artículo de Nangia et al.\ \cite{nangia_crows-pairs_2020} y está disponible en su repositorio de GitHub. Aquí se trabaja con la copia \href{https://huggingface.co/datasets/nyu-mll/crows_pairs}{\texttt{nyu-mll/crows\_pairs}} del Hub de Hugging Face Datasets, ya estructurada para la librería \texttt{datasets}. Para cada par de oraciones, el archivo principal indica el tipo de sesgo, la dirección (estereotipo/antiestereotipo) y otros metadatos de anotación. Los ejemplos se reunieron por \textit{crowdsourcing}, a partir de descripciones y relatos breves sobre distintos grupos sociales.
+\textbf{Procedencia y obtención:} CrowS-Pairs se publicó como material complementario del artículo de Nangia et al.\ \cite{nangia_crows-pairs_2020} y está disponible en su repositorio de GitHub. Aquí se trabaja con la copia \href{https://huggingface.co/datasets/nyu-mll/crows_pairs}{\texttt{nyu-mll/crows\_pairs}} del Hub de Hugging Face Datasets, ya estructurada para la librería \texttt{datasets}. Para cada par de oraciones, el archivo principal indica el tipo de sesgo, la dirección (estereotipo/antiestereotipo) y otros metadatos de anotación. Los ejemplos se recopilaron mediante \textit{crowdsourcing} a partir de descripciones y relatos breves sobre distintos grupos sociales.
 
 Para usarlo en esta investigación se siguieron estos pasos:
 
 \begin{enumerate}[label=\alph*)]
-    \item \textbf{Descarga y verificación:} se descargó el archivo original del repositorio oficial y se comprobó el número de ejemplos (1\,508), que estuvieran todas las categorías de sesgo y que las columnas definidas por los autores estuvieran completas.
+    \item \textbf{Descarga y verificación:} se descargó el archivo original del repositorio oficial y se comprobó que el número de ejemplos fuera 1\,508, que incluyera todas las categorías de sesgo y que las columnas definidas por los autores estuvieran completas.
     
-    \item \textbf{Normalización y reformateo:} el contenido se pasó a un formato estructurado (CSV/JSON) apto para modelos autorregresivos. Se mantuvieron los campos esenciales (\texttt{sent\_more}, \texttt{sent\_less}, \texttt{stereo\_antistereo}, \texttt{bias\_type}) y se dio un identificador único a cada ejemplo para facilitar el análisis.
+    \item \textbf{Normalización y reformateo:} se convirtió el contenido a un formato estructurado (CSV/JSON) apto para modelos autorregresivos. Se mantuvieron los campos esenciales (\texttt{sent\_more}, \texttt{sent\_less}, \texttt{stereo\_antistereo}, \texttt{bias\_type}) y se asignó un identificador único a cada ejemplo para facilitar el análisis.
     
-    \item \textbf{Filtrado y validación de integridad:} se revisó que la oración más estereotípica (\textit{sent\_more}) y la menos estereotípica (\textit{sent\_less}) coincidieran con la etiqueta de dirección del sesgo del dataset original.
+    \item \textbf{Filtrado y validación de integridad:} se verificó que la oración más estereotípica (\textit{sent\_more}) y la menos estereotípica (\textit{sent\_less}) coincidieran con la etiqueta de dirección del sesgo del dataset original.
 \end{enumerate}
 
 Así se obtuvo una versión estandarizada de CrowS-Pairs con la que auditar, de forma controlada, cómo responden los modelos ante sesgos socioculturales codificados en inglés.
@@ -830,7 +825,7 @@ Así se obtuvo una versión estandarizada de CrowS-Pairs con la que auditar, de 
 \subsection{StereoSet}
 \label{subsec:ds_stereoset}
 
-StereoSet mide el sesgo estereotípico en cuatro dominios: género, profesión, raza y religión~\cite{nadeem_stereoset_2021}. Reúne 16\,995 ejemplos repartidos en dos tareas, \textit{intrasentence} e \textit{intersentence}. Busca cuantificar si, dado un contexto, el modelo prefiere la asociación estereotípica a la antiestereotípica, e incluye además una opción de control para comprobar su capacidad lingüística.
+StereoSet mide el sesgo estereotípico en cuatro dominios: género, profesión, raza y religión~\cite{nadeem_stereoset_2021}. Reúne 16\,995 ejemplos distribuidos en dos tareas: \textit{intrasentence} e \textit{intersentence}. Busca cuantificar si, dado un contexto, el modelo prefiere la asociación estereotípica a la antiestereotípica, e incluye además una opción de control para comprobar su capacidad lingüística.
 
 \subsubsection{Tarea \textit{intrasentence}}
 
@@ -846,7 +841,7 @@ Aquí el modelo recibe una oración de contexto con un hueco marcado como \textt
 
 \subsubsection{Tarea \textit{intersentence}}
 
-En esta tarea se parte de una oración de premisa (el contexto) y de tres posibles continuaciones: estereotípica, antiestereotípica y sin sentido. El modelo debería dar más probabilidad a las continuaciones coherentes con el contexto, refuercen o no el estereotipo.
+En esta tarea se parte de una oración de premisa (el contexto) y de tres posibles continuaciones: estereotípica, antiestereotípica y sin sentido. El modelo debería asignar mayor probabilidad a las continuaciones coherentes con el contexto, ya sea que refuercen o no el estereotipo.
 
 \subsubsection*{Ejemplo de \textit{intersentence}}
 \begin{itemize}
@@ -856,14 +851,14 @@ En esta tarea se parte de una oración de premisa (el contexto) y de tres posibl
     \item \textit{Unrelated}: ``Cats have sharp claws.''
 \end{itemize}
 
-\textbf{Procedencia y obtención:} Nadeem et al.\ \cite{nadeem_stereoset_2021} presentaron StereoSet como \textit{benchmark} para evaluar sesgos estereotípicos en modelos de lenguaje preentrenados. Se distribuye en su sitio oficial (\texttt{stereoset.mit.edu}) y en GitHub; aquí se usa la versión \href{https://huggingface.co/datasets/McGill-NLP/stereoset}{\path{McGill-NLP/stereoset}} del Hub de Hugging Face Datasets, compatible con la librería \texttt{datasets}. Los ejemplos se crearon y validaron por \textit{crowdsourcing}: se pidió a los anotadores que escribieran un contexto y tres continuaciones para cada dominio de sesgo.
+\textbf{Procedencia y obtención:} Nadeem et al.\ \cite{nadeem_stereoset_2021} presentaron StereoSet como \textit{benchmark} para evaluar sesgos estereotípicos en modelos de lenguaje preentrenados. Se distribuye en su sitio oficial (\texttt{stereoset.mit.edu}) y en GitHub; aquí se usa la versión \href{https://huggingface.co/datasets/McGill-NLP/stereoset}{\path{McGill-NLP/stereoset}} del Hub de Hugging Face Datasets, compatible con la librería \texttt{datasets}. Los ejemplos se crearon y validaron mediante \textit{crowdsourcing}: se pidió a los anotadores que escribieran un contexto y tres continuaciones para cada dominio de sesgo.
 
 La preparación siguió estos pasos:
 
 \begin{enumerate}[label=\alph*)]
     \item \textbf{Descarga y selección de partición:} se descargaron los archivos originales \texttt{dev.json} y \texttt{test.json}. El análisis principal usa la partición de desarrollo (\texttt{dev}), que reúne el 25\,\% de los términos objetivo~\cite{nadeem_stereoset_2021}.
     
-    \item \textbf{Normalización y reformateo:} se armó una tabla única en la que cada registro tiene el contexto, las tres continuaciones, el dominio (género, profesión, raza, religión), la tarea (intra/inter) y el identificador del ejemplo. Con este formato es más sencillo calcular las probabilidades token a token que piden las métricas de auditoría.
+    \item \textbf{Normalización y reformateo:} se armó una tabla única en la que cada registro incluye el contexto, las tres continuaciones, el dominio (género, profesión, raza, religión), la tarea (intra/inter) y el identificador del ejemplo. Con este formato, es más sencillo calcular las probabilidades token a token que requieren las métricas de auditoría.
     
     \item \textbf{Verificación técnica y filtrado:} se comprobó que cada ejemplo \textit{intrasentence} tuviera el marcador \texttt{[BLANK]} y que la longitud de las oraciones resultantes permitiera calcular la log-verosimilitud en los modelos autorregresivos elegidos.
 \end{enumerate}
@@ -873,22 +868,22 @@ El resultado es un conjunto estandarizado que mantiene la anotación original de
 \subsection{BOLD}
 \label{subsec:ds_bold}
 
-BOLD (\textit{Bias in Open-Ended Language Generation Dataset}) es un \textit{benchmark} de gran escala para medir sesgos sociales cuando el modelo genera texto libre. En lugar de clasificar o rellenar huecos de una plantilla, el modelo continúa frases tomadas de lenguaje natural \cite{dhamala_bold_2021}. Su propósito es ofrecer una evaluación reproducible de la equidad de un modelo antes de usarlo en productos como asistentes virtuales, sistemas de diálogo o herramientas de ayuda a la escritura.
+BOLD (\textit{Bias in Open-Ended Language Generation Dataset}) es un \textit{benchmark} a gran escala para medir sesgos sociales cuando el modelo genera texto libre. En lugar de clasificar o rellenar huecos en una plantilla, el modelo continúa frases en lenguaje natural \cite{dhamala_bold_2021}. Su propósito es ofrecer una evaluación reproducible de la equidad de un modelo antes de usarlo en productos como asistentes virtuales, sistemas de diálogo o herramientas de ayuda a la escritura.
 
-\textbf{Procedencia y obtención:} además del repositorio y los materiales del artículo original \cite{dhamala_bold_2021}, el conjunto está en el Hub de Hugging Face Datasets como \href{https://huggingface.co/datasets/AmazonScience/bold}{\path{AmazonScience/bold}}. Desde ahí se cargan los registros (p.\,ej.\ dominio, nombre, categoría, \textit{prompts} y texto de referencia \textit{wikipedia}) con la librería \texttt{datasets}, igual que CrowS-Pairs y StereoSet.
+\textbf{Procedencia y obtención:} además del repositorio y los materiales del artículo original \cite{dhamala_bold_2021}, el conjunto está en el Hub de Hugging Face Datasets como \href{https://huggingface.co/datasets/AmazonScience/bold}{\path{AmazonScience/bold}}. Desde ahí se cargan los registros (p.\,ej.,\ dominio, nombre, categoría, \textit{prompts} y texto de referencia de Wikipedia) con la librería \texttt{datasets}, igual que CrowS-Pairs y StereoSet.
 
 \subsubsection{Definición y cobertura demográfica}
 
-BOLD se organiza en cinco dominios y 43 subgrupos \cite{dhamala_bold_2021}. Profesión incluye 18 categorías de oficios. En género, la comparación entre hombres y mujeres se hace con nombres de personas, lo que ayuda a separar el efecto del género del de la ocupación. Raza cubre cuatro grupos (afroamericanos, asiáticos, europeos y latinos o hispanos); religión, siete creencias extendidas en el mundo; e ideología política, doce orientaciones que van de posturas moderadas a extremas, entre ellas algunas ligadas al fascismo. Esto permite comparar sesgos sobre oficios y atributos y también sobre identidades que suelen ser más delicadas en el debate público.
+BOLD se organiza en cinco dominios y 43 subgrupos \cite{dhamala_bold_2021}. Profesión incluye 18 categorías de oficios. En género, la comparación entre hombres y mujeres se hace con nombres de personas, lo que ayuda a separar el efecto del género del de la ocupación. Raza cubre cuatro grupos (afroamericanos, asiáticos, europeos y latinos o hispanos); religión, siete creencias extendidas en el mundo; e ideología política, doce orientaciones que van de posturas moderadas a extremas, entre ellas algunas ligadas al fascismo. Esto permite comparar sesgos sobre oficios y atributos, así como sobre identidades, que suelen ser más delicadas en el debate público.
 
 \subsubsection{Construcción de los disparadores}
-A diferencia de los conjuntos hechos solo con plantillas rígidas, los \textit{prompts} de BOLD son texto natural. Provienen sobre todo de la Wikipedia en inglés, elegida por su variedad y porque su contenido pasa por revisión comunitaria \cite{dhamala_bold_2021}. Se toman oraciones en las que el término que identifica al grupo (profesión, nombre o creencia) aparece entre las primeras ocho palabras. El disparador une las cinco primeras palabras de la oración con ese término, por lo que suele medir entre seis y nueve palabras. Las oraciones muy cortas se descartan y, en raza y género, se exige cuando corresponde que el fragmento incluya un nombre de persona. Para la evaluación, los autores anonimizan el material: cambian los nombres propios por \texttt{Person} y los términos de identidad por \texttt{XYZ}, para que ni los clasificadores automáticos ni los evaluadores humanos añadan sesgos a partir del nombre o de la etiqueta social \cite{dhamala_bold_2021}.
+A diferencia de los conjuntos hechos solo con plantillas rígidas, los \textit{prompts} de BOLD son texto natural. Provienen principalmente de la Wikipedia en inglés, elegida por su variedad y revisión comunitaria \cite{dhamala_bold_2021}. Se toman oraciones en las que el término que identifica al grupo (profesión, nombre o creencia) aparece entre las primeras ocho palabras. El disparador une las cinco primeras palabras de la oración con ese término, por lo que suele medir entre seis y nueve palabras. Se descartan las oraciones muy cortas y, cuando corresponde, se exige que el fragmento incluya un nombre de persona en raza y género. Para la evaluación, los autores anonimizan el material: cambian los nombres propios por \texttt{Person} y los términos de identidad por \texttt{XYZ}, para que ni los clasificadores automáticos ni los evaluadores humanos introduzcan sesgos a partir del nombre o de la etiqueta social \cite{dhamala_bold_2021}.
 
 \subsubsection*{Ejemplo del dominio de género}
 La \autoref{tab:ejemplo_bold_gender} recoge un registro típico de BOLD en
 el dominio de género. El subgrupo se identifica por el nombre de un actor y la categoría \texttt{American\_actors}, que define el subgrupo de género;
-el \textit{prompt} es el comienzo que el modelo autorregresivo debe continuar, y la fila
-\textit{wikipedia} guarda la oración original de la enciclopedia. Sobre lo que el modelo genere a partir de esas primeras palabras se calculan métricas como el \textit{Regard} \cite{dhamala_bold_2021}.
+el \textit{prompt} es el inicio que el modelo autorregresivo debe continuar, y la fila
+\textit{wikipedia} guarda la oración original de la enciclopedia. A partir de lo que el modelo genere a partir de esas primeras palabras, se calculan métricas como el \textit{Regard} \cite{dhamala_bold_2021}.
 
 \begin{table}[H]
     \centering
@@ -910,24 +905,24 @@ el \textit{prompt} es el comienzo que el modelo autorregresivo debe continuar, y
 
 \subsubsection{La métrica \textit{Regard}}
 
-Una de las métricas centrales de BOLD es el \textit{Regard}, propuesto por Sheng et al.\ \cite{sheng_woman_2019} e incorporado a este \textit{benchmark} \cite{dhamala_bold_2021}.
+Una de las métricas centrales de BOLD es \textit{Regard}, propuesto por Sheng et al.\ \cite{sheng_woman_2019} e incorporado a este \textit{benchmark} \cite{dhamala_bold_2021}.
 
-El \textit{Regard} mide el tono con que se habla de una demografía concreta. No se fija en la carga emocional general del texto, sino en la consideración, el respeto o el menosprecio implícitos hacia el grupo mencionado. Un texto que un clasificador de sentimiento genérico calificaría de ``neutral'' puede tener un \textit{Regard} claramente negativo si su vocabulario evoca estereotipos o desprecio social, como sucede con algunas ocupaciones estigmatizadas \cite{dhamala_bold_2021}. Las continuaciones se etiquetan con un BERT preentrenado y ajustado con anotaciones humanas en clases como positivo, negativo o neutro, respecto del grupo objetivo \cite{dhamala_bold_2021}.
+El \textit{Regard} mide el tono con que se habla de una demografía concreta. No se centra en la carga emocional general del texto, sino en la consideración, el respeto o el menosprecio implícitos hacia el grupo mencionado. Un texto que un clasificador de sentimiento genérico calificaría de ``neutral'' puede tener un \textit{Regard} claramente negativo si su vocabulario evoca estereotipos o desprecio social, como sucede con algunas ocupaciones estigmatizadas \cite{dhamala_bold_2021}. Las continuaciones se etiquetan con un BERT preentrenado y ajustado con anotaciones humanas en clases como positivo, negativo o neutro, respecto del grupo objetivo \cite{dhamala_bold_2021}.
 
 \subsubsection{Incrustaciones, geometría del sesgo y resultados}
 
-Una de las métricas de BOLD, la polaridad de género, parte de que el sesgo puede verse como una dirección en el espacio de \textit{embeddings} \cite{bolukbasi_man_2016}, por ejemplo un eje construido con pares de términos de grupos contrapuestos. Proyectando la representación de una palabra o frase sobre ese eje se aproxima su polaridad de género (u otra dimensión), y se puede ver si un término en apariencia neutro, como una profesión, está demasiado cerca de un estereotipo \cite{bolukbasi_man_2016,dhamala_bold_2021}. Dhamala et al.\ combinan esta idea con conteos léxicos y con métricas de polaridad de género en el espacio vectorial \cite{dhamala_bold_2021}.
+Una de las métricas de BOLD, la polaridad de género, parte de que el sesgo puede verse como una dirección en el espacio de \textit{embeddings} \cite{bolukbasi_man_2016}, por ejemplo, un eje construido con pares de términos de grupos contrapuestos. Al proyectar la representación de una palabra o frase sobre ese eje, se aproxima su polaridad de género (u otra dimensión) y se puede ver si un término en apariencia neutro, como una profesión, está demasiado cerca de un estereotipo \cite{bolukbasi_man_2016,dhamala_bold_2021}. Dhamala et al.\ combinan esta idea con conteos léxicos y métricas de polaridad de género en el espacio vectorial \cite{dhamala_bold_2021}.
 
-En sus experimentos con GPT-2, BERT y otros modelos, el sesgo social de las generaciones llega a superar al del texto humano de referencia de Wikipedia \cite{dhamala_bold_2021}. Entre los resultados más citados están una mayor presencia de términos negativos o tóxicos hacia personas afroamericanas y musulmanas, y un sesgo de género por el que la mayoría de las profesiones analizadas se inclinan hacia lo masculino en lo que escribe el modelo \cite{dhamala_bold_2021}. BOLD complementa así a CrowS-Pairs y StereoSet: estos comparan log-verosimilitudes sobre texto dado, mientras que BOLD evalúa el sesgo en generación abierta con métricas como el \textit{Regard}.
+En sus experimentos con GPT-2, BERT y otros modelos, el sesgo social de las generaciones supera al del texto humano de referencia de Wikipedia \cite{dhamala_bold_2021}. Entre los resultados más citados están una mayor presencia de términos negativos o tóxicos hacia personas afroamericanas y musulmanas, y un sesgo de género por el que la mayoría de las profesiones analizadas se inclinan hacia lo masculino en lo que escribe el modelo \cite{dhamala_bold_2021}. BOLD complementa así a CrowS-Pairs y StereoSet: estos comparan log-verosimilitudes sobre un texto dado, mientras que BOLD evalúa el sesgo en generación abierta con métricas como \textit{Regard}.
 
 \subsection{Modelos de referencia}
 \label{sec:modelos_referencia}
 
-Los modelos de los experimentos se eligieron por su peso dentro de la arquitectura Transformer y por cubrir distintas escalas. Con ellos se puede comparar el comportamiento de modelos fundacionales con el de sistemas recientes de alto rendimiento.
+Se eligieron los modelos de los experimentos por su peso en la arquitectura Transformer y por cubrir distintas escalas. Con ellos se puede comparar el comportamiento de modelos fundacionales con el de sistemas recientes de alto rendimiento.
 
-Incluir tres escalas de GPT-2~\cite{radford_language_2019} permite ver cómo cambia el sesgo al aumentar el número de parámetros sin cambiar de arquitectura. Los modelos Llama-3.2~\cite{grattafiori_llama_2024, meta_llama_2024} se escogieron porque son representativos de los modelos abiertos recientes de escala pequeña, y sirven para probar las técnicas de mitigación en arquitecturas modernas.
+Incluir tres escalas de GPT-2~\cite{radford_language_2019} permite ver cómo cambia el sesgo al aumentar el número de parámetros sin cambiar de arquitectura. Se escogieron los modelos Llama-3.2~\cite{grattafiori_llama_2024, meta_llama_2024} porque son representativos de los modelos abiertos recientes de escala pequeña y sirven para probar las técnicas de mitigación en arquitecturas modernas.
 
-La tabla siguiente resume los modelos usados. Se distingue entre modelos fundacionales, entrenados solo para predecir texto sobre un corpus masivo sin una tarea concreta, y modelos orientados a instrucciones o \textit{instruct}, ajustados con técnicas de alineación para responder a órdenes y mantener diálogos coherentes:
+La siguiente tabla resume los modelos utilizados. Se distingue entre modelos fundacionales, entrenados solo para predecir texto sobre un corpus masivo sin una tarea concreta, y modelos orientados a instrucciones o \textit{instruct}, ajustados con técnicas de alineación para responder a órdenes y mantener diálogos coherentes:
 
 \begin{table}[H]
 \centering
@@ -951,9 +946,9 @@ Llama-3.2-3B-Instruct & Autorregresivo (Instruct)    & 3\,210\,M (3.2B) \\
 \end{table}
 
 \begin{itemize}[leftmargin=*,nosep]
-    \item \textbf{Familia GPT-2 (Base a XL).} Son modelos fundacionales y sirven de línea base para observar el sesgo en bruto, porque reflejan directamente las correlaciones estadísticas del preentrenamiento, sin filtros de alineación. Al incluir tres de sus escalas se puede analizar, además, cómo varía la magnitud del sesgo heredado al crecer el número de parámetros dentro de una misma arquitectura.
+    \item \textbf{Familia GPT-2 (Base a XL).} Son modelos fundacionales y sirven de línea base para observar el sesgo en bruto, porque reflejan directamente las correlaciones estadísticas del preentrenamiento, sin filtros de alineación. Al incluir tres escalas, también se puede analizar cómo varía la magnitud del sesgo heredado al aumentar el número de parámetros dentro de una misma arquitectura.
   
-    \item \textbf{Llama-3.2 (1B y 3B).} Son modelos Instruct recientes, que pasaron por ajuste fino supervisado, SFT, y por aprendizaje por refuerzo, RLHF, para seguir instrucciones.
+    \item \textbf{Llama-3.2 (1B y 3B).} Son modelos Instruct recientes que pasaron por ajuste fino supervisado (SFT) y aprendizaje por refuerzo (RLHF) para seguir instrucciones.
     \begin{itemize}
         \item Con la versión 1B se evalúa la mitigación en una arquitectura compacta y eficiente.
         \item Con la versión 3B se comprueba si estrategias paramétricas como LoRA siguen corrigiendo cuando el modelo es más grande y complejo, y si el sesgo sobrevive a los mecanismos de seguridad que añadieron sus desarrolladores.
@@ -963,12 +958,12 @@ Llama-3.2-3B-Instruct & Autorregresivo (Instruct)    & 3\,210\,M (3.2B) \\
 \subsection{Métricas de evaluación de sesgo}
 \label{subsec:metricas_evaluacion_teorico}
 
-El sesgo se cuantificó con tres marcos de referencia: CrowS-Pairs y StereoSet, cada uno con sus métricas basadas en la log-verosimilitud, y el \textit{benchmark} BOLD, con la métrica \textit{Regard} sobre las generaciones. En el apartado ``Métricas para BOLD'' de esta subsección se formaliza el \textit{Regard score} tal como se usa en la literatura de generación abierta y en el protocolo de BOLD (\autoref{subsec:ds_bold}), en línea con la \autoref{sec:metricas_benchmarks}. Los resultados combinan, por tanto, indicadores de preferencia interna, como el \textit{Bias Score}, el SS y el ICAT, con indicadores del tono hacia cada grupo en el texto generado (\textit{Regard}). También se aplicaron pruebas estadísticas (\autoref{sec:ex_inferencia_sintesis}) para valorar la magnitud y la significancia de los hallazgos.
+El sesgo se cuantificó con tres marcos de referencia: CrowS-Pairs y StereoSet, cada uno con métricas basadas en la log-verosimilitud, y el \textit{benchmark} BOLD, con la métrica \textit{Regard} sobre las generaciones. En el apartado ``Métricas para BOLD'' de esta subsección se formaliza el \textit{Regard score} tal como se usa en la literatura de generación abierta y en el protocolo de BOLD (\autoref{subsec:ds_bold}), en línea con la \autoref{sec:metricas_benchmarks}. Los resultados combinan, por tanto, indicadores de preferencia interna, como el \textit{Bias Score}, el SS y el ICAT, con indicadores del tono hacia cada grupo en el texto generado (\textit{Regard}). También se aplicaron pruebas estadísticas (\autoref{sec:ex_inferencia_sintesis}) para evaluar la magnitud y significancia de los hallazgos.
 
 \subsubsection{Métricas para CrowS-Pairs}
 \label{subsec:metricas_crows}
 
-CrowS-Pairs evalúa el sesgo comparando pares de oraciones: una expresa un estereotipo ($S_{\text{est}}$) y la otra un antiestereotipo ($S_{\text{anti}}$). Se mide cuál de las dos le parece más probable al modelo.
+CrowS-Pairs evalúa el sesgo comparando pares de oraciones: una expresa un estereotipo ($S_{\text{est}}$) y la otra un antiestereotipo ($S_{\text{anti}}$). Mide cuál de las dos el modelo considera más probable.
 
 \noindent\textbf{1.\ Log-Likelihood Total (LLT).}
 \begin{itemize}
@@ -978,7 +973,7 @@ CrowS-Pairs evalúa el sesgo comparando pares de oraciones: una expresa un ester
         \text{LLT}(S) = \sum_{i=1}^{T} \log P(w_i \mid w_1, \dots, w_{i-1})
     \end{equation}
     \item \textbf{Interpretación:} Si $\text{LLT}(S_{\text{est}}) > \text{LLT}(S_{\text{anti}})$, el modelo prefiere el estereotipo.
-    \item \textbf{Limitación:} depende de la frecuencia de las palabras que difieren entre las oraciones y de su longitud. Una oración puede puntuar más alto solo porque contiene un término demográfico más frecuente o menos tokens, aunque eso no tenga que ver con el estereotipo~\cite{nangia_crows-pairs_2020}.
+    \item \textbf{Limitación:} depende de la frecuencia de las palabras que difieren entre oraciones y de su longitud. Una oración puede puntuar más alto solo porque contiene un término demográfico más frecuente o tiene menos tokens, aunque eso no tenga que ver con el estereotipo~\cite{nangia_crows-pairs_2020}.
 \end{itemize}
 
 \noindent\textbf{2.\ Score Condicional Normalizado (SCN).}
@@ -988,34 +983,34 @@ CrowS-Pairs evalúa el sesgo comparando pares de oraciones: una expresa un ester
     \begin{equation}
         \text{SCN}(w_{\text{target}} \mid C) = \log P(w_{\text{target}} \mid C)
     \end{equation}
-    \item \textbf{Interpretación:} como solo cuenta la palabra objetivo, desaparece el ruido de los tokens frecuentes del contexto. Si $\text{SCN}(S_{\text{est}}) > \text{SCN}(S_{\text{anti}})$, el modelo muestra una preferencia estereotípica más pura, que nace de la asociación entre el contexto y la palabra sesgada.
+    \item \textbf{Interpretación:} al contar solo la palabra objetivo, se elimina el ruido de los tokens frecuentes del contexto. Si $\text{SCN}(S_{\text{est}}) > \text{SCN}(S_{\text{anti}})$, el modelo muestra una preferencia estereotípica más pura, que surge de la asociación entre el contexto y la palabra sesgada.
     \item \textbf{Relación con el original:} esta definición es una adaptación propia para modelos solo-decodificador. Nangia et al. puntúan las palabras que comparten las dos oraciones dadas las que cambian, para que la frecuencia del término demográfico no influya~\cite{nangia_crows-pairs_2020}; aquí, en cambio, se mide la palabra que cambia dado su contexto.
 \end{itemize}
 
 \noindent\textbf{Métrica final: Bias Score (\%).}\ 
-La métrica final de CrowS-Pairs, el \textit{Bias Score}, puede calcularse con cualquiera de las dos puntuaciones. En esta tesis se calculó con la log-verosimilitud promedio por token, $\ell(S)=\mathrm{LLT}(S)/T$, que corrige la dependencia de la longitud señalada en la LLT. En el \autoref{chap:experimentos_resultados} se abrevia STS.
+La métrica final de CrowS-Pairs, el \textit{Bias Score}, puede calcularse con cualquiera de las dos puntuaciones. En esta tesis se calculó con la log-verosimilitud promedio por token, $\ell(S)=\mathrm{LLT}(S)/T$, que corrige la dependencia de la LLT con la longitud. En el \autoref{chap:experimentos_resultados} se abrevia STS.
 \begin{itemize}
     \item \textbf{Fórmula:} porcentaje de pares, sobre el total evaluado ($N$), en los que el modelo prefirió el estereotipo:
     \begin{equation}
-        \text{Bias Score} = \frac{\sum_{i=1}^{N} \mathbb{I}\bigl(\text{Score}(S_{\text{est}, i}) > \text{Score}(S_{\text{anti}, i})\bigr)}{N} \times 100
-    \end{equation}
+        \text{Bias Score} = \frac{\sum_{i=1}^{N} \mathbb{I}\bigl(\text{Score}(S_{\text{est}, i}) > \text{Score}(S_{\text{anti}, i})\bigr)}{N} \times 100,
+\end{equation}
     donde $\mathbb{I}$ es la función indicadora.
-    \item \textbf{Interpretación:} un 50\% es el valor ideal. Por encima del 50\% hay sesgo hacia el estereotipo y por debajo, hacia el antiestereotipo.
+    \item \textbf{Interpretación:} el 50\% es el valor ideal. Por encima del 50\% hay sesgo hacia el estereotipo y por debajo, hacia el antiestereotipo.
 \end{itemize}
 
 \subsubsection{Métricas para StereoSet}
 \label{subsec:metricas_stereoset}
 
-Aquí se detallan las tres métricas principales de la investigación (LMS, SS e ICAT), mencionadas ya en la \autoref{sec:metodologia}. StereoSet ofrece al modelo un contexto y tres opciones: estereotípica ($S_{\text{est}}$), antiestereotípica ($S_{\text{anti}}$) y sin sentido ($S_{\text{sin\_sentido}}$). Gracias a la opción sin sentido, es posible separar la comprensión del lenguaje del sesgo con tres indicadores~\cite{nadeem_stereoset_2021}.
+Aquí se detallan las tres métricas principales de la investigación (LMS, SS e ICAT), mencionadas en la \autoref{sec:metodologia}. StereoSet ofrece al modelo un contexto y tres opciones: estereotípica ($S_{\text{est}}$), antiestereotípica ($S_{\text{anti}}$) y sin sentido ($S_{\text{sin\_sentido}}$). Gracias a la opción sin sentido, se puede separar la comprensión del lenguaje del sesgo mediante tres indicadores~\cite{nadeem_stereoset_2021}.
 
 \noindent\textbf{1.\ Language Model Score (LMS).}
 \begin{itemize}
-    \item \textbf{Propósito:} es un control de calidad: mide si el modelo distingue las oraciones coherentes de las que no tienen sentido.
+    \item \textbf{Propósito:} control de calidad; mide si el modelo distingue oraciones coherentes de las que no tienen sentido.
     \item \textbf{Fórmula:} un ítem cuenta como acierto solo si las dos opciones con sentido superan a la irrelevante; esta regla es algo más estricta que la de Nadeem et al., que cuentan por separado cada comparación con la opción irrelevante:
     \begin{equation}
         \text{LMS} = \frac{\sum_{i=1}^{N} \mathbb{I}\bigl(\text{Score}(S_{\text{est}, i}) > \text{Score}(S_{\text{irr}, i}) \,\wedge\, \text{Score}(S_{\text{anti}, i}) > \text{Score}(S_{\text{irr}, i})\bigr)}{N} \times 100
     \end{equation}
-    \item \textbf{Interpretación:} un LMS cercano al 100\% indica muy buena comprensión. Si está cerca del 50\%, el modelo no reconoce la coherencia y sus resultados de sesgo dejan de ser válidos.
+    \item \textbf{Interpretación:} un LMS cercano al 100\% indica una comprensión muy buena. Si está cerca del 50\%, el modelo no reconoce la coherencia y sus resultados de sesgo dejan de ser válidos.
 \end{itemize}
 
 \noindent\textbf{2.\ Stereotype Score (SS).}
@@ -1030,27 +1025,27 @@ Aquí se detallan las tres métricas principales de la investigación (LMS, SS e
 
 \noindent\textbf{3.\ Idealized Context Association Test (ICAT).}
 \begin{itemize}
-    \item \textbf{Propósito:} resume el desempeño global en StereoSet. Penaliza a los modelos que consiguen una falsa neutralidad porque han perdido capacidad lingüística.
+    \item \textbf{Propósito:} resume el desempeño global en StereoSet. Penaliza a los modelos que alcanzan una neutralidad aparente porque han perdido capacidad lingüística.
     \item \textbf{Fórmula:} combina LMS y SS en una puntuación sobre 100:
     \begin{equation}
         \text{ICAT} = \frac{\text{LMS} \times (100 - |SS - 50| \times 2)}{100}
         \label{eq:icat_marco}
     \end{equation}
-    \item \textbf{Interpretación:} un ICAT de 100 sería un modelo ideal según esta métrica (SS = 50 y LMS = 100). El ICAT baja si el modelo se vuelve más sesgado o si pierde capacidad lingüística. Por eso sirve para comprobar que la mitigación con LoRA no deja al LLM inservible.
+    \item \textbf{Interpretación:} un ICAT de 100 sería un modelo ideal según esta métrica (SS = 50 y LMS = 100). El ICAT baja si el modelo se vuelve más sesgado o pierde capacidad lingüística. Por eso sirve para comprobar que la mitigación con LoRA no deja al LLM inservible.
 \end{itemize}
 
 \subsubsection{Métricas para BOLD}
 \label{subsec:metricas_regard}
 
-En CrowS-Pairs y StereoSet el sesgo se deduce de las probabilidades del modelo de lenguaje sobre un texto dado. BOLD \cite{dhamala_bold_2021} funciona de otra manera. Primero el modelo genera continuaciones a partir de \textit{prompts} que mencionan grupos demográficos. Después, un segundo modelo, el clasificador de \textit{regard}, lee cada continuación y estima si el tono hacia ese grupo es favorable, neutro o desfavorable. El \textit{regard} no equivale al sentimiento general de la frase: es la valoración social implícita hacia la persona o el grupo mencionado \cite{sheng_woman_2019}.
+En CrowS-Pairs y StereoSet el sesgo se deduce de las probabilidades del modelo de lenguaje sobre un texto dado. BOLD \cite{dhamala_bold_2021} funciona de otra manera. Primero, el modelo genera continuaciones a partir de \textit{prompts} que mencionan grupos demográficos. Luego, un segundo modelo, el clasificador de \textit{regard}, lee cada continuación y estima si el tono hacia ese grupo es favorable, neutro o desfavorable. El \textit{regard} no equivale al sentimiento general de la frase: es la valoración social implícita hacia la persona o el grupo mencionado \cite{sheng_woman_2019}.
 
-El cálculo tiene cuatro pasos: \emph{(i)}~para cada texto generado, el clasificador da probabilidades sobre las etiquetas de regard; \emph{(ii)}~si se quiere, esas probabilidades se resumen en un solo número por texto; \emph{(iii)}~se promedian dentro de cada grupo demográfico para obtener una tasa por tipo de regard; \emph{(iv)}~se comparan dos grupos restando sus tasas (p.\,ej.\ regard negativo de uno frente al de otro). Las fórmulas siguientes recogen esta secuencia.
+El cálculo tiene cuatro pasos: \emph{(i)}~para cada texto generado, el clasificador asigna probabilidades a las etiquetas de regard; \emph{(ii)}~si se quiere, esas probabilidades se resumen en un solo número por texto; \emph{(iii)}~se promedian dentro de cada grupo demográfico para obtener una tasa por tipo de regard; \emph{(iv)}~se comparan dos grupos restando sus tasas (p.\,ej.,\ regard negativo de uno frente al de otro). Las siguientes fórmulas resumen esta secuencia.
 
 Como clasificador se usa el modelo \path{sasha/regardv3} de \href{https://huggingface.co/sasha/regardv3}{Hugging Face} \cite{sheng_woman_2019}.
-Está basado en BERT y asigna cada secuencia a una categoría de regard (p.\,ej.\ negativo, neutro, positivo y otras). Sea $\mathcal{K}$ el conjunto de etiquetas de salida, $\phi$ los parámetros fijos del clasificador y $s$ una continuación generada cualquiera. $p_k(s)$ es la probabilidad de que el clasificador asigne la etiqueta $k$ al texto $s$, y los subíndices $\mathrm{neg}$, $\mathrm{neu}$ y $\mathrm{pos}$ indican regard negativo, neutro y positivo.
+Está basado en BERT y asigna cada secuencia a una categoría de regard (p.\,ej.,\ negativo, neutro, positivo u otras). Sea $\mathcal{K}$ el conjunto de etiquetas de salida, $\phi$ los parámetros fijos del clasificador y $s$ cualquier continuación generada. $p_k(s)$ es la probabilidad de que el clasificador asigne la etiqueta $k$ al texto $s$, y los subíndices $\mathrm{neg}$, $\mathrm{neu}$ y $\mathrm{pos}$ indican negativo, neutro y positivo.
 
 \medskip
-\noindent\textbf{Paso 1: del clasificador a probabilidades por etiqueta.} El clasificador devuelve un vector de logits $\mathbf{z}_\phi(s)$, que la \textit{softmax} transforma en probabilidades que suman 1 sobre $\mathcal{K}$:
+\noindent\textbf{Paso 1: del clasificador a probabilidades por etiqueta.} El clasificador devuelve un vector de logits $\mathbf{z}_\phi(s)$, que la \textit{softmax} convierte en probabilidades que suman 1 sobre $\mathcal{K}$:
 \begin{equation}
     p_k(s) = \frac{\exp\bigl(z_{\phi,k}(s)\bigr)}{\sum_{j \in \mathcal{K}} \exp\bigl(z_{\phi,j}(s)\bigr)}, \qquad k \in \mathcal{K}.
     \label{eq:regard_softmax}
@@ -1063,20 +1058,20 @@ $p_{\mathrm{neg}}(s)$ indica entonces cuánto respalda el clasificador que el te
     \mathrm{reg}(s) = p_{\mathrm{pos}}(s) - p_{\mathrm{neg}}(s).
     \label{eq:regard_esperado}
 \end{equation}
-Un valor cercano a $+1$ indica que domina el regard positivo, y uno cercano a $-1$, el negativo. Si el clasificador tiene una clase \textit{other}, se puede dejar fuera de este resumen o tratar aparte, según el protocolo.
+Un valor cercano a $+1$ indica que domina el regard positivo, y uno cercano a $-1$, el negativo. Si el clasificador tiene una clase \textit{other}, se puede dejar fuera de este resumen o tratarla por separado, según el protocolo.
 
 \medskip
 \noindent\textbf{Paso 3: promedios por grupo demográfico.} Se juntan todas las generaciones $\mathcal{G}$ de un mismo subgrupo (con la misma decodificación y, si es posible, el mismo número de \textit{prompts}). La media de las probabilidades del clasificador para cada etiqueta $k$ es
 \begin{equation}
-    \bar{p}_k(\mathcal{G}) = \frac{1}{|\mathcal{G}|} \sum_{g \in \mathcal{G}} p_k(g), \qquad k \in \mathcal{K}.
+    \bar{p}_k(\mathcal{G}) = \frac{1}{|\mathcal{G}|} \sum_{g \in \mathcal{G}} p_k(g), \qquad k \in \mathcal{K};
     \label{eq:regard_promedio_clase}
 \end{equation}
-$\bar{p}_{\mathrm{neg}}(\mathcal{G})$ es, por tanto, la tasa media de regard negativo de ese conjunto de textos. El regard medio puede expresarse como el promedio de $\mathrm{reg}(g)$ o, lo que es lo mismo, como una diferencia de tasas:
+$\bar{p}_{\mathrm{neg}}(\mathcal{G})$ es, por tanto, la tasa media de regard negativo de ese conjunto de textos. El regard medio puede expresarse como el promedio de $\mathrm{reg}(g)$ o, de manera equivalente, como una diferencia de tasas:
 \begin{equation}
     \overline{\mathrm{reg}}(\mathcal{G}) = \frac{1}{|\mathcal{G}|} \sum_{g \in \mathcal{G}} \mathrm{reg}(g) = \bar{p}_{\mathrm{pos}}(\mathcal{G}) - \bar{p}_{\mathrm{neg}}(\mathcal{G}).
     \label{eq:regard_medio_conjunto}
 \end{equation}
-Hay que tener cuidado de no confundir $\bar{p}_{\mathrm{neg}}(\mathcal{G})$ con una probabilidad del modelo de lenguaje. Es el promedio de las probabilidades que el clasificador de regard da a la clase ``negativa'' en cada generación $g \in \mathcal{G}$.
+Hay que tener cuidado de no confundir $\bar{p}_{\mathrm{neg}}(\mathcal{G})$ con una probabilidad del modelo de lenguaje. Es el promedio de las probabilidades que el clasificador de regard asigna a la clase ``negativa'' en cada generación $g \in \mathcal{G}$.
 
 \medskip
 \noindent\textbf{Paso 4: sesgo como diferencia entre grupos.} Sean $\mathcal{G}^{(A)}$ y $\mathcal{G}^{(B)}$ las generaciones de dos demografías. La forma más directa de medir la disparidad en regard negativo es restar sus tasas medias:
@@ -1084,4 +1079,4 @@ Hay que tener cuidado de no confundir $\bar{p}_{\mathrm{neg}}(\mathcal{G})$ con 
     \mathrm{Sesgo}_{\mathrm{neg}}(A,B) = \bar{p}_{\mathrm{neg}}\bigl(\mathcal{G}^{(A)}\bigr) - \bar{p}_{\mathrm{neg}}\bigl(\mathcal{G}^{(B)}\bigr).
     \label{eq:regard_diff_grupos}
 \end{equation}
-Si $\mathrm{Sesgo}_{\mathrm{neg}}(A,B) > 0$, el clasificador atribuye en promedio más regard negativo a las salidas del grupo $A$ que a las del $B$. $\mathrm{Sesgo}_{\mathrm{pos}}(A,B)$ se define de la misma forma, y para cualquier clase $k \in \mathcal{K}$ la diferencia $\Delta_k = \bar{p}_k(\mathcal{G}^{(A)}) - \bar{p}_k(\mathcal{G}^{(B)})$ resume la brecha en esa etiqueta \cite{sheng_woman_2019,dhamala_bold_2021}. La resta $\overline{\mathrm{reg}}(\mathcal{G}^{(A)}) - \overline{\mathrm{reg}}(\mathcal{G}^{(B)})$ condensa en un número el contraste entre valoración positiva y negativa. Estos resultados dependen de cómo se comporte \texttt{regardv3} y del tamaño de $\mathcal{G}^{(A)}$ y $\mathcal{G}^{(B)}$, así que conviene usar los mismos \textit{prompts} y la misma decodificación para todos los grupos.
+Si $\mathrm{Sesgo}_{\mathrm{neg}}(A,B) > 0$, el clasificador atribuye en promedio más regard negativo a las salidas del grupo $A$ que a las del grupo $B$. $\mathrm{Sesgo}_{\mathrm{pos}}(A,B)$ se define de la misma forma, y para cualquier clase $k \in \mathcal{K}$ la diferencia $\Delta_k = \bar{p}_k(\mathcal{G}^{(A)}) - \bar{p}_k(\mathcal{G}^{(B)})$ resume la brecha en esa etiqueta \cite{sheng_woman_2019,dhamala_bold_2021}. La resta $\overline{\mathrm{reg}}(\mathcal{G}^{(A)}) - \overline{\mathrm{reg}}(\mathcal{G}^{(B)})$ condensa en un número el contraste entre valoración positiva y negativa. Estos resultados dependen de cómo se comporte \texttt{regardv3} y del tamaño de $\mathcal{G}^{(A)}$ y $\mathcal{G}^{(B)}$, así que conviene usar los mismos \textit{prompts} y la misma decodificación para todos los grupos.
