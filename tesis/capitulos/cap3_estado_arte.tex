@@ -273,7 +273,7 @@ empleada, la log-verosimilitud, mide precisamente esa distribución interna. Si 
 
 Una vez descartadas las familias tradicionales, se probaron alternativas más avanzadas que intervienen en la lógica interna del modelo sin reentrenar todos sus pesos. Una de las más prometedoras es el \textit{Steering Vector} (vector de dirección) \cite{siddique_shifting_2025}. Durante la generación, se interceptan las activaciones de las capas intermedias y se les suman o restan vectores aprendidos que desplazan las representaciones hacia un comportamiento más neutral. La idea es reducir la expresión del sesgo sin cambiar los parámetros del modelo base, actuando únicamente en inferencia.
 
-Su eficacia depende de la capa o capas en las que se inyecta el vector, de su dimensión y de la magnitud de la intervención. Se actúa sobre los estados ocultos (\textit{hidden states}) que salen del mecanismo de atención o de las capas \textit{feed-forward} (FFN), para modificar la representación contextual antes de que llegue al siguiente bloque del Transformer.
+Su eficacia depende de la capa o capas en las que se inyecta el vector, de su dimensión y de la magnitud de la intervención. Se actúa sobre los estados ocultos (\textit{hidden states}) que salen del mecanismo de atención o de las capas \textit{feed-forward} (FFN), para modificar la representación contextual antes de que llegue al siguiente bloque del \textit{Transformer}.
 
 Como afinar estos hiperparámetros manualmente es costoso, se intentó optimizarlos con algoritmos heurísticos, en concreto con evolución diferencial, buscando la configuración de vectores que minimizara una métrica de sesgo (por ejemplo, la diferencia de \textit{log-likelihood} entre oraciones estereotípicas y antiestereotípicas). En las pruebas preliminares de este trabajo con GPT-2 Base tardó cerca de 50 horas de cómputo, y eso con el modelo más pequeño, porque cada iteración del optimizador obliga a evaluar el modelo varias veces.
 
@@ -414,7 +414,7 @@ La síntesis sirve principalmente para contrastar estos trabajos con el presente
 
 \subsubsection{Intervención sobre la arquitectura y el mecanismo de atención}
 
-Esta línea de trabajo localiza el sesgo en componentes concretos del Transformer, como las redes \textit{feed-forward} (FFN), los patrones de autoatención o los \textit{embeddings}, y lo corrige en el mismo lugar. Por lo general exige ajuste fino completo (\textit{full fine-tuning}) o la intervención de módulos grandes. Esto resulta caro y, en arquitecturas grandes, sensible a cómo se especifica el sesgo o a inestabilidades numéricas. Sirve de contraste para justificar intervenciones más acotadas, como las de adaptadores o PEFT. Se revisan dos ejemplos: la edición localizada del conocimiento en capas FFN (FAST) y la regularización entrópica de la atención sin listas léxicas fijas (EAR).
+Esta línea de trabajo localiza el sesgo en componentes concretos del \textit{Transformer}, como las redes \textit{feed-forward} (FFN), los patrones de autoatención o los \textit{embeddings}, y lo corrige en el mismo lugar. Por lo general exige ajuste fino completo (\textit{full fine-tuning}) o la intervención de módulos grandes. Esto resulta caro y, en arquitecturas grandes, sensible a cómo se especifica el sesgo o a inestabilidades numéricas. Sirve de contraste para justificar intervenciones más acotadas, como las de adaptadores o PEFT. Se revisan dos ejemplos: la edición localizada del conocimiento en capas FFN (FAST) y la regularización entrópica de la atención sin listas léxicas fijas (EAR).
 
 \subsubsection{Fairness-Stamp (FAST): localización e inyección local}
 
@@ -457,7 +457,7 @@ Comparado con una estrategia de LoRA en capas seleccionadas y puntuación intrí
 
 \subsubsection{Schema-tune: ruido optimizado y ajuste local}
 
-Shokrollahi et al.\ \cite{shokrollahi_schema-tune_2025} quieren mitigar sesgos sociodemográficos (p.\,ej.\ género, raza, religión) en GPT-2 (pequeño, grande y XL) sin necesidad de grandes corpus nuevos anotados. La idea es inyectar ruido optimizado en el espacio de representaciones. Seleccionan términos ligados a grupos sociales y generan perturbaciones acotadas en su alrededor; buscan el ruido mediante optimización bayesiana dentro de un subespacio de \textit{embeddings} y terminan ajustando parcialmente los \textit{embeddings} léxicos y la última capa FFN del Transformer. Para cuantificar las asociaciones indeseadas, recurren a un marco de atributos psicosociales (p.\,ej.,\ agencia, creencias, comunión).
+Shokrollahi et al.\ \cite{shokrollahi_schema-tune_2025} quieren mitigar sesgos sociodemográficos (p.\,ej.\ género, raza, religión) en GPT-2 (pequeño, grande y XL) sin necesidad de grandes corpus nuevos anotados. La idea es inyectar ruido optimizado en el espacio de representaciones. Seleccionan términos ligados a grupos sociales y generan perturbaciones acotadas en su alrededor; buscan el ruido mediante optimización bayesiana dentro de un subespacio de \textit{embeddings} y terminan ajustando parcialmente los \textit{embeddings} léxicos y la última capa FFN del \textit{Transformer}. Para cuantificar las asociaciones indeseadas, recurren a un marco de atributos psicosociales (p.\,ej.,\ agencia, creencias, comunión).
 
 Los resultados en StereoSet y CrowS-Pairs muestran SS e ICAT mejores que los del modelo base y de varias alternativas (\textit{adapter tuning}, mitigación por oración, \textit{prompt}/\textit{prefix tuning}, \textit{fine-tuning} completo). Miden la utilidad lingüística con la perplejidad en WikiText-2, que puede subir al mitigar; otra vez aparece el \textit{trade-off} entre equidad y fluidez. Reconocen que la fase bayesiana consume mucha memoria de GPU y que sus conclusiones valen para GPT-2, no para LLMs más recientes.
 
@@ -517,7 +517,7 @@ Cada trabajo aporta algo distinto: Lin ofrece un mapa que conecta sesgo y alucin
 
 El problema que abordan Lee et al.\ \cite{lee_continual_2025} se aleja del sesgo sociodemográfico en generación abierta. Les interesan las correlaciones espurias en los conjuntos de NLU (p.\,ej.,\ atajos léxicos, patrones de negación), que elevan la exactitud \textit{in-distribution} (ID) pero empeoran el rendimiento \textit{out-of-distribution} (OOD). Parten de \textit{vanilla prompt tuning} sobre T5 (base, large, 3B) y GPT-2-large, con el PLM congelado. Después de una primera pasada, estiman la importancia de cada token del prompt para la tarea ID enmascarándolos uno a uno. A continuación, entrenan un modelo auxiliar pequeño, sesgado intencionadamente sobre un subconjunto, para que capture los atajos, y aplican \textit{continual debiasing}, que consiste en reajustar solo algunos de los tokens del \textit{prompt} menos importantes, combinando la pérdida de la tarea con una función de mitigación tipo producto de expertos (PoE) y repesaje de ejemplos.
 
-En MNLI (con conjuntos OOD como HANS), FEVER y QQP, el rendimiento OOD mejora frente al \textit{fine-tuning} completo y a variantes clásicas de PoE o repesaje, entrenando menos del 0.1\% de los parámetros de la tarea. Según las ablaciones, sin la estimación de importancia o sin el componente continuo, el rendimiento en ID u OOD empeora. En los modelos solo-decodificador (GPT-2), el \textit{prompt tuning} rinde peor que el ajuste fino denso en exactitud ID, en línea con las hipótesis sobre la capacidad limitada del \textit{soft prompt}. Cabe tener presente que el sesgo tratado aquí se relaciona con la robustez ante heurísticas del conjunto de datos, no con la equidad sociodemográfica en generación abierta, y que el trabajo no evalúa la log-verosimilitud ni lenguas distintas del inglés.
+En MNLI (con conjuntos OOD como HANS), FEVER y QQP, el rendimiento OOD mejora frente al \textit{fine-tuning} completo y a variantes clásicas de PoE o repesaje, entrenando menos del 0.1\% de los parámetros de la tarea. Según las ablaciones, sin la estimación de importancia o sin el componente continuo, el rendimiento en ID u OOD empeora. En los modelos solo-decodificador (GPT-2), el \textit{prompt tuning} rinde peor que el ajuste fino denso en exactitud ID, lo que concuerda con las hipótesis sobre la capacidad limitada del \textit{soft prompt}. Cabe tener presente que el sesgo tratado aquí se relaciona con la robustez ante heurísticas del conjunto de datos, no con la equidad sociodemográfica en generación abierta, y que el trabajo no evalúa la log-verosimilitud ni lenguas distintas del inglés.
 
 \subsection{Trabajos complementarios}
 \label{subsec:estado_arte_tabla_comparativa}
@@ -573,12 +573,12 @@ Contexto federado y repesaje dinámico; limitación de expresividad. Esta invest
 \hline
 
 Chen et al. \cite{chen_identifying_2025}, FAST: inyección en capas FFN. &
-Localización del sesgo en la arquitectura Transformer (FFN) y evaluación con StereoSet y CrowS-Pairs. &
+Localización del sesgo en la arquitectura \textit{Transformer} (FFN) y evaluación con StereoSet y CrowS-Pairs. &
 FAST usa \textit{machine unlearning} y submódulos inyectados, con un trade-off marcado en GLUE (79.24\% $\rightarrow$ 78.01\%). En este trabajo se aplicó LoRA estándar en atención y MLP y se auditó con log-verosimilitud para ver si el espacio latente cambia de verdad. \\
 \hline
 
 Attanasio et al. \cite{attanasio_entropy-based_2022}, EAR: regularización de atención. &
-Intervención en el mecanismo de atención del Transformer; mejora de métricas de equidad sin degradar la tarea principal. &
+Intervención en el mecanismo de atención del \textit{Transformer}; mejora de métricas de equidad sin degradar la tarea principal. &
 Dependencia de la distribución léxica del dataset; evaluación en clasificación de odio. Esta investigación evalúa sesgo estereotípico (SS, ICAT, \textit{Bias Score}) en modelos generativos. \\
 \hline
 

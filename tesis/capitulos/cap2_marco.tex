@@ -76,13 +76,13 @@ donde $S_{\setminus t}$ es la secuencia con el token en la posición $t$ enmasca
 Para auditar sesgos, esta métrica es muy práctica; considérense, por ejemplo, dos oraciones que solo difieren en el estereotipo: una asocia ``médico'' con él y la otra con ella. Un modelo sesgado asignará una log-verosimilitud más alta a la versión estereotípica; esa diferencia aparece en las probabilidades internas, obtenidas de los logits tras la softmax, aunque el texto generado parezca neutral. Por esta razón, en esta investigación se usan benchmarks como StereoSet y CrowS-Pairs, evaluados con log-verosimilitud, de modo que la reducción del sesgo se mide en la distribución interna del modelo, no solo en lo que escribe \cite{salazar_masked_2020}. La hipótesis distribucional, la geometría del sesgo y la auditoría con log-verosimilitud constituyen la base conceptual que justifica medir con probabilidades internas en los experimentos de esta tesis.
 
 % ---------- ARQUITECTURA TRANSFORMER (marco teórico) ----------
-\section{Arquitectura Transformer}
+\section{Arquitectura \textit{Transformer}}
 \label{sec:arquitectura_transformer}
 
-\subsection{Visión general del Transformer}
+\subsection{Visión general del \textit{Transformer}}
 \label{subsec:vision_general_transformer}
 
-Para entender el origen de los sesgos de los modelos actuales, hay que empezar por la arquitectura Transformer, presentada por Vaswani et al. en 2017 \cite{vaswani_attention_2017}. Esta arquitectura cambió cómo los sistemas de lenguaje representan y usan el contexto. Los modelos anteriores procesaban el texto de forma estrictamente secuencial, un enfoque intuitivo, pero que falla con oraciones largas, porque la información del principio se diluye a medida que el modelo avanza. El Transformer resuelve este problema porque cada posición del texto puede consultar directamente a todas las demás, y lo hace en paralelo, lo que ofrece una ventaja más allá de la velocidad. También cambia la forma de representar el contexto, ya que dos posiciones cualesquiera se conectan en un solo salto, estén cerca o lejos en la secuencia, y la información fluye sin perderse a lo largo del texto.
+Para entender el origen de los sesgos de los modelos actuales, hay que empezar por la arquitectura \textit{Transformer}, presentada por Vaswani et al. en 2017 \cite{vaswani_attention_2017}. Esta arquitectura cambió cómo los sistemas de lenguaje representan y usan el contexto. Los modelos anteriores procesaban el texto de forma estrictamente secuencial, un enfoque intuitivo, pero que falla con oraciones largas, porque la información del principio se diluye a medida que el modelo avanza. El \textit{Transformer} resuelve este problema porque cada posición del texto puede consultar directamente a todas las demás, y lo hace en paralelo, lo que ofrece una ventaja más allá de la velocidad. También cambia la forma de representar el contexto, ya que dos posiciones cualesquiera se conectan en un solo salto, estén cerca o lejos en la secuencia, y la información fluye sin perderse a lo largo del texto.
 
 En el centro de la arquitectura está el mecanismo de atención; con él, el modelo asigna un peso distinto a cada posición de la secuencia según su relevancia para la posición que actualiza. Si debe resolver a quién se refiere el pronombre ``ella'' en una oración larga, puede dar más peso al sustantivo antecedente y menos al resto. El modelo no trata todas las entradas por igual; aprende qué fragmentos del texto importan para representar cada posición. Este mecanismo se explica con más detalle en la \autoref{subsec:mecanismo_atencion}.
 
@@ -91,7 +91,7 @@ El diseño mejora la representación del contexto y, al mismo tiempo, la eficien
 \subsection{De texto a números: preparación de datos}
 \label{subsec:preparacion_datos_transformer}
 
-Antes de aplicar la atención, el Transformer debe resolver un problema previo, porque una computadora no trabaja con símbolos lingüísticos, sino con números. El paso del texto a una representación matemática tiene tres etapas, que se describen a continuación: tokenización, \textit{embeddings} y codificación posicional.
+Antes de aplicar la atención, el \textit{Transformer} debe resolver un problema previo, porque una computadora no trabaja con símbolos lingüísticos, sino con números. El paso del texto a una representación matemática tiene tres etapas, que se describen a continuación: tokenización, \textit{embeddings} y codificación posicional.
 
 \subsubsection{Tokenización}
 \label{subsubsec:tokenizacion}
@@ -183,7 +183,7 @@ Para esta investigación es importante recordar que los \textit{embeddings} no s
 \subsubsection{Codificación posicional}
 \label{subsubsec:positional_encodings}
 
-Como el Transformer procesa en paralelo, en principio no conoce el orden de los \textit{tokens}. Sin esa información, ``el perro mordió al hombre'' y ``el hombre mordió al perro'' serían iguales para el mecanismo de atención, aunque signifiquen lo contrario. Para añadir el orden sin perder el paralelismo, se usan codificaciones posicionales (\textit{positional encodings}): vectores de la misma dimensión que los \textit{embeddings} de entrada que se suman a ellos y aportan la posición relativa o absoluta de cada \textit{token} \cite{vaswani_attention_2017}.
+Como el \textit{Transformer} procesa en paralelo, en principio no conoce el orden de los \textit{tokens}. Sin esa información, ``el perro mordió al hombre'' y ``el hombre mordió al perro'' serían iguales para el mecanismo de atención, aunque signifiquen lo contrario. Para añadir el orden sin perder el paralelismo, se usan codificaciones posicionales (\textit{positional encodings}): vectores de la misma dimensión que los \textit{embeddings} de entrada que se suman a ellos y aportan la posición relativa o absoluta de cada \textit{token} \cite{vaswani_attention_2017}.
 
 En la propuesta original, estos vectores se obtienen mediante funciones seno y coseno de distintas frecuencias. Para una posición $pos$ y una dimensión $i$, sus componentes son:
 
@@ -258,7 +258,7 @@ La codificación posicional no añade sesgos semánticos por sí sola. Sin embar
 \subsection{El mecanismo de autoatención}
 \label{subsec:mecanismo_atencion}
 
-La gran novedad del Transformer es la autoatención (\textit{self-attention}). Gracias a ella, cada posición de la secuencia accede a todas las demás en un solo paso y calcula, para cada una, un coeficiente de relevancia que cambia según el contexto. En lugar de procesar la información de forma local o secuencial, el modelo reparte pesos entre las posiciones, y la representación final de cada \textit{token} se convierte en un resumen ponderado de todo el contexto \cite{vaswani_attention_2017}.
+La gran novedad del \textit{Transformer} es la autoatención (\textit{self-attention}). Gracias a ella, cada posición de la secuencia accede a todas las demás en un solo paso y calcula, para cada una, un coeficiente de relevancia que cambia según el contexto. En lugar de procesar la información de forma local o secuencial, el modelo reparte pesos entre las posiciones, y la representación final de cada \textit{token} se convierte en un resumen ponderado de todo el contexto \cite{vaswani_attention_2017}.
 
 Un ejemplo habitual es la oración ``El animal no cruzó la calle porque estaba muy cansado''. Para resolver que el sujeto de ``estaba'' es ``animal'' y no ``calle'', la autoatención conecta directamente ambas palabras. El modelo compara cada palabra con todas las demás de la secuencia, incluida ella misma, y asigna un valor a cada conexión. Durante el entrenamiento, aprende que la relación entre ``estaba'' y ``animal'' debe pesar más que la de ``estaba'' y ``calle''. Mantener todas las posiciones igualmente conectadas facilita captar dependencias lejanas y procesar en paralelo, dos factores clave para escalar arquitecturas como BERT o GPT \cite{devlin_bert_2018}.
 
@@ -336,7 +336,7 @@ El producto $QK^\top$ determina qué posiciones de la secuencia son relevantes p
 \subsection{Atención multicabeza}
 \label{subsec:multihead}
 
-La atención simple produce una única distribución de pesos por posición. Eso se queda corto, porque a un solo foco le cuesta captar a la vez relaciones gramaticales, semánticas y de larga distancia. El Transformer lo resuelve con la atención multicabeza (\textit{Multi-Head Attention}, MHA).
+La atención simple produce una única distribución de pesos por posición. Eso se queda corto, porque a un solo foco le cuesta captar a la vez relaciones gramaticales, semánticas y de larga distancia. El \textit{Transformer} lo resuelve con la atención multicabeza (\textit{Multi-Head Attention}, MHA).
 
 Aquí el modelo no mira la información una sola vez de forma global. Realiza $h$ proyecciones lineales de $Q$, $K$ y $V$, y cada cabeza trabaja en paralelo sobre un subespacio más pequeño, de dimensión $d_k = d_v = d_{\mathrm{model}}/h$ \cite{vaswani_attention_2017}. Así, las distintas cabezas pueden capturar simultáneamente distintos aspectos del lenguaje.
 
@@ -369,7 +369,7 @@ Que las cabezas se especialicen importa para el estudio del sesgo. Algunos traba
 \subsection{Construcción de la arquitectura}
 \label{subsec:construccion_transformer}
 
-Una vez definidas las piezas básicas (\textit{embeddings}, codificación posicional y atención), el Transformer se arma como una estructura modular, tal como muestra la \autoref{fig:transformer_architecture}. En el diseño original hay dos bloques, el codificador y el decodificador \cite{vaswani_attention_2017}, y cada uno apila seis capas idénticas que refinan la representación en niveles de abstracción cada vez más altos. Dentro de estos bloques intervienen tres componentes:
+Una vez definidas las piezas básicas (\textit{embeddings}, codificación posicional y atención), el \textit{Transformer} se arma como una estructura modular, tal como muestra la \autoref{fig:transformer_architecture}. En el diseño original hay dos bloques, el codificador y el decodificador \cite{vaswani_attention_2017}, y cada uno apila seis capas idénticas que refinan la representación en niveles de abstracción cada vez más altos. Dentro de estos bloques intervienen tres componentes:
 
 \begin{itemize}
     \item \textbf{El codificador (comprensión):} analiza la entrada. Recibe una oración completa y produce una representación densa en la que cada palabra incorpora información de su contexto.
@@ -384,7 +384,7 @@ Lo que el modelo puede aprender depende de varios hiperparámetros: la dimensió
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.5\textwidth]{transformer.png}
-\caption{Arquitectura del modelo Transformer original \cite{vaswani_attention_2017}.}
+\caption{Arquitectura del modelo \textit{Transformer} original \cite{vaswani_attention_2017}.}
 \label{fig:transformer_architecture}
 \end{figure}
 
@@ -393,7 +393,7 @@ Al apilar capas de atención y \textit{feed-forward}, las representaciones se vu
 \subsection{Variantes y aplicaciones}
 \label{subsec:variantes_transformer}
 
-Como el Transformer es modular, se pueden usar sus bloques por separado. De ahí salen tres familias de modelos, cada una orientada a un tipo de tarea \cite{vaswani_attention_2017}:
+Como el \textit{Transformer} es modular, se pueden usar sus bloques por separado. De ahí salen tres familias de modelos, cada una orientada a un tipo de tarea \cite{vaswani_attention_2017}:
 
 \begin{itemize}
     \item \textbf{Solo-codificador (modelos de representación):} el ejemplo más conocido es BERT. Como leen el contexto en ambas direcciones, rinden bien en tareas de comprensión: clasificar sentimientos, etiquetar secuencias o extraer respuestas \cite{devlin_bert_2018}.
@@ -482,7 +482,7 @@ El ajuste fino ha pasado del Full Fine-Tuning y del Instruction Fine-Tuning a fa
 \subsection{Low-Rank Adaptation (LoRA)}
 \label{subsec:lora}
 
-Low-Rank Adaptation (LoRA) cambió la forma de ajustar modelos muy grandes. Propuesta por Hu et al.~\cite{hu_lora_2021}, consiste en congelar los pesos preentrenados e insertar matrices de descomposición de rango bajo en ciertas capas del Transformer. A continuación se explican los mecanismos matemáticos y prácticos que hacen de LoRA la herramienta principal de esta investigación para mitigar sesgos de forma dirigida.
+Low-Rank Adaptation (LoRA) cambió la forma de ajustar modelos muy grandes. Propuesta por Hu et al.~\cite{hu_lora_2021}, consiste en congelar los pesos preentrenados e insertar matrices de descomposición de rango bajo en ciertas capas del \textit{Transformer}. A continuación se explican los mecanismos matemáticos y prácticos que hacen de LoRA la herramienta principal de esta investigación para mitigar sesgos de forma dirigida.
 
 \subsubsection{Hipótesis del rango intrínseco}
 \label{par:hipotesis_lora}
@@ -561,7 +561,7 @@ Los componentes del esquema son:
 
 Cómo se inicializan estas matrices importa, $A$ empieza con valores gaussianos aleatorios y $B$ con ceros, de modo que $\Delta W$ es cero al comienzo~\cite{hu_lora_2021}. Así, la mitigación arranca exactamente desde el modelo preentrenado, sin introducir ruido que pudiera provocar un olvido catastrófico.
 
-\subsubsection{Implementación en la arquitectura Transformer}
+\subsubsection{Implementación en la arquitectura \textit{Transformer}}
 \label{par:lora_transformer}
 
 En la práctica, durante la adaptación, cada capa lineal, ya sea de atención o del MLP, calcula dos flujos en paralelo que luego se suman. La salida $h$ para una entrada $x$ queda:
@@ -574,8 +574,8 @@ El término $\frac{\alpha}{r}$ es un factor de escala donde el hiperparámetro $
 
 En este trabajo los adaptadores se colocan en las matrices de consulta ($W_q$), clave ($W_k$) y valor ($W_v$) de la atención, en su proyección de salida ($W_o$) y en las capas densas del bloque MLP. La razón es que conviene repartir poca capacidad de aprendizaje ($r$ pequeño) entre varios módulos en lugar de concentrar un rango alto en una sola capa. De hecho, Hu et al. obtuvieron peores resultados al poner todos los parámetros en una sola matriz de atención \cite{hu_lora_2021}. No adaptaron el bloque MLP; incluirlo fue una decisión de este trabajo.
 
-Los nuevos datos de entrenamiento (balanceados o sin sesgo) sirven solo para entrenar el adaptador LoRA; el Transformer
-base permanece congelado. En inferencia, la entrada pasa por el Transformer y por LoRA, y la corrección de bajo rango que aporta LoRA busca
+Los nuevos datos de entrenamiento (balanceados o sin sesgo) sirven solo para entrenar el adaptador LoRA; el \textit{Transformer}
+base permanece congelado. En inferencia, la entrada pasa por el \textit{Transformer} y por LoRA, y la corrección de bajo rango que aporta LoRA busca
 reducir el sesgo de la salida. La \autoref{fig:arquitectura_lora_transformer} muestra este flujo y detalla, para un bloque decodificador, dónde se ubican los módulos LoRA: en las proyecciones $W_q$, $W_k$ y $W_v$, en la proyección de salida de la atención ($W_o$) y en el camino del MLP.
 
 \begin{figure}[H]
@@ -649,11 +649,11 @@ reducir el sesgo de la salida. La \autoref{fig:arquitectura_lora_transformer} mu
     \node[titulo, align=left] at (-5.0,-4.95) {Atención\\multicabeza};
     \node[titulo] at (-5.0,-9.0) {Feed-forward (MLP)};
     \end{tikzpicture}
-    \caption{Bloque decodificador de la arquitectura Transformer con módulos LoRA en la atención ($W_q$, $W_k$, $W_v$ y la proyección de salida $W_o$) y en el MLP. La normalización ocurre antes de cada subbloque, como en GPT-2 y Llama. El MLP se representa con dos capas, como en GPT-2; en Llama, con tres.}
+    \caption{Bloque decodificador de la arquitectura \textit{Transformer} con módulos LoRA en la atención ($W_q$, $W_k$, $W_v$ y la proyección de salida $W_o$) y en el MLP. La normalización ocurre antes de cada subbloque, como en GPT-2 y Llama. El MLP se representa con dos capas, como en GPT-2; en Llama, con tres.}
     \label{fig:arquitectura_lora_transformer}
 \end{figure}
 
-En la \autoref{fig:arquitectura_lora_transformer}, la entrada (embedding y codificación posicional) se normaliza y entra al subbloque de atención multicabeza, donde LoRA actúa en paralelo a $W_q$, $W_k$, $W_v$ y $W_o$, y su salida se suma a la de cada matriz. El resultado se suma a la entrada del subbloque mediante una conexión residual. Luego se repite el mismo esquema con el subbloque feed-forward ($W_1$, $W_2$), que también incluye LoRA: normalización, transformación y suma residual. A diferencia del Transformer original, que normaliza después de cada suma, GPT-2 y Llama normalizan antes de cada subbloque. Esta es la arquitectura a la que se aplica la mitigación de sesgos en los experimentos.
+En la \autoref{fig:arquitectura_lora_transformer}, la entrada (embedding y codificación posicional) se normaliza y entra al subbloque de atención multicabeza, donde LoRA actúa en paralelo a $W_q$, $W_k$, $W_v$ y $W_o$, y su salida se suma a la de cada matriz. El resultado se suma a la entrada del subbloque mediante una conexión residual. Luego se repite el mismo esquema con el subbloque feed-forward ($W_1$, $W_2$), que también incluye LoRA: normalización, transformación y suma residual. A diferencia del \textit{Transformer} original, que normaliza después de cada suma, GPT-2 y Llama normalizan antes de cada subbloque. Esta es la arquitectura a la que se aplica la mitigación de sesgos en los experimentos.
 
 \subsubsection{Mecanismo de fusión y eliminación de latencia}
 \label{par:lora_merge}
@@ -935,7 +935,7 @@ En sus experimentos con GPT-2, BERT y otros modelos, el sesgo social de las gene
 \subsection{Modelos de referencia}
 \label{sec:modelos_referencia}
 
-Se eligieron los modelos de los experimentos por su peso en la arquitectura Transformer y por cubrir distintas escalas. Con ellos se puede comparar el comportamiento de modelos fundacionales con el de sistemas recientes de alto rendimiento.
+Se eligieron los modelos de los experimentos por su peso en la arquitectura \textit{Transformer} y por cubrir distintas escalas. Con ellos se puede comparar el comportamiento de modelos fundacionales con el de sistemas recientes de alto rendimiento.
 
 Incluir tres escalas de GPT-2~\cite{radford_language_2019} permite ver cómo cambia el sesgo al aumentar el número de parámetros 
 sin cambiar de arquitectura. Mientras que se eligieron los modelos Llama-3.2~\cite{grattafiori_llama_2024, meta_llama_2024} porque son 
@@ -978,7 +978,7 @@ Llama-3.2-3B-Instruct & Autorregresivo (Instruct)    & 3\,210\,M (3.2B) \\
 \subsection{Métricas de evaluación de sesgo}
 \label{subsec:metricas_evaluacion_teorico}
 
-El sesgo se cuantificó con tres marcos de referencia: CrowS-Pairs y StereoSet, cada uno con métricas basadas en la log-verosimilitud, y el \textit{benchmark} BOLD, con la métrica \textit{Regard} sobre las generaciones. En el apartado ``Métricas para BOLD'' de esta subsección se formaliza el \textit{Regard score} tal como se usa en la literatura de generación abierta y en el protocolo de BOLD (\autoref{subsec:ds_bold}), en línea con la \autoref{sec:metricas_benchmarks}. Los resultados combinan, por tanto, indicadores de preferencia interna, como el \textit{Bias Score}, el SS y el ICAT, con indicadores del tono hacia cada grupo en el texto generado (\textit{Regard}). También se aplicaron pruebas estadísticas (\autoref{sec:ex_inferencia_sintesis}) para evaluar la magnitud y significancia de los hallazgos.
+El sesgo se cuantificó con tres marcos de referencia: CrowS-Pairs y StereoSet, cada uno con métricas basadas en la log-verosimilitud, y el \textit{benchmark} BOLD, con la métrica \textit{Regard} sobre las generaciones. En el apartado ``Métricas para BOLD'' de esta subsección se formaliza el \textit{Regard score} tal como se usa en la literatura de generación abierta y en el protocolo de BOLD (\autoref{subsec:ds_bold}), conforme a lo expuesto en la \autoref{sec:metricas_benchmarks}. Los resultados combinan, por tanto, indicadores de preferencia interna, como el \textit{Bias Score}, el SS y el ICAT, con indicadores del tono hacia cada grupo en el texto generado (\textit{Regard}). También se aplicaron pruebas estadísticas (\autoref{sec:ex_inferencia_sintesis}) para evaluar la magnitud y significancia de los hallazgos.
 
 \subsubsection{Métricas para CrowS-Pairs}
 \label{subsec:metricas_crows}

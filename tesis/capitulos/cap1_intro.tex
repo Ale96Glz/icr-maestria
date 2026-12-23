@@ -11,7 +11,7 @@ Durante la última década, la Inteligencia Artificial (IA) pasó de ser un camp
 
 En la literatura académica, las intervenciones para lograr equidad en IA suelen agruparse en tres momentos: preprocesamiento de datos, entrenamiento y posprocesamiento~\cite{shah_comprehensive_2025}. De esos tres momentos, este trabajo interviene en el entrenamiento, pero en modelos de lenguaje de gran escala (LLMs) ya preentrenados; es decir, se parte de un modelo existente y se ajusta con LoRA en lugar de entrenarlo de nuevo. Al entrenarse con enormes corpus de texto, estos modelos aprenden sintaxis y semántica, pero también absorben los estereotipos y las relaciones de poder que circulan en el discurso humano~\cite{nadeem_stereoset_2021}. Muchos de ellos funcionan como cajas negras, lo que dificulta auditarlos por dentro y corregirlos sin afectar el resto de su comportamiento. Por ello, este trabajo se centra en modelos de pesos abiertos, cuyas probabilidades internas y parámetros pueden inspeccionarse y ajustarse.
 
-Otro tema abordado en esta investigación es la eficiencia paramétrica; partiendo de la arquitectura Transformer, se asume que mitigar el sesgo de un modelo preentrenado
+Otro tema abordado en esta investigación es la eficiencia paramétrica; partiendo de la arquitectura \textit{Transformer}, se asume que mitigar el sesgo de un modelo preentrenado
 no obliga a reentrenarlo por completo, algo que en la práctica resulta demasiado costoso~\cite{ma_frozen_2025}. En cambio, se propone
 usar la Adaptación de Bajo Rango (LoRA)~\cite{hu_lora_2021} para modificar de forma acotada los subespacios vectoriales donde
 se codifican las asociaciones estereotípicas. El objetivo es reducir el sesgo tocando lo menos
@@ -78,7 +78,7 @@ Para medir el sesgo antes y después de la mitigación, se usaron CrowS-Pairs y 
 \subsection{Selección de modelos y entorno experimental}
 \label{subsec:seleccion_entorno}
 
-Se eligieron cinco modelos de arquitectura solo-decodificador (\textit{decoder-only}): GPT-2 Base, Medium y XL, y Llama 3.2-1B y 3.2-3B Instruct (\autoref{tab:modelos}), por su relevancia histórica y estructural dentro de la arquitectura Transformer. El entorno experimental se implementó en Python con las librerías \texttt{transformers}, \texttt{peft} y \texttt{bitsandbytes}, que permitieron reproducir la cuantización NF4 e insertar con precisión los adaptadores LoRA.
+Se eligieron cinco modelos de arquitectura solo-decodificador (\textit{decoder-only}): GPT-2 Base, Medium y XL, y Llama 3.2-1B y 3.2-3B Instruct (\autoref{tab:modelos}), por su relevancia histórica y estructural dentro de la arquitectura \textit{Transformer}. El entorno experimental se implementó en Python con las librerías Transformers, PEFT y bitsandbytes, que permitieron reproducir la cuantización NF4 e insertar con precisión los adaptadores LoRA.
 
 \subsection{Fase 1: Preparación de los datos}
 \label{subsec:fase_datos}
