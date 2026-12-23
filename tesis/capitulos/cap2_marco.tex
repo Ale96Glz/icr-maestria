@@ -420,7 +420,7 @@ Para esta investigación interesa sobre todo la variante solo-decodificador, a l
 \subsection{Relevancia para el estudio de sesgos}
 \label{subsec:relevancia_sesgos_transformer}
 
-Las variantes también difieren en cómo se manifiesta el sesgo. En los modelos solo-Codificador, suele notarse en las representaciones internas
+Las variantes también difieren en cómo se manifiesta el sesgo. En los modelos solo-codificador, suele notarse en las representaciones internas
 y en las decisiones de clasificación; por ejemplo, cuando se etiquetan profesiones o sentimientos de manera distinta según el género o el origen que sugiere el texto.
 En los modelos solo-decodificador se ve más en lo que generan, por ejemplo, qué secuencias producen con más frecuencia o qué estereotipos aparecen al completar frases.
 Como ya se dijo, los \textit{embeddings} arrastran desde el principio los sesgos de los datos, y la distribución de la atención entre posiciones o conceptos también puede mostrar patrones sesgados. Qué modelo estudiar, y si analizar representaciones, atención o salidas, depende entonces del objetivo concreto de cada investigación. En las subsecciones anteriores se describió cómo la tokenización BPE, los \textit{embeddings}, el cálculo de $QK^\top$ y la especialización de las cabezas pueden contribuir al origen y la propagación del sesgo. Con ese recorrido, se justifica intervenir en los parámetros del modelo, como se desarrolla en la siguiente sección con LoRA y QLoRA.
